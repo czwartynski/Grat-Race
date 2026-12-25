@@ -518,7 +518,7 @@ export function miasto(S) {
       if (len > 26) for (let t = 11 + r() * 5; t < len - 11; t += 5.4 + (r() < .3 ? 6 + r() * 14 : r() * .6)) {
         const co = r(), kto = r() * AUTA.length | 0, typ = ['sedan', 'kombi', 'hatch', 'hatch', 'kombi', 'coupe'][r() * 6 | 0], [x, z] = w(t, 1.35);
         if (co > .72 || odTras(x, z) < 8.2 || czysto(x, z) || zajete.some(p => nachodza(p, { x, z, hx: 1.1, hz: 2.6, rot: yaw + Math.PI / 2 })) || lamp.some(l => Math.hypot(l.x - x, l.z - z) < 3.2)) continue;
-        const rot = yaw + (r() < .85 ? Math.PI / 2 : -Math.PI / 2); auto(Z, x, Y, z, rot, AUTA[kto], typ); kol.box(x, z, .95, 2.25, rot);
+        const rot = yaw + (r() < .85 ? -Math.PI / 2 : Math.PI / 2); auto(Z, x, Y, z, rot, AUTA[kto], typ); kol.box(x, z, .95, 2.25, rot);
         zajete.push({ x, z, hx: .95, hz: 2.3, rot });
       }
       // znak przed skrzyżowaniem
@@ -632,7 +632,7 @@ export function miasto(S) {
       for (let t = t0 + m + 2; t < t1 - m - 2; t += 7) pas(t, 0, 3.2, .16, bialy);
       for (const [t, s] of [[t0 + m - 2, 1], [t1 - m + 2, -1]]) {
         for (let b = -5.2; b <= 5.3; b += 1.3) pas(t, b, 2.6, .62, bialy);
-        pas(t + s * 2.4, -s * 3, .35, 5.6, bialy);
+        pas(t + s * 2.4, s * 3, .35, 5.6, bialy); // linia zatrzymania na prawym pasie dojazdu
       }
       for (const b of [-6.05, 6.05]) pas((t0 + t1) / 2, b, t1 - t0 - 2 * m, .12, Math.abs(ax) === 180 && ax === bx || Math.abs(az) === 180 && az === bz ? zolty : bialy);
     }

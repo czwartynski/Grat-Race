@@ -44,7 +44,7 @@ export class Samouczek {
 /* ściąga klawiszy: samouczek, ustawienia, pauza wyścigu */
 export const KLAWISZE = [
   ['Jazda', [['↑ ↓ ← →|W S A D', 'gaz, hamulec, skręt'], ['Spacja', 'hamulec ręczny'], ['Shift', 'nitro'], ['Q|E', 'bieg niżej, bieg wyżej'], ['H', 'klakson'], ['R', 'powrót na trasę, 6 s kary']]],
-  ['Widok i mapa', [['C', 'kamera, 8 widoków'], ['B', 'spojrzenie w tył'], ['M', 'duża mapa'], ['N', 'strzałki na trasie'], ['Esc', 'pauza']]],
+  ['Widok i mapa', [['C', 'kamera, 8 widoków'], ['B', 'spojrzenie w tył'], ['M', 'duża mapa'], ['N', 'strzałki na trasie'], ['Esc', 'pauza, a w niej tryb foto']]],
   ['Psikusy i sztuczki', [['1–9', 'gadżety i prezenty ze skrzynek'], ['F', 'sztuczka w próbie trio'], ['Z|X', 'zawieszenie hydro w C5'], ['E', 'wjazd do lokalu w mieście']]],
   ['Złomowisko', [['W S A D', 'chodzenie'], ['Mysz', 'przeciągnij, żeby się rozejrzeć'], ['E', 'zabierz znalezisko']]],
   ['Naprawy', [['Mysz', 'kręć kółkami, przeciągaj, szoruj, uderzaj'], ['Spacja', 'przytrzymana robi krok za Ciebie, ale niechlujnie']]],

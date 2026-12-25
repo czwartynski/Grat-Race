@@ -26,7 +26,11 @@ Gra jest darmowa: bez reklam, bez zakupów i bez zakładania konta.
 - Skrzynki z turbo i prezentami na trasie, gadżety do każdego auta (olej, gwoździe, piana, dym) i psikusy przed startem.
 - Po mecie powtórki najlepszych kraks z komentarzem trio na głos.
 - Złomowisko do przeszukania, sklep z hurtownią, zlot gruzów, nocne holowanie i rajd na orientację z trio na tylnej kanapie.
-- Ponad 2300 nagranych kwestii. Głosy można wyłączyć i zostawić same napisy.
+- Stali klienci z własnymi historiami: cztery wizyty, Twoje decyzje i różne zakończenia.
+- Co szesnaście dni wielki finał sezonu: trzy rundy, czterech rywali i Złota Rura.
+- Zdarzenia dnia: awaria prądu, kontrola, cieknący dach, Azor ze skradzionym kluczem, wejście na żywo.
+- Tryb foto w garażu, w mieście i na wyścigu: filtry, ramki i ocena trio.
+- Ponad 2500 nagranych kwestii. Głosy można wyłączyć i zostawić same napisy.
 - Trzy poziomy grafiki, widok z kabiny z działającymi zegarami, joystick na telefonie.
 - Instaluje się jak aplikacja i działa bez internetu (poza multiplayerem). Instalacja wymaga adresu HTTPS.
 
