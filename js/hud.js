@@ -5,7 +5,7 @@ import { S as St } from './sterowanie.js';
 import { rysujAuto } from './stan_auta.js';
 import { czas } from './wyscig.js';
 const MIEJSCA = { gracz: 'Twój warsztat', r0: 'Krzysztof Mechanik', r1: 'Turbo Grażyna', r2: 'Komis Igła', r3: 'Bokiem Garage', gielda: 'Giełda', szrot: 'Szrot', tor: 'Autodrom', ratusz: 'Rynek', skp: 'SKP', komis: 'Komis', drag: 'Ćwierć mili', derby: 'Derby' }, KOL = { gracz: '#ff7a1a', r0: '#e23a3f', r1: '#ff5fa2', r2: '#58a6ff', r3: '#5fd07a' };
-const GI = { sol: 'plus', skok: 'nitro', kaseta: 'gra', olej: 'olej', golebie: 'bomba', magnes: 'silnik', kolce: 'kolo' };
+const GI = { sol: 'plus', skok: 'nitro', kaseta: 'gra', olej: 'olej', golebie: 'bomba', magnes: 'silnik', kolce: 'kolo', dym: 'bomba', piana: 'olej', gwozdzie: 'klucz' };
 export class Hud {
   constructor(w, rod) {
     this.w = w; const e = this.el = document.createElement('div'); e.className = 'hud'; const o = w.o, wolna = o.tryb === 'wolna';

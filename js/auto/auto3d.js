@@ -63,6 +63,7 @@ export class Auto3D {
     this.dajKoguta(); this.dajPiasty();
   }
   dajKierowce(yp, sz, xs, xd, yd) {
+    this.sr = { yp, sz, xs, xd, yd };
     if (this.o.kierowca === false) return; const zX = x => this.K.opis.z0 - x, Z = new Zlep(), sk = mat('#d9a27c', .7), ko = mat(this.o.kombinezon || '#d8691c', .8), rek = mat('#1b1c1e', .8), hx = sz * .56, kask = this.o.kask || this.lod;
     Z.obl(ko, .36, .3, .22, [hx, yp + .56, zX(xs + .17)], [-.2, 0, 0], .1, 5); Z.obl(ko, .31, .32, .2, [hx, yp + .36, zX(xs + .12)], [-.2, 0, 0], .09, 5); Z.cyl(kask ? ko : sk, .05, .06, .1, [hx, yp + .74, zX(xs + .19)]);
     if (kask) { const kk = mat(this.o.kask || '#e9e4d2', .22, 0, { cc: 1 }); Z.kula(kk, .13, [hx, yp + .87, zX(xs + .18)], [.94, 1, 1.08], 26); Z.obl(kk, .15, .08, .1, [hx, yp + .8, zX(xs + .1)], null, .04, 5); Z.kula(M.polysk, .124, [hx, yp + .885, zX(xs + .165)], [.93, .56, 1.08], 22); }
@@ -119,7 +120,7 @@ export class Auto3D {
   /* odpina panel i zwraca samodzielny obiekt w układzie świata */
   oderwij(n) { const g = this.panele[n]; if (!g || !g.visible) return null; this.group.updateMatrixWorld(true); const o = new THREE.Group(), m = new THREE.Mesh(g.userData.m.geometry, this.mat); m.geometry.computeBoundingBox(); const c = m.geometry.boundingBox.getCenter(new THREE.Vector3()), r = m.geometry.boundingBox.getSize(new THREE.Vector3()); m.position.copy(c).negate(); m.castShadow = true; o.add(m); if (g.userData.s) { const s = new THREE.Mesh(g.userData.s.geometry, this.szklo); s.position.copy(m.position); o.add(s); } this.nad.localToWorld(o.position.copy(c)); this.group.getWorldQuaternion(o.quaternion); g.visible = false; if (this.stan.panele[n]) this.stan.panele[n].jest = false; o.userData.r = Math.min(r.x, r.y, r.z) / 2 + .02; return o; }
   zdejmijKolo(i) { const k = this.kola[i]; if (!k.m.visible) return null; const o = new THREE.Group(), m = new THREE.Mesh(k.m.geometry, this.mat); m.castShadow = true; m.rotation.copy(k.m.rotation); o.add(m); k.g.getWorldPosition(o.position); k.g.getWorldQuaternion(o.quaternion); k.m.visible = false; o.userData.r = this.A.R; return o; }
-  swiatla(s) { const w = this.u.uSw.value; w[1] = s.przod ? 3.2 : 0; w[2] = s.stop ? 1.5 : s.przod ? .35 : 0; w[3] = s.wst ? 1.6 : 0; w[4] = s.kL ? 2.5 : 0; w[5] = s.kP ? 2.5 : 0; w[6] = 2.2; w[7] = s.kogut || 0; if (this.pop) for (const p of this.pop) p.position.y = p.userData.y - .03 + (s.przod ? .105 : 0); }
+  swiatla(s) { const w = this.u.uSw.value; w[1] = s.przod ? 3.2 : 0; w[2] = s.stop ? 1.5 : s.przod ? .35 : 0; w[3] = s.wst ? 1.6 : 0; w[4] = s.kL ? 6 : 0; w[5] = s.kP ? 6 : 0; w[6] = 2.2; w[7] = s.kogut || 0; if (this.pop) for (const p of this.pop) p.position.y = p.userData.y - .03 + (s.przod ? .105 : 0); }
   korektor(p, t) { const k = this.u.uKor.value; for (let i = 0; i < 8; i++) k[i] = Math.max(.12, p * (1.2 - i * .09) * (.55 + .45 * Math.sin(t * (7 + i * 2.3) + i * 1.7))); }
   /* synchronizacja z fizyką */
   zPojazdu(p) {

@@ -13,7 +13,13 @@ Gra jest darmowa: bez reklam, bez zakupów i bez zakładania konta.
 - Szalone projekty trio: amfibia, auto na trzech kołach, na węgiel, foodtruck, karetka z dowolnego auta i inne. Buduj, testuj, oddaj na SKP i jedź.
 - Naprawy specjalne z minigrami, niespodzianki przed startem (Twoje i rywali), rozpoznawalność i napiwki.
 - Trzydzieści nowych aut, odbudowa wraków w sześciu etapach i style projektanta.
-- Wyścigi: miasto, tor, ćwierć mili, derby i swobodna jazda, z policją i uszkodzeniami.
+- Wyścigi: miasto, tor, ćwierć mili, derby, wrak race, skoki i swobodna jazda, z policją i uszkodzeniami, w deszczu i na śniegu.
+- Skrzynki z turbo i prezentami na trasie, gadżety do każdego auta (olej, gwoździe, piana, dym) i psikusy przed startem.
+- Po mecie powtórki najlepszych kraks z komentarzem trio na głos.
+- Złomowisko do przeszukania, sklep z hurtownią, zlot gruzów, nocne holowanie i rajd na orientację z trio na tylnej kanapie.
+- Ponad 1100 nagranych kwestii. Głosy można wyłączyć i zostawić same napisy.
+- Trzy poziomy grafiki, widok z kabiny z działającymi zegarami, joystick na telefonie.
+- Instaluje się jak aplikacja i działa bez internetu (poza multiplayerem). Instalacja wymaga adresu HTTPS.
 
 ## Uruchomienie u siebie
 

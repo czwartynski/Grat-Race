@@ -59,11 +59,11 @@ export function niebo({ noc, deszcz, jakosc, miasto = false, stadion = false, ci
   const slonce = new THREE.DirectionalLight(noc ? (stadion ? 0xdfe8ff : 0x8fa6e0) : K.sl, noc ? (stadion ? 1.8 : .8) : deszcz ? 1.1 : 3.2);
   const od = (noc && stadion) ? new THREE.Vector3(.25, .9, -.35).normalize() : kier;
   slonce.position.copy(od).multiplyScalar(150);
-  const s = slonce.shadow, rozm = jakosc ? 2048 : 1024, pol = jakosc === 2 ? cienPol : jakosc === 1 ? cienPol * .75 : cienPol * .55;
+  const s = slonce.shadow, rozm = [1024, 2048, 4096][jakosc], pol = jakosc === 2 ? cienPol * .8 : jakosc === 1 ? cienPol * .75 : cienPol * .55;
   slonce.castShadow = true;
   s.mapSize.set(rozm, rozm);
   Object.assign(s.camera, { left: -pol, right: pol, top: pol, bottom: -pol, near: 20, far: 340 });
-  s.bias = -.0004; s.normalBias = .05;
+  s.bias = -.0003; s.normalBias = jakosc === 2 ? .028 : .045; s.radius = [1.5, 2, 2.6][jakosc];
   grupa.add(slonce, slonce.target);
   const polkula = new THREE.HemisphereLight(noc ? (miasto ? 0x6a66a0 : 0x6a7cc0) : deszcz ? 0xc4ced8 : 0xcad6ea, noc ? (miasto ? 0x70482c : 0x4a3c30) : 0x7a7266, noc ? (stadion ? 1.9 : 1.5) : deszcz ? 1.1 : .85);
   grupa.add(polkula);

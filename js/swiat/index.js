@@ -1,6 +1,7 @@
 // zbudujSwiat(rodzaj, {jakosc, noc, deszcz, trasaNr}) – umowa opisana w CLAUDE.md.
 // Dodatkowo: drag → choinka(stan), trasa.start/meta; derby → promien.
 // Przeszkody 'box': lokalna oś X = (cos rot, -sin rot), Z = (sin rot, cos rot), hx/hz to półwymiary.
+import { osniez, jesien, Snieg } from '../snieg.js';
 import * as THREE from 'three';
 import { Zbior, Kolizje, materialy } from './wspolne.js';
 import { niebo } from './niebo.js';
@@ -12,7 +13,7 @@ import { drag, derby } from './areny.js';
 const SWIATY = { miasto, tor, drag, derby };
 const DZIELONE = new Set(['farba', 'drobne', 'blok', 'kolor', 'plyta', 'tynk', 'okna', 'balustrada', 'cien']);
 
-export async function zbudujSwiat(rodzaj = 'miasto', { jakosc = 2, noc = false, deszcz = false, trasaNr = 0 } = {}) {
+export async function zbudujSwiat(rodzaj = 'miasto', { jakosc = 2, noc = false, deszcz = false, trasaNr = 0, snieg = false, jesien: jes = false } = {}) {
   const buduj = SWIATY[rodzaj];
   if (!buduj) throw new Error('Nieznany świat: ' + rodzaj);
   // szyldy rysowane na canvas – poczekaj na czcionkę, jeśli strona ją ma
@@ -36,6 +37,7 @@ export async function zbudujSwiat(rodzaj = 'miasto', { jakosc = 2, noc = false, 
   if (rodzaj === 'miasto') for (const m of grupa.children) if (m.name === 'drobne') { const b = m.geometry.boundingSphere; S.lod.push({ blisko: m, daleko: null, c: b.center, r: b.radius, d: 38 }); }
   // słaby sprzęt: świat nie rzuca cieni (tylko auta); latarnie w mieście też bez cieni
   grupa.traverse(o => { if (o.isMesh && (jakosc === 0 || (rodzaj === 'miasto' && (o.name === 'latarnie' || o.name === 'blacha')))) o.castShadow = false; });
+  if (snieg) osniez(grupa); if (jes) jesien(grupa); const platki = snieg && jakosc >= 0 ? new Snieg(grupa, [500, 1000, 1700][jakosc]) : null;
   grupa.updateMatrixWorld(true);
 
   return {
@@ -43,7 +45,7 @@ export async function zbudujSwiat(rodzaj = 'miasto', { jakosc = 2, noc = false, 
     przeszkody: (x, z, r) => S.kol.szukaj(x, z, r),
     zlam: id => S.kol.zlam(id),
     krok(dt, kamera) {
-      S.czas.value += dt; nb.krok(dt, kamera); S.kol.krok(dt);
+      S.czas.value += dt; nb.krok(dt, kamera); if (platki && kamera) platki.krok(dt, kamera); S.kol.krok(dt);
       // poziomy szczegółowości według odległości kamery
       if (kamera) for (const l of S.lod) { const b = kamera.position.distanceTo(l.c) - l.r * .6 < l.d; l.blisko.visible = b; if (l.daleko) l.daleko.visible = !b; }
     },

@@ -301,6 +301,7 @@ function szkloProbki(d, t, moc) {
   for (let k = 0; k < 45; k++) { const s = los(); ton(d, t + s * s * .7, .03 + los() * .12, 2200 + los() * 6500, moc * .2 * (1 - s * .6), { tau: .012 + los() * .035, atak: .0005 }); }
 }
 const FX = {
+  kierunek: () => { const d = pusty(.05); ton(d, 0, .03, 900, .5, { f2: 500, tau: .008 }); szum(d, 0, .008, .35, { typ: 'hp', f: 2500 }); return [d, .22]; },
   klik: () => { const d = pusty(.07); ton(d, 0, .05, 1700, .6, { f2: 1100, tau: .012 }); szum(d, 0, .012, .4, { typ: 'hp', f: 4000 }); return [d, .5]; },
   kasa: () => {
     const d = pusty(.9);

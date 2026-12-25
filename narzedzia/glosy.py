@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nagrani lektorzy: bierze kwestie z js/teksty.js (wszystkieKwestie()), dogrywa brakujące (Piper) do glosy/<skrót>.mp3
+"""Nagrani lektorzy: bierze kwestie z narzedzia/kwestie.mjs, dogrywa brakujące (Piper) do glosy/<skrót>.mp3
 i zapisuje glosy/spis.js.
   python3 narzedzia/glosy.py               dogrywa brakujące, usuwa nieaktualne
   --lista  tylko policz   --procesy 4   --modele DIR (albo GLOSY_MODELE, domyślnie tts/)
@@ -33,6 +33,10 @@ GLOSY = {
     'zenek': ('darkman', 1.1, 1.12),
     'radio': ('gosia', .92, .93),
     'diagnosta': ('darkman', 1.3, .80),
+    'klakson': ('darkman', .90, .92),
+    'chomik': ('mc_speech', .82, 1.17),
+    'majowy': ('mc_speech', 1.2, .94),
+    'demon': ('gosia', .92, .70),
 }
 
 
@@ -50,9 +54,7 @@ def skrot(s):
 
 
 def z_gry():
-    kod = "const m = await import(process.argv[1]); process.stdout.write(JSON.stringify(await m.wszystkieKwestie()))"
-    url = 'file://' + os.path.join(GRA, 'js', 'teksty.js')
-    out = subprocess.run(['node', '--input-type=module', '-e', kod, url], capture_output=True, text=True, check=True)
+    out = subprocess.run(['node', os.path.join(GRA, 'narzedzia', 'kwestie.mjs')], capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
 

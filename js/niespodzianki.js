@@ -8,6 +8,7 @@ export const PSIKUSY = {
   szyba: { n: 'Zamaluj szybę', opis: 'Wałek, biała emulsja i spokojna ręka.', pkt: 2, wp: .22, u: 'Szyba pomalowana na biało. Nawet równo.' },
   spray: { n: 'Pomaż auto sprayem', opis: 'Napis na drzwiach. Nie zwalnia, ale boli.', pkt: 1, wp: .12, u: 'Na drzwiach ktoś napisał „Szybki jak zupa”.' },
   gwozdzie: { n: 'Podłóż gwoździe', opis: 'Trzy sztuki pod koło. Kapeć przyjdzie w trasie, z zaskoczenia.', pkt: 3, wp: .28, u: 'Pod oponą leżą trzy gwoździe, ułożone z miłością.' },
+  wydech: { n: 'Zapchaj wydech', opis: 'Ziemniak w rurze, dobity młotkiem. Silnik dusi się aż do mety.', pkt: 3, wp: .26, u: 'W wydechu siedzi ziemniak. Dorodny, z własnego ogródka.' },
   kierownica: { n: 'Zamień lewo z prawym', opis: 'Kierownica skręca odwrotnie, aż do mety.', pkt: 4, wp: .38, u: 'Kierownica skręca w drugą stronę. Ktoś ma talent.' },
 };
 /* tylko przy foodtruckach */

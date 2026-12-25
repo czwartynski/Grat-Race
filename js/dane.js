@@ -5,7 +5,7 @@ import { AUTA2, SILNIKI2 } from './auta2.js';
 export const SILNIKI = {
   m652:   { moc: .92, n: '0.65 „kaszlak"', km: 24, nm: 43, masa: 75, idle: 900, red: 5200, dz: 'maluch', cena: 400, uklad: 'pasek', krzywa: [[800, 30], [1800, 39], [3000, 43], [4500, 38], [5400, 28]] },
   dwa600: { n: '0.6 dwusuw', km: 26, nm: 54, masa: 58, idle: 850, red: 4700, dz: 'dwusuw', cena: 350, uklad: 'lancuch', krzywa: [[800, 38], [1800, 49], [3000, 54], [4200, 43], [4900, 28]] },
-  s31:    { moc: .87, n: '0.84 trzy cylindry w mieszance', km: 40, nm: 78, masa: 92, idle: 800, red: 4900, dz: 'dwusuw', cena: 600, uklad: 'lancuch', krzywa: [[800, 52], [1800, 72], [2750, 78], [4300, 65], [5100, 42]] },
+  s31:    { moc: .85, n: '0.84 trzy cylindry w mieszance', km: 40, nm: 78, masa: 92, idle: 800, red: 4900, dz: 'dwusuw', cena: 600, uklad: 'lancuch', krzywa: [[800, 52], [1800, 72], [2750, 78], [4300, 65], [5100, 42]] },
   f8c:    { n: '0.8 trzycylindrowy', km: 41, nm: 59, masa: 62, idle: 850, red: 6200, dz: 'r4', cena: 450, uklad: 'pasek', krzywa: [[800, 42], [2500, 59], [4000, 57], [5500, 52], [6400, 38]] },
   z12:    { n: '1.2 16V Ecotec', km: 75, nm: 110, masa: 90, idle: 800, red: 6300, dz: 'r4', cena: 950, uklad: 'lancuch', krzywa: [[800, 74], [2500, 100], [4000, 110], [5600, 94], [6500, 70]] },
   m166:   { n: '1.6 z klasy A', km: 102, nm: 150, masa: 98, idle: 780, red: 6000, dz: 'r4', cena: 1800, uklad: 'lancuch', krzywa: [[800, 105], [2500, 145], [4000, 150], [5250, 136], [6200, 100]] },
@@ -121,7 +121,7 @@ export const PANELE = { maska: { n: 'Maska', kg: 17, cena: 260 }, klapa: { n: 'K
   drzwiLP: { n: 'Drzwi lewe przednie', kg: 26, cena: 240 }, drzwiPP: { n: 'Drzwi prawe przednie', kg: 26, cena: 240 }, drzwiLT: { n: 'Drzwi lewe tylne', kg: 23, cena: 210 }, drzwiPT: { n: 'Drzwi prawe tylne', kg: 23, cena: 210 },
   blotnikL: { n: 'Błotnik lewy', kg: 5, cena: 130 }, blotnikP: { n: 'Błotnik prawy', kg: 5, cena: 130 } };
 /* mieszanki opon: s sucho, m mokro, l luźne (trawa, piasek, błoto) */
-export const GUMY = { zwykle: { n: 'Drogowe', cena: 0, s: 1, m: 1, l: 1, opis: 'Do wszystkiego po trochu.' }, slick: { n: 'Slicki', cena: 1400, s: 1.13, m: .66, l: .75, opis: 'Suchy tor klei się do nich. W deszczu to łyżwy.' }, deszcz: { n: 'Deszczowe', cena: 900, s: .95, m: 1.2, l: 1.05, opis: 'Głębokie rowki, woda ucieka na boki.' }, teren: { n: 'Terenowe', cena: 1000, s: .9, m: .98, l: 1.5, opis: 'Piasek i błoto to ich naturalne środowisko.' } };
+export const GUMY = { zwykle: { n: 'Drogowe', cena: 0, s: 1, m: 1, l: 1, z: .8, opis: 'Do wszystkiego po trochu.' }, slick: { n: 'Slicki', cena: 1400, s: 1.13, m: .66, l: .75, opis: 'Suchy tor klei się do nich. W deszczu to łyżwy.' }, deszcz: { n: 'Deszczowe', cena: 900, s: .95, m: 1.2, l: 1.05, opis: 'Głębokie rowki, woda ucieka na boki.' }, teren: { n: 'Terenowe', cena: 1000, s: .9, m: .98, l: 1.5, opis: 'Piasek i błoto to ich naturalne środowisko.' }, zima: { n: 'Zimowe', cena: 780, s: .92, m: .97, l: 1.1, z: 1.2, opis: 'Lamele gryzą śnieg. Latem mruczą i topnieją.' } };
 export const FELGI = ['Stalowe z kołpakiem', 'Pięć ramion', 'Wieloszprychowe', 'Siatka', 'Szpilki turbo', 'Ośmioramienne retro'];
 
 Object.assign(SILNIKI, SILNIKI2); Object.assign(AUTA, AUTA2);

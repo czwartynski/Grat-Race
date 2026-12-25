@@ -99,7 +99,7 @@ export class Pojazd {
       k.h = w?.wys ? w.wys(x, z) : 0;
       k.gx = w?.wys ? clamp((w.wys(x + 0.3, z) - w.wys(x - 0.3, z)) / 0.6, -0.6, 0.6) : 0;
       k.gz = w?.wys ? clamp((w.wys(x, z + 0.3) - w.wys(x, z - 0.3)) / 0.6, -0.6, 0.6) : 0;
-      k.tar0 = w?.tarcie ? w.tarcie(x, z) : 1; const g = this.spec.guma; k.tar = g ? k.tar0 * (k.tar0 < 0.7 ? g.l : w?.mokro ? g.m : g.s) : k.tar0;
+      k.tar0 = w?.tarcie ? w.tarcie(x, z) : 1; const g = this.spec.guma; k.tar = g ? k.tar0 * (k.tar0 < 0.7 ? g.l : w?.snieg ? g.z ?? .7 : w?.mokro ? g.m : g.s) : k.tar0;
     }
   }
 

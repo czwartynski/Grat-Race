@@ -134,3 +134,5 @@ export function wNocy(R) {
 }
 /* do testów i ekranu */
 export const nazwaKto = kto; export const TABLICA = W;
+/* do nagrań: [kto z trio, tekst] */
+export const TEKSTY = { pary: () => [...UWAGI.flatMap(u => u[2].map(t => [u[1], t])), ...Object.values(PO).flat(), ...ROZDZIALY.map(r => r.kon), ...[0, 1, 2].map(i => [i, ZAK[i]])] };

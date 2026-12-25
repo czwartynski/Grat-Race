@@ -22,7 +22,7 @@ export function odjazd(z) {
 }
 /* pośpiech: słabo zrobione koło czy hamulec wraca */
 export function pospiech(z, j) { if (j < .55 && WAGA[z.rob[0].co]) (g.G.wroci ||= []).push({ dz: g.G.dzien + 1, k: z.k, a: z.a, co: z.rob[0].co }); }
-const TRIO = {
+export const TRIO = {
   start: ['Minuta? W minutę zjadłem kiedyś obiad i zmieniłem poglądy! Ruszać się!', 'Uwielbiam to! Trzymam stoper! Odwrotnie, ale trzymam!', 'Minuta to za mało, żeby wybrać właściwy klucz. Nie mogę na to patrzeć.'],
   targ: ['Targujesz się o czas? Trzeba było targować się o większy młotek!', 'Trzydzieści sekund! W tyle potrafię się rozbić dwa razy!', 'Nareszcie ktoś prosi o więcej czasu. Ja poprosiłbym o wtorek.'],
   ok: ['To było szybkie, głośne i niemal profesjonalne. Jestem poruszony!', 'Zdążył! Zdążył! Czy mogę go przytulić?', 'Szybko i śruby są równo. Muszę usiąść.'],
