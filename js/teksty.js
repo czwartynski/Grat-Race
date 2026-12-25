@@ -23,6 +23,7 @@
 // wszystkieKwestie() zwraca unikalne { g, t } z całego modułu.
 
 import * as T2 from './teksty2.js';
+import { KLIENCI2 } from './teksty3.js';
 
 const k = (g, ...t) => t.map(x => ({ g, t: x }));
 const q = (g, t) => ({ g, t });
@@ -546,7 +547,7 @@ export function wszystkieKwestie() {
     if (typeof v.g === 'string' && typeof v.t === 'string') mapa.set(v.g + '|' + v.t, { g: v.g, t: v.t });
     else Object.values(v).forEach(idz);
   };
-  [RYWALE, KLIENCI, MIETEK, SPIKER, POLICJA, ZENEK, KARAWAN, RADIO].forEach(idz);
+  [RYWALE, KLIENCI, MIETEK, SPIKER, POLICJA, ZENEK, KARAWAN, RADIO, KLIENCI2].forEach(idz);
   Object.values(T2).forEach(idz);
   T2.PRACOWNICY.forEach(p => idz({ g: p.g, t: p.kwestia }));
   return [...mapa.values()];

@@ -18,6 +18,7 @@ export const SILNIKI = {
   moto13: { n: '1.3 z motocykla', km: 175, nm: 140, masa: 82, idle: 1100, red: 10800, dz: 'moto', cena: 7800, uklad: 'lancuch', krzywa: [[1100, 62], [4000, 104], [7000, 140], [9800, 126], [11000, 96]] },
   v6:     { n: '2.8 V6', km: 204, nm: 270, masa: 170, idle: 750, red: 6500, dz: 'v6', cena: 6900, uklad: 'lancuch', krzywa: [[800, 180], [2400, 250], [3400, 270], [6200, 232], [6700, 180]] },
   v8:     { n: '5.0 V8', km: 306, nm: 460, masa: 215, idle: 650, red: 6000, dz: 'v8', cena: 14500, uklad: 'lancuch', krzywa: [[700, 300], [1800, 410], [2700, 460], [5600, 384], [6200, 290]] },
+  v12:    { n: '5.5 V12 biturbo', km: 550, nm: 900, masa: 280, idle: 600, red: 6000, dz: 'v8', cena: 46000, uklad: 'lancuch', krzywa: [[700, 420], [1500, 780], [2300, 900], [3000, 900], [5000, 772], [6000, 610]] },
   v8big:  { n: '6.4 V8 „Baronowa"', km: 325, nm: 575, masa: 290, idle: 600, red: 5200, dz: 'v8', cena: 21000, uklad: 'lancuch', krzywa: [[600, 400], [1600, 530], [2800, 575], [4800, 480], [5400, 330]] },
   zen:    { n: 'Turbina „Zenek"', km: 420, nm: 520, masa: 160, idle: 1500, red: 8800, dz: 'hybryda', cena: 42000, uklad: 'lancuch', krzywa: [[0, 430], [2500, 520], [5000, 510], [8000, 370], [9000, 290]] },
 };
@@ -37,6 +38,8 @@ export const AUTA = {
   punto:   { n: 'Fiat Punto II', rok: 2001, L: 3.8, W: 1.66, H: 1.48, wb: 2.46, fo: .73, track: 1.4, masa: 880, prz: .63, naped: 'FWD', silnik: 'fire12', biegi: [3.91, 2.16, 1.48, 1.12, .9], final: 3.56, R: .281, sr: 14, CdA: .63, hCG: .54, k: 20, cena: 2400, kol: '#d98a1e', opis: 'Tryb City kręci kierownicą jednym palcem. Drugim trzymasz lusterko.' },
   maluch:  { n: 'Fiat 126p', rok: 1987, L: 3.054, W: 1.377, H: 1.335, wb: 1.84, fo: .59, track: 1.17, masa: 600, prz: .41, naped: 'RWD', tylny: true, dwoje: true, silnik: 'm652', biegi: [3.25, 2.07, 1.3, .87], final: 4.33, R: .262, sr: 12, CdA: .68, hCG: .47, k: 14, cena: 3900, kol: '#e6dcc0', opis: 'Kaszlak. Cztery osoby, przyczepa i wakacje w Bułgarii.' },
   polonez: { n: 'Polonez Caro', rok: 1993, L: 4.318, W: 1.65, H: 1.42, wb: 2.509, fo: .85, track: 1.38, masa: 1140, prz: .53, naped: 'RWD', silnik: 'gli16', biegi: [3.75, 2.13, 1.39, 1, .82], final: 4.1, R: .298, sr: 13, CdA: .7, hCG: .55, k: 20, cena: 3200, kol: '#5d1f2b', opis: 'Polska myśl techniczna. Myśl była, z techniką różnie.' },
+  maybach: { n: 'Maybach 57', rok: 2004, L: 5.728, W: 1.98, H: 1.572, wb: 3.39, fo: .95, track: 1.68, masa: 2735, prz: .52, naped: 'RWD', silnik: 'v12', biegi: [3.59, 2.19, 1.41, 1, .83], final: 3.95, R: .37, sr: 19, CdA: .78, hCG: .58, k: 34, cena: 98000, kol: '#1a1d28', luks: true, opis: 'Kanapa większa niż salon. Szofer w komplecie, cierpliwość osobno.' },
+  infiniti: { n: 'Infiniti G35', rok: 2005, L: 4.737, W: 1.752, H: 1.466, wb: 2.85, fo: .84, track: 1.52, masa: 1590, prz: .53, naped: 'RWD', silnik: 'v6', biegi: [3.79, 2.32, 1.62, 1.27, 1, .79], final: 3.5, R: .327, sr: 18, CdA: .6, hCG: .5, k: 32, cena: 24000, kol: '#5b6770', luks: true, opis: 'Szybka, cicha i obrażona na każdą rysę.' },
   karawan: { n: "Krążownik „Baronowa '66\"", rok: 1966, L: 5.42, W: 1.98, H: 1.4, wb: 3.02, fo: .9, track: 1.58, masa: 1850, prz: .54, naped: 'RWD', silnik: 'v8big', biegi: [2.9, 1.8, 1.22, 1], final: 3.1, R: .345, sr: 15, CdA: .92, hCG: .55, k: 24, cena: 68000, premium: true, kol: '#3a1430', opis: 'Śliwkowa Baronowa z kremowym dachem. Bagażnik większy niż kawalerka, a w nim wszystko na duchy usterek.' },
   zenek:   { n: 'ZENEK 3000', rok: 1989, L: 4.5, W: 1.88, H: 1.19, wb: 2.6, fo: .95, track: 1.56, masa: 1420, prz: .45, naped: 'RWD', dwoje: true, silnik: 'zen', biegi: [2.9, 1.9, 1.38, 1.05, .82, .66], final: 3.4, R: .325, sr: 17, CdA: .52, hCG: .42, k: 40, szpera: .5, cena: 120000, premium: true, kol: '#23484c', opis: 'Zautomatyzowany Elektroniczny Nadzorca Eksploatacji Kół. Gada. Głównie o przeglądach.' },
 };
@@ -97,6 +100,6 @@ const dopasuj = (S, s) => Math.min(1.9, Math.max(.62, S.red / s.red)) ** .85; //
 export function wartosc(a) {
   const A = AUTA[a.typ], st = a.stan, sr = Object.values(st).reduce((s, x) => s + x, 0) / 8, pan = Object.values(a.panele).reduce((s, p) => s + (p.jest ? p.stan : 0), 0) / Object.keys(a.panele).length;
   let w = A.cena * (.25 + .45 * sr + .3 * pan) * (1 - Math.min(.25, a.wgn.length * .02)); for (const k in a.czesci) for (let i = 0; i < a.czesci[k]; i++) w += CZESCI[k].ceny[i] * .5;
-  w += (SILNIKI[a.silnik].cena - SILNIKI[A.silnik].cena) * .55; for (const k in a.wywalone) if (a.wywalone[k]) w -= 120; if (a.kola.some(k => !k.jest)) w -= 400;
+  w += (SILNIKI[a.silnik].cena - SILNIKI[A.silnik].cena) * .55; for (const k in a.wywalone) if (a.wywalone[k]) w -= 120; if (a.kola.some(k => !k.jest)) w -= 400; if (a.spaw2) w *= .55; if (a.licznik) w *= .84; if (a.szpachla) w *= .9;
   return Math.max(300, Math.round(w / 50) * 50);
 }

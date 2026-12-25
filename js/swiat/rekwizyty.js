@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { kolor, czesc, scal, instancje, plamaSwiatla, stozekSwiatla } from './wspolne.js';
 import { uvSzyldu, uvBillboardu } from './tekstury.js';
+import { kibice, ludzie } from './efekty.js';
 
 const lokalny = (x, y, z, yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw); return (lx, ly, lz) => [x + lx * c + lz * s, y + ly, z - lx * s + lz * c]; };
 
@@ -45,41 +46,21 @@ export function auto(Z, x, y, z, yaw, hex, typ = 'sedan', przechyl = 0) {
   bryla('lakier', [[.32, dach - .08], [tyl + .22, dach - .08], [tyl + .38, dach + .02], [.12, dach + .02]], 1.45, 1.36, k, dach);
   for (const sx of [-.82, .82]) for (const sz of [1.4, -1.38]) {
     if (typ === 'wrak' && sz > 0) continue;
-    const kolo = (r, sze, col) => {
-      for (let i = 0; i < 10; i++) {
-        const a = i / 10 * 6.2832, b = (i + 1) / 10 * 6.2832, o = sx > 0 ? sze : -sze;
-        const p = (u, dx) => P(sx + dx, .33 + Math.sin(u) * r, sz + Math.cos(u) * r);
-        Z.quad('kolor', p(a, -sze), p(a, sze), p(b, sze), p(b, -sze), [0, 0, 1, 1], col);
-        const srodek = P(sx + o, .33, sz);
-        if (sx > 0) Z.tri('kolor', srodek, p(b, o), p(a, o), [0, 0], [1, 0], [1, 1], col);
-        else Z.tri('kolor', srodek, p(a, o), p(b, o), [0, 0], [1, 0], [1, 1], col);
+    // opona (bieżnik + bok) i płaski dekiel
+    const n = Z.lekki ? 5 : 7, o = sx > 0 ? .12 : -.12, kt = u => [.33 + Math.sin(u) * .33, sz + Math.cos(u) * .33], ft = u => [.33 + Math.sin(u) * .19, sz + Math.cos(u) * .19];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, A = kt(a), B = kt(b);
+      Z.quad('kolor', P(sx - .12, A[0], A[1]), P(sx + .12, A[0], A[1]), P(sx + .12, B[0], B[1]), P(sx - .12, B[0], B[1]), [0, 0, 1, 1], ciem);
+      for (const [f, col, dx] of (Z.lekki ? [[kt, ciem, o]] : [[kt, ciem, o], [ft, felga, o * 1.08]])) {
+        const p = f(a), q = f(b), c0 = P(sx + dx, .33, sz), pa = P(sx + dx, p[0], p[1]), pb = P(sx + dx, q[0], q[1]);
+        if (sx > 0) Z.tri('kolor', c0, pb, pa, [0, 0], [1, 0], [1, 1], col); else Z.tri('kolor', c0, pa, pb, [0, 0], [1, 0], [1, 1], col);
       }
-    };
-    kolo(.33, .12, ciem); kolo(.19, .13, felga);
+    }
   }
   const lampa = (lx, ly, lz, col, ry) => { const c = P(lx, ly, lz); Z.box('kolor', c[0], c[1], c[2], .36, .13, .06, ry, col); };
+  if (Z.lekki) return;
   lampa(-.6, .6, 2.17, kolor(0xfff6d0), yaw); lampa(.6, .6, 2.17, kolor(0xfff6d0), yaw);
   lampa(-.62, .74, koniec, kolor(0x9c1512), yaw); lampa(.62, .74, koniec, kolor(0x9c1512), yaw);
-}
-
-export function drzewa(S, lista) {
-  // niskopoligonowe kule z gładkimi (promienistymi) normalnymi
-  const kula = new THREE.IcosahedronGeometry(1, 0), mala = new THREE.IcosahedronGeometry(1, 0), pien = new THREE.CylinderGeometry(.13, .22, 2.4, 5, 1, true);
-  for (const k of [kula, mala]) { const p = k.attributes.position, n = k.attributes.normal; for (let i = 0; i < p.count; i++) n.setXYZ(i, p.getX(i), p.getY(i), p.getZ(i)); }
-  const g = scal([
-    czesc(pien, 0x5a4232, 0, 1.2, 0),
-    czesc(kula, 0x4f7d2e, 0, 3.5, 0, 0, 0, 0, 1.75, 1.55, 1.75),
-    czesc(mala, 0x5f9137, .85, 3.0, .35, .4, .3, 0, 1.15, 1, 1.15),
-    czesc(mala, 0x456d2a, -.75, 3.1, -.5, 0, 1, .5, 1.2, 1.05, 1.2),
-    czesc(mala, 0x689a3a, .1, 4.55, -.2, .2, .5, 0, 1.05, .9, 1.05),
-  ]);
-  kula.dispose(); mala.dispose(); pien.dispose();
-  const tinty = [0xffffff, 0xe4f0c8, 0xc9dcc0, 0xfff0b8, 0xf0ffdc];
-  for (const d of lista) { d.ry ??= S.r() * 6.3; d.s ??= .8 + S.r() * .5; d.kol ??= tinty[S.r() * tinty.length | 0]; d.sy ??= .9 + S.r() * .3; }
-  const daleko = d => Math.abs(d.x) > 232 || Math.abs(d.z) > 232;
-  const blisko = S.rodzaj === 'miasto' ? lista.filter(d => !daleko(d)) : lista;
-  instancje(S.grupa, g, S.M.kolor, blisko, { sektor: S.sektor, rzuca: true, nazwa: 'drzewa' });
-  if (blisko !== lista) instancje(S.grupa, g, S.M.kolor, lista.filter(daleko), { sektor: S.sektor, nazwa: 'drzewa_tlo' });
 }
 
 // latarnie: lista [{x,y,z,ry}] – ramię w lokalnym +Z
@@ -93,8 +74,8 @@ export function latarnie(S, lista) {
   instancje(S.grupa, h, S.M.swiatlo, dane, { sektor: S.sektor, nazwa: 'klosze' });
   if (S.noc) for (const l of lista) {
     const x = l.x + Math.sin(l.ry) * 1.6, z = l.z + Math.cos(l.ry) * 1.6, m = S.deszcz ? 1.25 : 1;
-    plamaSwiatla(S.Z, x, .14, z, 9.5, [.5 * m, .3 * m, .12 * m]);
-    stozekSwiatla(S.Z, x - Math.sin(l.ry) * .35, .15, z - Math.cos(l.ry) * .35, 3.3, 6.05, [1, .7, .35], 8);
+    plamaSwiatla(S.Z, x, .14, z, 9.5, [.32 * m, .23 * m, .13 * m]);
+    stozekSwiatla(S.Z, x - Math.sin(l.ry) * .35, .15, z - Math.cos(l.ry) * .35, 3.3, 6.05, [.55, .38, .2], 8);
   }
 }
 
@@ -110,53 +91,61 @@ export function maszty(S, lista, cel) { // maszty z reflektorami (tor, drag, der
       const d = Math.hypot(cx - x, cz - z) || 1, k = Math.min(1, 20 / d), tx = x + (cx - x) * k, tz = z + (cz - z) * k;
       plamaSwiatla(Z, tx, S.wys(tx, tz) + .07, tz, 22, [.035, .042, .055]);
       const a = P(0, 18, .5);
-      for (const o of [-1, 1]) Z.quad('stozek', [tx + o * Math.cos(yaw) * 9, .1, tz - o * Math.sin(yaw) * 9], [tx - o * Math.cos(yaw) * 9, .1, tz + o * Math.sin(yaw) * 9], a, a, [0, 0, 1, 1], [.6, .7, .9]);
+      for (const o of [-1, 1]) Z.quad('stozek', [tx + o * Math.cos(yaw) * 9, .1, tz - o * Math.sin(yaw) * 9], [tx - o * Math.cos(yaw) * 9, .1, tz + o * Math.sin(yaw) * 9], a, a, [0, 0, 1, 1], [.32, .38, .5]);
     }
   }
 }
 
-// kibice: instancje tułowi i głów
-export function ludzie(S, lista) {
-  if (S.jakosc === 0) lista = lista.filter((_, i) => i % 3 === 0);
-  const t = new THREE.CylinderGeometry(.18, .27, .75, 5, 1, true), gl = new THREE.IcosahedronGeometry(.17, 0);
-  const cialo = scal([czesc(t, 0xffffff, 0, .9, 0)]);
-  const reszta = czesc(gl, 0xc99a7a, 0, 1.42, 0);
-  t.dispose(); gl.dispose();
-  const barwy = [0xa8443c, 0x41689c, 0xc9a54a, 0x4f7d5a, 0xc9c6bd, 0x6c5080, 0xb87040, 0x2b303a, 0x3c4658, 0x55504a];
-  for (const e of lista) { e.kol = barwy[S.r() * barwy.length | 0]; e.s = .88 + S.r() * .28; e.ry ??= S.r() * 6.3; }
-  instancje(S.grupa, cialo, S.M.kolor, lista, { nazwa: 'ludzie' });
-  instancje(S.grupa, reszta, S.M.kolor, lista.map(e => ({ ...e, kol: null })), { nazwa: 'glowy' });
-}
-
 // trybuna: środek przedniej krawędzi (x,y,z), przód = lokalne +Z (w stronę toru)
 export function trybuna(S, x, y, z, yaw, dl, rzedy = 6, dachowa = true) {
-  const P = lokalny(x, y, z, yaw), Z = S.Z, beton = kolor(0xa8a6a0), kibice = [];
-  const krzeslo = [0xc23b30, 0x2f62b0, 0xe0b030];
+  const P = lokalny(x, y, z, yaw), Z = S.Z, beton = kolor(0x9c9a94), dalsi = [], blisko = [];
+  const krzeslo = [0x8a3a34, 0x35557c, 0x9a8040];
   for (let r = 0; r < rzedy; r++) {
     const c = P(0, 0, -r * 1.1 - .55);
     Z.box('kolor', c[0], c[1], c[2], dl, .8 + r * .55, 1.1, yaw, beton);
     const s = P(0, .8 + r * .55, -r * 1.1 - .85);
     Z.box('kolor', s[0], s[1], s[2], dl - .6, .18, .35, yaw, kolor(krzeslo[r % 3]));
-    for (let u = -dl / 2 + .6; u < dl / 2 - .5; u += .85) if (S.r() < .55) {
-      const p = P(u + S.r() * .2, .8 + r * .55, -r * 1.1 - .5);
-      kibice.push({ x: p[0], y: p[1] - .1, z: p[2], ry: yaw + (S.r() - .5) });
+    for (let u = -dl / 2 + .6; u < dl / 2 - .5; u += .68) if (S.r() < .78) {
+      const bryla = S.jakosc > 0 && r < (S.rodzaj === 'derby' && S.jakosc === 2 ? 2 : 1), p = P(u + S.r() * .14 - .07, 0, -r * 1.1 - (bryla ? .9 : .7)), ry = yaw + (S.r() - .5) * .35;
+      if (bryla) blisko.push({ odc: (u + dl / 2) / 14 | 0, x: p[0], y: y + .8 + r * .55 - .72, z: p[2], ry, siedzi: true });
+      else dalsi.push({ x: p[0], y: y + .8 + r * .55 - .7, z: p[2], ry });
     }
   }
   const gl = -rzedy * 1.1, h = .8 + rzedy * .55;
   const t = P(0, 0, gl - .15); Z.box('kolor', t[0], t[1], t[2], dl, h + 1.2, .3, yaw, kolor(0x6f7580));
   if (dachowa) {
     for (let u = -dl / 2 + .2; u <= dl / 2; u += (dl - .4) / Math.max(2, Math.round(dl / 9))) { const p = P(u, 0, gl - .35); Z.box('kolor', p[0], p[1], p[2], .22, h + 3.6, .22, yaw, kolor(0x50555e)); }
-    const d = P(0, h + 3.4, gl / 2 - .2); Z.box('blacha', d[0], d[1], d[2], dl + 1, .18, rzedy * 1.1 + 1.6, yaw, kolor(0xc8473a), { spod: true, tex: [4, 4] });
+    const d = P(0, h + 3.4, gl / 2 - .2); const gl2 = rzedy * 1.1 + 1.6;
+    Z.box('blacha', d[0], d[1], d[2], dl + 1, .18, gl2, yaw, kolor(0x8a8e93), { spod: true, tex: [4, 4], bezTop: true });
+    { // wierzch: dwie połacie z lekkim spadem, świetliki, kalenica
+      const W = dl / 2 + .5, z0 = gl / 2 - .2 - gl2 / 2, zs = gl / 2 - .2, z1 = z0 + gl2, H = h + 3.58;
+      for (const [za, ya, zb, yb, jas] of [[zs, H + .28, z0, H, 0x777b80], [z1, H, zs, H + .28, 0x8a8e93]])
+        Z.quad('blacha', P(-W, ya, za), P(W, ya, za), P(W, yb, zb), P(-W, yb, zb), [0, 0, W / 2, gl2 / 8], kolor(jas));
+      for (let u = -W + 3; u < W - 3; u += 6.5) {
+        Z.quad('szklo', P(u, H + .06, z1 - .6), P(u + 1.3, H + .06, z1 - .6), P(u + 1.3, H + .29, zs + .5), P(u, H + .29, zs + .5), [0, 0, 1, 1], kolor(0xaebfc8));
+        const w_ = P(u + 3.4, H + .2, zs); Z.box('kolor', w_[0], w_[1], w_[2], .55, .45, .55, yaw, kolor(0x6a6e73));
+        const k_ = P(u + 3.4, H + .66, zs); Z.box('kolor', k_[0], k_[1], k_[2], .72, .08, .72, yaw, kolor(0x505358));
+      }
+      const f_ = P(0, H - .22, z1 + .04); Z.box('kolor', f_[0], f_[1], f_[2], dl + 1.1, .26, .1, yaw, kolor(0x7a3430), { spod: true });
+      const kr = P(0, H + .28, zs); Z.box('kolor', kr[0], kr[1], kr[2], dl + 1, .07, .3, yaw, kolor(0x5a5e63));
+    }
     for (let u = -dl / 2 + 3; u < dl / 2 - 2; u += 7) { const p = P(u, h + 3.3, -1); Z.box('swiatlo', p[0], p[1], p[2], 1.4, .08, .3, yaw, [1, .93, .75], { spod: true }); }
   }
   const b = P(0, 0, .12); Z.box('kolor', b[0], b[1], b[2], dl, 1, .2, yaw, kolor(0xe8e6e0));
   const m = P(0, 0, gl / 2); S.kol.box(m[0], m[2], dl / 2, -gl / 2 + .4, yaw);
-  ludzie(S, kibice);
+  kibice(S, dalsi);
+  for (const o of new Set(blisko.map(e => e.odc))) ludzie(S, blisko.filter(e => e.odc === o), 'widzowie', 34);
 }
 
+export function geoOponTanie() { // daleki wariant stosu
+  const t = new THREE.LatheGeometry([[.34, 0], [.56, .15], [.52, 1], [.2, 1.02]].map(p => new THREE.Vector2(...p)), 6), g = czesc(t, 0xffffff);
+  t.dispose();
+  const c = g.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, .03, .03, .033);
+  return g;
+}
 export function geoOpon() { // stos trzech opon jako jedna bryła obrotowa (144 trójkąty)
   const pkt = [[.34, 0], [.56, .08], [.56, .28], [.44, .34], [.56, .42], [.56, .62], [.44, .68], [.56, .76], [.54, .98], [.25, 1.02]].map(p => new THREE.Vector2(...p));
-  const t = new THREE.LatheGeometry(pkt, 8), g = czesc(t, 0xffffff);
+  const t = new THREE.LatheGeometry(pkt, 7), g = czesc(t, 0xffffff);
   t.dispose();
   const p = g.attributes.position, c = g.attributes.color;
   for (let i = 0; i < p.count; i++) {

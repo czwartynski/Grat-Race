@@ -1,11 +1,15 @@
 <!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#111}canvas{display:block;width:100vw;height:100vh}</style><script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script><canvas id=c></canvas>
 <script type=module>
-// ?p=1..5 &j=0..2 &y=0..1.6 &k=x,y,z &c=x,y,z &fov &exp &brama=0..1 &m=pije|macha|mlotek|klaszcze &pies=spi|szczeka &t=czas &a=c5,passat (auta na miejscach) &surowe (bez obraz.js) &iskry
-import * as THREE from 'three';import {Auto3D} from '../js/auto/auto3d.js';import {noweAuto} from '../js/dane.js';import {zbudujGaraz} from '../js/scena_garazu.js';import {startObrazu,O,rysuj,ustawJakosc} from '../js/obraz.js';
+// ?pods=0..4 &spod &bok &gab=0..24 &gk (kamera gabloty) &p=1..5 &j=0..2 &y=0..1.6 &k=x,y,z &c=x,y,z &fov &exp &brama=0..1 &m=pije|macha|mlotek|klaszcze &pies=spi|szczeka &t=czas &a=c5,passat (auta na miejscach) &surowe (bez obraz.js) &iskry
+import * as THREE from 'three';import {Auto3D,wczytajModele} from '../js/auto/auto3d.js';import {noweAuto} from '../js/dane.js';import {zbudujGaraz} from '../js/scena_garazu.js';import {startObrazu,O,rysuj,ustawJakosc} from '../js/obraz.js';
 const q=new URLSearchParams(location.search),j=+(q.get('j')??2),R=startObrazu(c);R.setPixelRatio(1);R.setSize(innerWidth,innerHeight,false);
-const S=new THREE.Scene(),G=await zbudujGaraz({poziom:+(q.get('p')||2),jakosc:j,renderer:R});S.add(G.grupa);G.tlo(S);
-const y=+(q.get('y')||0);G.podnosnik.ustaw(y);
-(q.get('a')??'c5,passat,thalia').split(',').filter(Boolean).forEach((a,i)=>{const m=G.miejsca[i];if(!m)return;const A=new Auto3D(noweAuto(a));A.group.position.set(m.x,i?0:y,m.z);A.group.rotation.y=m.yaw;if(!i&&y>0){A.cienK.visible=false}S.add(A.group)});
+const S=new THREE.Scene(),G=await zbudujGaraz({poziom:+(q.get('p')||2),jakosc:j,renderer:R,podnosnik:+(q.get('pods')??3)});
+if(q.has('spod')){q.set('k',G.podnosnik.podSpod.pos);q.set('c',G.podnosnik.podSpod.cel);q.set('fov',60)}
+if(q.has('bok')){const m=G.miejsca[0];q.set('k',[m.x+4.5,1.95,m.z+1]);q.set('c',[m.x,.8,m.z]);q.set('fov',44)}S.add(G.grupa);G.tlo(S);await wczytajModele((q.get('a')??'c5,passat,thalia').split(',').filter(Boolean));
+const NAZWY=['Puchar Blachowic','Medal za trytytkę','Złoty klucz 13','Mistrz driftu','Pierwszy przegląd','Derby wraków','Król prostej','Sąsiad miesiąca'];if(q.get('gab'))G.gablota.ustaw(Array.from({length:+q.get('gab')},(_,i)=>({rodzaj:['puchar','medal','statuetka','klucz'][(i+(i/8|0))%4],kolor:['zloto','srebro','braz'][i%3],n:NAZWY[i%8]})));
+if(q.has('gk')){const g=G.gablota.kamera;q.set('k',g.poz);q.set('c',g.cel);q.set('fov',g.fov)}
+G.podnosnik.ustaw(+(q.get('y')||0));const y=G.podnosnik.y,P=G.podnosnik;
+(q.get('a')??'c5,passat,thalia').split(',').filter(Boolean).forEach((a,i)=>{const m=G.miejsca[i];if(!m)return;const A=new Auto3D(noweAuto(a));A.group.position.set(m.x,i?0:y+P.wys,m.z);A.group.rotation.set(i?0:-P.przechyl,m.yaw,0,'YXZ');if(!i&&y>0){A.cienK.visible=false}S.add(A.group)});
 const v=(n,d)=>q.get(n)?q.get(n).split(',').map(Number):d,K=new THREE.PerspectiveCamera(+(q.get('fov')||G.kamera.fov),innerWidth/innerHeight,.1,100);K.position.set(...v('k',G.kamera.pos));K.lookAt(...v('c',G.kamera.cel));
 if(q.get('brama'))G.brama(+q.get('brama'));if(q.get('m'))G.postacie.mietek.akcja(q.get('m'));if(q.get('pies'))G.postacie.azor.akcja(q.get('pies'));
 for(let t=0;t<+(q.get('t')||1);t+=1/30){if(q.has('iskry')&&t>+(q.get('t')||1)-.2)G.iskry(.7,.9,1.2);G.krok(1/30,K)}

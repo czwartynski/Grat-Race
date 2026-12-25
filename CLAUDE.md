@@ -1,4 +1,4 @@
-# GRAT RACE – mapa projektu (czytaj to zamiast całego kodu)
+# GARAŻ TYCON (podtytuł: Zbuduj swój autobiznes; dawniej Grat Race, repo i klucze zapisu bez zmian) – mapa projektu (czytaj to zamiast całego kodu)
 Gra 3D w przeglądarce / PWA: symulator garażu + wyścigi + tycoon z rywalami (duch Airline Tycoon). Humor warsztatowy, pozytywny, bez wulgaryzmów i bez żartów z narodowości. Język gry i komentarzy: polski.
 three.js (importmap `three`, `three/addons/`), czyste moduły ES, BEZ bundlera. Wszystkie ścieżki względne. Zero zasobów z sieci: modele, tekstury (canvas) i dźwięki powstają w kodzie; nagrania lektorów w glosy/.
 
@@ -11,7 +11,7 @@ three.js (importmap `three`, `three/addons/`), czyste moduły ES, BEZ bundlera. 
 | js/swiat/*.js | miasto, tor, drag, derby, niebo, światło | swiat |
 | js/teksty.js, js/teksty2.js | teksty, żarty, usterki, protokoły SKP | pisarz |
 | js/scena_garazu.js | wnętrze garażu (wygląd wg poziomu) | swiat |
-| js/portrety.js | animowane portrety SVG postaci | grafika |
+| js/portrety.js | animowane portrety postaci: rendery 3D na canvasie | grafika |
 | js/dzwiek.js, js/glosy.js, narzedzia/glosy.py, glosy/ | silniki, efekty, muzyka, lektorzy | dzwiek |
 | js/gra.js | stan, ekonomia, dni, rywale, sabotaż, zapis | (główny) |
 | js/garaz.js | scena garażu 3D i minigry | (główny) |
@@ -62,6 +62,22 @@ Sieć warsztatów w dzielnicach (lokal, wystrój, usługi i ceny, zatrudnieni me
 Sceny są osobne (garaż / miasto / tor / drag / derby): tylko jedna naraz, przy wyjściu `usun()`.
 Zanim zmiany trafią na GitHuba: `recenzent`; po zmianie kodu gry: `tester`.
 ### scena_garazu.js
-`zbudujGaraz({poziom:1..5, jakosc:0..2, renderer}) -> {grupa, tlo(scene), podnosnik:{ustaw(y 0..1.6), y}, miejsca:[{x,z,yaw}] (0 = podnośnik, dalej stanowiska), postacie:{mietek,azor}, brama(t 0..1), iskry(x,y,z), dym(x,y,z), krok(dt,kamera), usun(), granice:{minX,maxX,minZ,maxZ}}`. Podłoga y=0.
+`zbudujGaraz({poziom:1..5, jakosc:0..2, renderer, podnosnik:0..4}) -> {grupa, tlo(scene), podnosnik:{ustaw(y 0..1.6), y}, miejsca:[{x,z,yaw}] (0 = podnośnik, dalej stanowiska), postacie:{mietek,azor}, brama(t 0..1), iskry(x,y,z), dym(x,y,z), krok(dt,kamera), usun(), granice:{minX,maxX,minZ,maxZ}}`. Podłoga y=0.
 ### portrety.js
-`portret(wyglad, {mina:'neutral'|'radosc'|'zlosc'|'szok', rozmiar}) -> HTMLElement` (SVG, sam mruga i oddycha); `el.mow(poziom 0..1)` rusza ustami, `el.mina(nazwa)`. wyglad = {wasy,broda,lysy,czapka,okulary,wlosy,kobieta,stary,ubranie}.
+`portret(wyglad, {mina:'neutral'|'radosc'|'zlosc'|'szok', rozmiar}) -> HTMLElement` (canvas z renderem 3D, sam mruga i oddycha); `el.mow(poziom 0..1)` rusza ustami, `el.mina(nazwa)`. wyglad = {wasy,broda,lysy,czapka,okulary,wlosy,kobieta,stary,ubranie}.
+
+## STANDARD GRAFICZNY (życzenie właściciela: nowocześnie, realistycznie, wszystko spójne; nie lata 90., nie Minecraft)
+- Obraz: PBR, ACES, światło fizyczne, cienie miękkie, odbicia otoczenia na lakierze i mokrym asfalcie. Barwy naturalne, stonowane; nasycone tylko lakiery, neony i światła. Światło główne neutralne (5000–5600 K), ciepłe tylko lampy akcentowe; żadnego pomarańczowego filtra na całej scenie.
+- Bryły: fazowane krawędzie, brak prostych stożków i kostek na widoku; tekstury z normal i roughness, zużycie i brud subtelne.
+- Ludzie: proporcje 7,5 głowy, twarze realistyczne, ubrania z fałdami. Portrety w interfejsie to rendery 3D tych samych postaci, nie rysunki.
+- Interfejs: ciemne grafitowe, półprzezroczyste panele (rgba(13,16,19,.84) z rozmyciem), biały tekst, akcent #ff7a1a, zieleń #46c37b i czerwień #ef4b45 tylko jako stan. Ikony liniowe jednobarwne (js/ikony.js). Kroje Barlow i Barlow Condensed.
+
+## Dodatkowe umowy
+- Auta: `maksSkret(v,wb)` w fizyka.js; `p.przebij(i)`, `p.temp`; fizyka nie nalicza uszkodzeń z uderzeń, robi to wyscig.js w `na.uderzenie`. `Kierowca` ma opcję i pole `gracz`; Derbista pomija `wyeliminowany`. `await wczytajModele(typy)` przed `new Auto3D`.
+- Świat: drag ma `choinka(stan)`, `trasa.start/meta`; derby ma `promien`.
+- Garaż: `kamera {pos,cel,fov,ekspozycja}`, `gablota.ustaw(lista)`, `gablota.kamera`.
+- gra.js nie zna DOM (testy w node): ROBOTY, USLUGI i marże, SEGMENTY klientów, PULAP poziomu, DZ (czynsze), MISJE, AGENCI, koperta, fuszerka, ruch() w ciągu dnia, OSIAG. Kolejka komunikatów dla ui: `zdarz`.
+- Pliki: obraz.js (renderer i efekty), czastki.js, sterowanie.js, hud.js, minigry.js, tasma.js, ikony.js, teksty3.js. `node narzedzia/sw.mjs` odświeża sw.js przed publikacją.
+- plan.js: projekt serwisu bez DOM (DZIALKA, POKOJE, SPRZETY, `ocena(plan, poziom)` -> stanowiska, parking, tempo, komfort, socjal, prestiż, uwagi; `gotowy(poziom)`). projekt.js: scena 3D projektanta (jak Garaz: start/krok/rysuj/usun, `koniec` = Promise). Każdy lokal w G.siec ma `plan` i `rec`.
+- gra.js, dalsze układy: rynek (ZRODLA, OGLEDZINY, WADY, negocjuj), SPRZET i PODNOSNIKI, kadry (oczekiwania, wtyka, kadryNoca), wiedza szefa (DZIEDZINY, intuicja, kurs), DZIUPLE (Gruz Drajwe itd., szkolenia elementu), karta klienta (cechyKl, pogawedka), chwilaCiszy, stowka.
+- Testy: `node narzedzia/test_gra.mjs`, `test_plan.mjs`, `test_fizyka.mjs`, a w przeglądarce `node narzedzia/test_przeplyw.cjs PORT a|b|c|d|e` (równolegle, każdy do ok. minuty).

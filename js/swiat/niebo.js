@@ -41,9 +41,9 @@ const VERT = `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix
 export function niebo({ noc, deszcz, jakosc, miasto = false, stadion = false, cienPol = 70, slonceAz = -.7 }) {
   const C = h => new THREE.Color(h);
   const K = noc
-    ? { zenit: C(0x050a1c), horyzont: C(miasto ? 0x2a2a44 : 0x1c2644), ziemia: C(0x0c0c12), sl: C(0xaebfe8), chm: C(0x252b44) }
+    ? { zenit: C(0x050a1c), horyzont: C(miasto ? 0x352a40 : 0x1c2644), ziemia: C(0x0c0c12), sl: C(0xaebfe8), chm: C(0x252b44) }
     : deszcz ? { zenit: C(0x66727f), horyzont: C(0xa9b2ba), ziemia: C(0x4c4c48), sl: C(0xdfe4ea), chm: C(0x8b959f) }
-      : { zenit: C(0x2767c4), horyzont: C(0xbcd6ee), ziemia: C(0x77705f), sl: C(0xfff0cf), chm: C(0xffffff) };
+      : { zenit: C(0x3a6aa8), horyzont: C(0xc4ccd4), ziemia: C(0x7a7060), sl: C(0xfff0e2), chm: C(0xf2f0ee) };
   const el = noc ? .75 : .68;
   const kier = new THREE.Vector3(Math.sin(slonceAz) * Math.cos(el), Math.sin(el), Math.cos(slonceAz) * Math.cos(el));
   const uni = {
@@ -56,7 +56,7 @@ export function niebo({ noc, deszcz, jakosc, miasto = false, stadion = false, ci
   const kopula = new THREE.Mesh(geo, mat); kopula.frustumCulled = false; kopula.renderOrder = 1; grupa.add(kopula);
 
   // światło: nocą księżyc, na torach nocą reflektory (mocniejsze, neutralne)
-  const slonce = new THREE.DirectionalLight(noc ? (stadion ? 0xdfe8ff : 0x8fa6e0) : K.sl, noc ? (stadion ? 1.8 : .8) : deszcz ? 1.1 : 3.1);
+  const slonce = new THREE.DirectionalLight(noc ? (stadion ? 0xdfe8ff : 0x8fa6e0) : K.sl, noc ? (stadion ? 1.8 : .8) : deszcz ? 1.1 : 3.2);
   const od = (noc && stadion) ? new THREE.Vector3(.25, .9, -.35).normalize() : kier;
   slonce.position.copy(od).multiplyScalar(150);
   const s = slonce.shadow, rozm = jakosc ? 2048 : 1024, pol = jakosc === 2 ? cienPol : jakosc === 1 ? cienPol * .75 : cienPol * .55;
@@ -65,7 +65,7 @@ export function niebo({ noc, deszcz, jakosc, miasto = false, stadion = false, ci
   Object.assign(s.camera, { left: -pol, right: pol, top: pol, bottom: -pol, near: 20, far: 340 });
   s.bias = -.0004; s.normalBias = .05;
   grupa.add(slonce, slonce.target);
-  const polkula = new THREE.HemisphereLight(noc ? 0x6a7cc0 : deszcz ? 0xc4ced8 : 0xbdd8ff, noc ? 0x4a3c30 : 0x6b5f4c, noc ? (stadion ? 1.9 : 1.5) : deszcz ? 1.1 : .55);
+  const polkula = new THREE.HemisphereLight(noc ? (miasto ? 0x6a66a0 : 0x6a7cc0) : deszcz ? 0xc4ced8 : 0xcad6ea, noc ? (miasto ? 0x70482c : 0x4a3c30) : 0x7a7266, noc ? (stadion ? 1.9 : 1.5) : deszcz ? 1.1 : .85);
   grupa.add(polkula);
 
   // deszcz: krople w pudełku wokół kamery, liczone w shaderze
@@ -91,7 +91,7 @@ export function niebo({ noc, deszcz, jakosc, miasto = false, stadion = false, ci
     krople = new THREE.LineSegments(g, m); krople.frustumCulled = false; grupa.add(krople);
   }
 
-  const mgla = new THREE.Fog(K.horyzont.clone(), ...(deszcz ? [40, 430] : noc ? [90, 650] : [160, 900]));
+  const mgla = new THREE.Fog(K.horyzont.clone(), ...(deszcz ? [40, 430] : noc ? [70, 600] : [90, 820]));
   let env = null, scena = null;
   function tlo(scene, renderer) {
     scena = scene;

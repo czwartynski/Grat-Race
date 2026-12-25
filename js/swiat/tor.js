@@ -1,7 +1,10 @@
 // Autodrom Blachowice.
 import * as THREE from 'three';
 import { kolor, czesc, scal, instancje, plamaSwiatla, CIENIE } from './wspolne.js';
-import { szyld, billboard, auto, drzewa, maszty, trybuna, ludzie, geoOpon } from './rekwizyty.js';
+import { szyld, billboard, auto, maszty, trybuna, geoOpon, geoOponTanie } from './rekwizyty.js';
+import { attyka, gratyDachu } from './budynki.js';
+import { plac, wstazka } from './wspolne.js';
+import { drzewa, ludzie, kibice, kepki, wzgorza } from './efekty.js';
 import { uvBillboardu } from './tekstury.js';
 import { trasaTor, wysTor, polaStartowe, obok } from './trasy.js';
 
@@ -30,14 +33,14 @@ export function tor(S) {
   const bialy = kolor(0xe6e6e0), czerw = kolor(0xc62f24);
 
   /* teren */
-  const X0 = -500, X1 = 520, Z0 = -170, Z1 = 340, K = 7;
+  const X0 = -500, X1 = 520, Z0 = -170, Z1 = 340, K = S.jakosc ? 7 : 14;
   const nx = Math.ceil((X1 - X0) / K), nz = Math.ceil((Z1 - Z0) / K);
   {
     const p = [], u = [], c = [], idx = [];
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
       const x = X0 + i * K, z = Z0 + j * K;
       p.push(x, wysTor(x, z) - .01, z); u.push(x / 8, -z / 8);
-      const v = .93 + .1 * Math.sin(x * .09) * Math.sin(z * .13) + .1 * r() + (Math.floor((x + z * .3) / 18) % 2 ? .06 : -.04);
+      const v = .93 + .1 * r();
       c.push(v, v, v * .95);
     }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -55,7 +58,27 @@ export function tor(S) {
   /* jezdnia, linie, tarki, żwir */
   wstega(S, 'asfalt', tr, 0, tr.dl, W, -W, .025, 16, kolor(0xe0e0e0), 2.5, 4);
   for (const b of [W - .25, -W + .45]) wstega(S, 'farba', tr, 0, tr.dl, b, b - .2, .035, 4, bialy, 3);
-  for (const b of [2.4, -.6]) wstega(S, 'guma', tr, 0, tr.dl, b, b - 1.8, .028, 4, kolor(0x08080a), 4); // guma na linii jazdy
+  {
+    const K = S.jakosc ? 3 : 7;
+    for (const sg of [1, -1]) { // postrzępione pobocze wzdłuż obu krawędzi
+      const a_ = [], b_ = [];
+      for (let q = 0; q <= tr.dl + K; q += K) {
+        const s_ = Math.min(q, tr.dl), A = obok(tr, s_, sg * (W - .3)), B_ = obok(tr, s_, sg * (W + 3.4));
+        a_.push([A.x, wysTor(A.x, A.z) + .045, A.z]); b_.push([B_.x, wysTor(B_.x, B_.z) + .03, B_.z]);
+      }
+      wstazka(Z, 'pobocze', a_, b_, [1, 1, 1], 9);
+    }
+    // linia jazdy: do wewnątrz łuków
+    const linia = s_ => { let k = 0; for (let d = -30; d <= 30; d += 10) k += tr.pkt((s_ + d + tr.dl) % tr.dl).krzyw; return Math.max(-W + 1.8, Math.min(W - 1.8, k / 7 * 190)); };
+    for (const [o, faza, jas] of [[-.8, 0, 1], [.8, 0, 1], [-1.9, 2, .7], [.1, 2, .7]]) {
+      const a_ = [], b_ = [];
+      for (let q = 0; q <= tr.dl + K; q += K) {
+        const s_ = Math.min(q, tr.dl), off = linia(s_) + o + Math.sin(s_ / 43 + faza) * faza * .5, A = obok(tr, s_, off - .28), B_ = obok(tr, s_, off + .28);
+        a_.push([A.x, wysTor(A.x, A.z) + .034, A.z]); b_.push([B_.x, wysTor(B_.x, B_.z) + .034, B_.z]);
+      }
+      wstazka(Z, 'slad', a_, b_, [jas, jas, jas], 17);
+    }
+  }
   const zakrety = [];
   {
     let s0 = null;
@@ -94,8 +117,8 @@ export function tor(S) {
 
   /* boksy, mur i trybuny przy prostej startowej (z=0, jazda ku +x, lewa = -z) */
   const bx0 = -150, bx1 = 40;
-  Z.prostokat('asfalt', bx0 - 15, 8.6, bx1 + 15, 24, .03, 16, kolor(0xb0b0b4));
-  for (let x = bx0; x < bx1; x += 5) { Z.box('kolor', x + 2.5, 0, 8.4, 4.9, 1, .4, 0, kolor(x / 5 % 2 ? 0xe8e6e0 : 0xd0453a)); }
+  plac(Z, 'asfalt', [[bx0 - 15, 8.6], [bx1 + 15, 8.6], [bx1 + 15, 24], [bx0 - 15, 24]], .03, 16, kolor(0xb0b0b4), { r: 7, fr: true });
+  for (let x = bx0; x < bx1; x += 5) { Z.box('beton', x + 2.5, 0, 8.4, 4.9, 1, .4, 0, kolor(x / 5 % 2 ? 0xd8d4cc : 0xa8463a), { tex: [4, 1], du: x / 20 }); }
   kol.box((bx0 + bx1) / 2, 8.4, (bx1 - bx0) / 2, .25);
   const barwy = [0xc62f24, 0x8e2f9e, 0x2c5f9e, 0xe08a14, 0x1f8a78];
   for (let i = 0, x = bx0 + 6; x < bx1; x += 11, i++) {
@@ -104,7 +127,8 @@ export function tor(S) {
     Z.box('kolor', x, 0, 23.96, 8.4, 3.2, .08, 0, kolor(0x2a2d33));
     Z.box('swiatlo', x, 2.95, 23.9, 6, .14, .03, 0, [1, .9, .68]);
     Z.box('kolor', x, 3.3, 23.9, 10.8, .9, .2, 0, k);
-    Z.box('kolor', x, 4.4, 28, 11, .25, 9.2, 0, k, { spod: true });
+    Z.box('kolor', x, 4.4, 28, 11, .25, 9.2, 0, k, { spod: true, kolTop: [1, 1, 1], top: 'papa' });
+    attyka(S, x, 28, 11, 9.2, 0, 4.65, kolor(0x8a8d92)); gratyDachu(S, x, 28, 10, 8, 0, 4.65, 4);
     if (i % 2 === 0) auto(Z, x, 0, 20.5, Math.PI / 2, barwy[(i + 2) % 5], i % 4 ? 'coupe' : 'hatch');
     for (let n = 0; n < 3; n++) Z.box('kolor', x + 3.6, n * .26, 23, .7, .22, .7, n, kolor(0x1d1e22));
     if (S.noc) plamaSwiatla(Z, x, .09, 19, 8, [.3, .24, .14]);
@@ -125,7 +149,8 @@ export function tor(S) {
       const o = kol.kolo(q.x, q.z, .58); o.opona = true;
     }
   }
-  instancje(S.grupa, geoOpon(), S.M.kolor, opony, { sektor: (x, z) => (x > 0 ? 1 : 0) + (z > 90 ? 2 : 0), rzuca: S.jakosc === 2, nazwa: 'opony' });
+  if (S.jakosc === 0) instancje(S.grupa, geoOponTanie(), S.M.kolor, opony, { sektor: S.sektor, nazwa: 'opony' });
+  else instancje(S.grupa, geoOpon(), S.M.kolor, opony, { rzuca: S.jakosc === 2, nazwa: 'opony', lod: { lista: S.lod, geo: geoOponTanie(), d: 32, k: 70 } });
   let nr = 0;
   for (let s = 0; s < tr.dl; s += 4) {
     const q0 = tr.pkt(s + 2);
@@ -134,7 +159,7 @@ export function tor(S) {
       const off = W + 8.2, q = obok(tr, s + 2, b * off);
       if (tr.odleglosc(q.x, q.z) < off - .6 || wBoksach(q.x, q.z) || kol.szukaj(q.x, q.z, 1.5).length) continue;
       const y = wysTor(q.x, q.z), a = q.yaw + Math.PI / 2;
-      Z.box('kolor', q.x, y + .4, q.z, 4.05, .42, .14, a, kolor(0xc3c8d0));
+      Z.box('beton', q.x, y + .4, q.z, 4.05, .42, .14, a, kolor(0x9aa0a8), { tex: [4, 1], du: nr * .37 });
       Z.box('kolor', q.x, y, q.z, .14, .5, .14, a, kolor(0x70757c));
       kol.box(q.x, q.z, 2.02, .18, a);
       if (nr++ % 6 === 0) { // reklama na barierce, przodem do toru
@@ -169,13 +194,24 @@ export function tor(S) {
   }
   drzewa(S, S.jakosc === 0 ? drz.filter((_, i) => i % 3 === 0) : drz);
   // parking kibiców za trybunami
-  Z.prostokat('asfalt', -170, -66, 50, -34, .02, 16, kolor(0xa8a8a8));
+  plac(Z, 'asfalt', [[-170, -66], [50, -66], [50, -34], [-170, -34]], .02, 16, kolor(0xa8a8a8), { r: 8, kraw: true });
+  for (let i = 0; i <= 26; i++) for (const zz of [-44, -58]) Z.box('farba', -168 + i * 8, .022, zz, .12, .004, 5, 0, kolor(0xbdbdb6));
   for (let i = 0; i < 26; i++) if (r() < .75) auto(Z, -164 + i * 8, 0, -44 - (i % 2) * 14, 0, [0x2b5aa0, 0xb8bcc2, 0x8a1f1f, 0xe8e8e4, 0x2f6b4a][r() * 5 | 0], ['sedan', 'kombi', 'hatch'][r() * 3 | 0]);
+  const gory = [];
   for (let i = 0; i < 50; i++) {
     const a = i / 50 * 6.283, x = Math.sin(a) * (640 + r() * 120), z = 100 + Math.cos(a) * (500 + r() * 120);
-    Z.walec('trawa', x, -8, z, 90 + r() * 80, 8, 22 + r() * 34, 9, kolor(0x8ea090), true);
+    gory.push({ x, z, r: 100 + r() * 90, h: 24 + r() * 36, y: -8 });
   }
 
+  wzgorza(S, gory);
+  // kępki trawy przy torze
+  const tr_ = [];
+  for (let s = 0; s < tr.dl; s += S.jakosc === 2 ? 1.1 : 3) for (const b of [1, -1]) {
+    const q = obok(tr, s + r(), b * (W + 1.5 + r() * r() * 9));
+    if (tr.odleglosc(q.x, q.z) < W + 1.3 || wBoksach(q.x, q.z) || (Math.abs(tr.pkt(s).krzyw) > 1 / 45 && tr.odleglosc(q.x, q.z) < W + 11.5)) continue;
+    tr_.push({ x: q.x, y: wysTor(q.x, q.z), z: q.z });
+  }
+  kepki(S, tr_);
   Z.zbuduj(S.grupa, S.M, CIENIE);
   const policja = [-48, -60].flatMap(s => [-3, 3].map(b => obok(tr, s, b))).map(({ x, z, yaw }) => ({ x, z, yaw }));
   return {

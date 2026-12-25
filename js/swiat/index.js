@@ -10,7 +10,7 @@ import { tor } from './tor.js';
 import { drag, derby } from './areny.js';
 
 const SWIATY = { miasto, tor, drag, derby };
-const DZIELONE = new Set(['blok', 'kamienica', 'parter', 'kolor', 'lakier']);
+const DZIELONE = new Set(['farba', 'drobne', 'blok', 'kolor', 'plyta', 'tynk', 'okna', 'balustrada', 'cien']);
 
 export async function zbudujSwiat(rodzaj = 'miasto', { jakosc = 2, noc = false, deszcz = false, trasaNr = 0 } = {}) {
   const buduj = SWIATY[rodzaj];
@@ -24,19 +24,29 @@ export async function zbudujSwiat(rodzaj = 'miasto', { jakosc = 2, noc = false, 
   const sektor = rodzaj === 'miasto' ? (x, z) => trzy(x) + 3 * trzy(z) : rodzaj === 'tor' ? (x, z) => (x < -130 ? 0 : x < 150 ? 1 : 2) + (z > 90 ? 3 : 0) : () => 0;
   const S = {
     rodzaj, jakosc, noc, deszcz, trasaNr, grupa, sektor, r: los(2024),
+    czas: { value: 0 }, cache: {}, lod: [],
     Z: new Zbior(rodzaj === 'miasto' ? (x, z, k) => DZIELONE.has(k) ? sektor(x, z) : 0 : undefined),
-    M: materialy({ noc, deszcz, jakosc }), kol: new Kolizje(10), wys: () => 0,
+    M: materialy({ noc, deszcz, jakosc, miasto: rodzaj === 'miasto' }), kol: new Kolizje(10), wys: () => 0,
   };
-  const nb = niebo({ noc, deszcz, jakosc, miasto: rodzaj === 'miasto', stadion: rodzaj !== 'miasto', cienPol: rodzaj === 'derby' ? 70 : 75, slonceAz: rodzaj === 'drag' ? -.9 : -.7 });
+  S.Z.lekki = jakosc === 0;
+  const nb = niebo({ noc, deszcz, jakosc, miasto: rodzaj === 'miasto', stadion: rodzaj !== 'miasto', cienPol: rodzaj === 'derby' ? 60 : 55, slonceAz: rodzaj === 'drag' ? -.9 : -.7 });
   grupa.add(nb.grupa);
   const w = buduj(S);
+  // drobiazgi (anteny, poręcze, graty) tylko z bliska
+  if (rodzaj === 'miasto') for (const m of grupa.children) if (m.name === 'drobne') { const b = m.geometry.boundingSphere; S.lod.push({ blisko: m, daleko: null, c: b.center, r: b.radius, d: 38 }); }
+  // słaby sprzęt: świat nie rzuca cieni (tylko auta); latarnie w mieście też bez cieni
+  grupa.traverse(o => { if (o.isMesh && (jakosc === 0 || (rodzaj === 'miasto' && (o.name === 'latarnie' || o.name === 'blacha')))) o.castShadow = false; });
   grupa.updateMatrixWorld(true);
 
   return {
     grupa, slonce: nb.slonce, tlo: nb.tlo, ...w,
     przeszkody: (x, z, r) => S.kol.szukaj(x, z, r),
     zlam: id => S.kol.zlam(id),
-    krok(dt, kamera) { nb.krok(dt, kamera); S.kol.krok(dt); },
+    krok(dt, kamera) {
+      S.czas.value += dt; nb.krok(dt, kamera); S.kol.krok(dt);
+      // poziomy szczegółowości według odległości kamery
+      if (kamera) for (const l of S.lod) { const b = kamera.position.distanceTo(l.c) - l.r * .6 < l.d; l.blisko.visible = b; if (l.daleko) l.daleko.visible = !b; }
+    },
     usun() {
       const geo = new Set(), mat = new Set(), tex = new Set();
       grupa.traverse(o => {

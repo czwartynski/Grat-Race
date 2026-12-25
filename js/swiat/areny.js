@@ -1,7 +1,9 @@
 // Drag (ćwierć mili) i arena derbów.
 import * as THREE from 'three';
 import { kolor, czesc, scal, instancje, plamaSwiatla, CIENIE } from './wspolne.js';
-import { szyld, billboard, auto, drzewa, maszty, trybuna, ludzie, geoOpon } from './rekwizyty.js';
+import { szyld, billboard, auto, maszty, trybuna, geoOpon, geoOponTanie } from './rekwizyty.js';
+import { plac } from './wspolne.js';
+import { drzewa, ludzie, kibice, kepki, wzgorza } from './efekty.js';
 import { uvBillboardu } from './tekstury.js';
 import { trasaDrag, trasaDerby, PROMIEN_DERBY } from './trasy.js';
 
@@ -14,7 +16,7 @@ export function drag(S) {
     Z.box('farba', s * 7, .003, 310, .18, .004, 700, 0, bialy);
     for (const d of [-.95, .95]) Z.box('guma', s * 3.5 + d, .002, 38, .55, .003, 80, 0, kolor(0x08080a)); // guma
     // betonowe mury
-    for (let z = -40; z < 660; z += 5) Z.box('kolor', s * 8.8, 0, z + 2.5, .5, 1, 4.95, 0, kolor((z / 5 | 0) % 2 ? 0xe6e4de : s > 0 ? 0x2c5f9e : 0xc62f24));
+    for (let z = -40; z < 660; z += 5) Z.box('beton', s * 8.8, 0, z + 2.5, 4.95, 1, .5, Math.PI / 2, kolor((z / 5 | 0) % 2 ? 0xd6d2ca : s > 0 ? 0x4a6a92 : 0xa4483c), { tex: [4, 1], du: z / 13 });
     kol.box(s * 8.8, 310, .3, 352);
     for (let z = 14, n = s > 0 ? 0 : 4; z < 620; z += 22, n++) {
       const x = s * 8.53, P = (u, h) => [x, h, z - s * u];
@@ -44,7 +46,7 @@ export function drag(S) {
   }
   // trybuny, maszty
   for (const z of [20, 62, 104, 146, 370, 412]) for (const s of [-1, 1]) trybuna(S, s * 13.5, 0, z, -s * Math.PI / 2, 36, z < 160 ? 7 : 5, z < 160);
-  for (const x of [-10.8, 10.8]) for (let i = 0; i < 9; i++) ludzie(S, [{ x, y: 0, z: -8 - i * 3 + r() }]);
+  ludzie(S, [-10.8, 10.8].flatMap(x => Array.from({ length: 9 }, (_, i) => ({ x, y: 0, z: -8 - i * 3 + r(), ry: x < 0 ? 1.57 : -1.57 }))), 'widzowie');
   const slupy = [];
   for (const z of [-8, 83, 196, 270, 340, 456, 540, 620]) for (const s of [-1, 1]) slupy.push([s * (z > 180 && z < 350 || z > 440 ? 13 : 24), z + (z === 83 ? 0 : 0)]);
   maszty(S, slupy, (x, z) => [0, z]);
@@ -52,12 +54,17 @@ export function drag(S) {
   for (const [x, z, i] of [[-17, 250, 0], [17, 300, 1], [-17, 345, 6], [17, 230, 3], [-17, 500, 4], [17, 570, 5]]) billboard(S, x, z, x < 0 ? Math.PI * .75 : -Math.PI * .75, i);
   // wieża sędziowska i parking
   Z.box('kolor', -31, 0, -4, 8, 7, 8, 0, kolor(0xd8d4ca)); Z.box('szklo', -31, 7, -4, 8.4, 2.4, 8.4, 0, kolor(0x5a7a94)); Z.box('kolor', -31, 9.4, -4, 9, .4, 9, 0, kolor(0xc62f24)); kol.box(-31, -4, 4, 4);
-  Z.prostokat('asfalt', 24, -50, 52, 6, .004, 16, kolor(0xb0b0b0));
+  plac(Z, 'asfalt', [[24, -50], [52, -50], [52, 6], [24, 6]], .004, 16, kolor(0xb0b0b0), { r: 6, fr: true });
   for (let i = 0; i < 14; i++) auto(Z, 30 + (i % 2) * 14, 0, -44 + (i / 2 | 0) * 7, Math.PI / 2, [0x2b5aa0, 0xc4161c, 0xb8bcc2, 0xf0c020, 0x2f6b4a][r() * 5 | 0], ['sedan', 'kombi', 'hatch', 'coupe'][r() * 4 | 0]);
   const drz = [];
   for (let i = 0; i < 380; i++) { const s = r() < .5 ? -1 : 1; drz.push({ x: s * (34 + r() * r() * 170), z: -150 + r() * 950, s: 1 + r() * .8 }); }
   drzewa(S, drz.filter(d => !(d.x > 18 && d.x < 60 && d.z < 14 && d.z > -58) && Math.hypot(d.x + 31, d.z + 4) > 10 && (S.jakosc > 0 || r() < .35)));
-  for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, x = Math.sin(a) * (480 + r() * 90), z = 310 + Math.cos(a) * (680 + r() * 100); Z.walec('trawa', x, -2, z, 80 + r() * 80, 8, 18 + r() * 28, 9, kolor(0x8ea090), true); }
+  const gory = [];
+  for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, x = Math.sin(a) * (480 + r() * 90), z = 310 + Math.cos(a) * (680 + r() * 100); gory.push({ x, z, r: 90 + r() * 80, h: 18 + r() * 28 }); }
+  wzgorza(S, gory);
+  const kp = [];
+  for (let i = 0; i < 2400; i++) kp.push({ x: (r() < .5 ? -1 : 1) * (13.3 + r() * r() * 22), y: 0, z: -60 + r() * 750 });
+  kepki(S, kp.filter(d => Math.abs(d.x) > 24 || d.z > 175));
 
   /* choinka startowa */
   const cz = 7;
@@ -102,8 +109,8 @@ export function derby(S) {
     for (let i = 0; i < 72; i++) {
       const k = (i + 1) % 72, v = .82 + r() * .3 - (j === 4 ? .14 : 0), c = [v, v, v];
       const p = q => [q[0], 0, q[1]], u = q => [q[0] / 9, -q[1] / 9];
-      Z.tri('ziemia', p(a[i]), p(b[i]), p(b[k]), u(a[i]), u(b[i]), u(b[k]), c, [0, 1, 0]);
-      if (j) Z.tri('ziemia', p(a[i]), p(b[k]), p(a[k]), u(a[i]), u(b[k]), u(a[k]), c, [0, 1, 0]);
+      Z.tri('bloto', p(a[i]), p(b[i]), p(b[k]), u(a[i]), u(b[i]), u(b[k]), c, [0, 1, 0]);
+      if (j) Z.tri('bloto', p(a[i]), p(b[k]), p(a[k]), u(a[i]), u(b[k]), u(a[k]), c, [0, 1, 0]);
     }
   }
   for (let n = 0; n < 70; n++) { // ślady opon
@@ -117,13 +124,13 @@ export function derby(S) {
   // opony dookoła
   const opony = [];
   for (let i = 0, n = 260; i < n; i++) { const a = i / n * Math.PI * 2; opony.push({ x: Math.sin(a) * (R + 1), z: Math.cos(a) * (R + 1), ry: r() * 6, kol: (i / 6 | 0) % 2 ? 0xffffff : (i / 12 | 0) % 2 ? 0x5090ff : 0xff5040 }); }
-  instancje(S.grupa, geoOpon(), S.M.kolor, opony, { rzuca: true, nazwa: 'opony' });
+  instancje(S.grupa, S.jakosc ? geoOpon() : geoOponTanie(), S.M.kolor, opony, { rzuca: S.jakosc > 0, nazwa: 'opony' });
   for (let i = 0; i < 48; i++) { const a = (i + .5) / 48 * Math.PI * 2; kol.box(Math.sin(a) * (R + 1.2), Math.cos(a) * (R + 1.2), 3.1, .65, a); }
   // mur z reklamami
   const n = 64;
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2, x = Math.sin(a) * 48, z = Math.cos(a) * 48;
-    Z.box('kolor', x, 0, z, 4.75, 1.7, .4, a, kolor(i % 2 ? 0xd8d4ca : 0xb8b4ac));
+    Z.box('beton', x, 0, z, 4.75, 1.7, .4, a, kolor(i % 2 ? 0xc4beb0 : 0xa8a298), { tex: [4, 1], du: i * .31 });
     if (i % 2 === 0) {
       const c = Math.cos(a + Math.PI), s = Math.sin(a + Math.PI), px = x + s * .22, pz = z + c * .22, P = (u, h) => [px + u * c, h, pz - u * s];
       Z.quad('szyld', P(-2.1, .35), P(2.1, .35), P(2.1, 1.65), P(-2.1, 1.65), uvBillboardu(i / 2));
@@ -146,7 +153,12 @@ export function derby(S) {
   const drz = [];
   for (let i = 0; i < 300; i++) { const a = r() * 6.283, rr = 84 + r() * 90; drz.push({ x: Math.sin(a) * rr, z: Math.cos(a) * rr, s: 1.1 + r() * .8 }); }
   drzewa(S, S.jakosc === 0 ? drz.filter((_, i) => i % 3 === 0) : drz);
-  for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283, rr = 330 + r() * 80; Z.walec('trawa', Math.sin(a) * rr, -2, Math.cos(a) * rr, 60 + r() * 60, 6, 14 + r() * 26, 9, kolor(0x8ea090), true); }
+  const gory = [];
+  for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283, rr = 330 + r() * 80; gory.push({ x: Math.sin(a) * rr, z: Math.cos(a) * rr, r: 70 + r() * 60, h: 14 + r() * 26 }); }
+  wzgorza(S, gory);
+  const kp = [];
+  for (let i = 0; i < 1500; i++) { const a = r() * 6.283, rr = 60 + r() * 40; kp.push({ x: Math.sin(a) * rr, y: 0, z: Math.cos(a) * rr }); }
+  kepki(S, kp);
 
   Z.zbuduj(S.grupa, S.M, CIENIE);
   const start = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return { x: Math.sin(a) * 32, z: Math.cos(a) * 32, yaw: Math.atan2(-Math.sin(a), -Math.cos(a)) }; });

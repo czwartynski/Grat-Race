@@ -23,7 +23,7 @@ const jedz = (p, t, f) => { for (let i = 0; i < t / DT; i++) { f?.(i * DT); p.kr
 
 // rzeczywiste: [vmax km/h, 0-100 s]
 const REAL = { c5: [190, 12.5], prius: [170, 10.9], rx8: [235, 6.4], passat: [208, 9.8], mazda6: [215, 9], p306: [196, 10], thalia: [162, 13], yaris: [155, 13.5],
-  golf: [188, 11.5], m323f: [190, 10.5], punto: [155, 14.5], maluch: [105, 45], polonez: [155, 16], karawan: [215, 6], zenek: [300, 4] };
+  golf: [188, 11.5], m323f: [190, 10.5], punto: [155, 14.5], maluch: [105, 45], polonez: [155, 16], karawan: [215, 6], zenek: [300, 4], maybach: [250, 5.4], infiniti: [245, 6.4] };
 
 console.log('auto     0-100 (ref)   vmax (ref)   100-0 m   g boczne');
 for (const typ in AUTA) {
@@ -52,7 +52,7 @@ for (const typ in AUTA) {
     });
     spr(skonczone(p), typ + ' NaN w zakręcie');
   }
-  const [rv, rt] = REAL[typ];
+  const [rv, rt] = REAL[typ] || [0, 0];
   console.log(typ.padEnd(8), (t100 ? t100.toFixed(1) : '—').padStart(5), `(${rt})`.padEnd(7), vmax.toFixed(0).padStart(4), `(${rv})`.padEnd(7), droga.toFixed(1).padStart(6), g.toFixed(2).padStart(8));
   spr(Math.abs(vmax - rv) / rv < 0.09, `${typ} vmax ${vmax.toFixed(0)} zamiast ~${rv}`);
   spr(typ === 'maluch' || (t100 && Math.abs(t100 - rt) / rt < 0.25), `${typ} 0-100 ${t100?.toFixed(1)} zamiast ~${rt}`);
