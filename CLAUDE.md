@@ -81,3 +81,4 @@ Zanim zmiany trafią na GitHuba: `recenzent`; po zmianie kodu gry: `tester`.
 - plan.js: projekt serwisu bez DOM (DZIALKA, POKOJE, SPRZETY, `ocena(plan, poziom)` -> stanowiska, parking, tempo, komfort, socjal, prestiż, uwagi; `gotowy(poziom)`). projekt.js: scena 3D projektanta (jak Garaz: start/krok/rysuj/usun, `koniec` = Promise). Każdy lokal w G.siec ma `plan` i `rec`.
 - gra.js, dalsze układy: rynek (ZRODLA, OGLEDZINY, WADY, negocjuj), SPRZET i PODNOSNIKI, kadry (oczekiwania, wtyka, kadryNoca), wiedza szefa (DZIEDZINY, intuicja, kurs), DZIUPLE (Gruz Drajwe itd., szkolenia elementu), karta klienta (cechyKl, pogawedka), chwilaCiszy, stowka.
 - Testy: `node narzedzia/test_gra.mjs`, `test_plan.mjs`, `test_fizyka.mjs`, a w przeglądarce `node narzedzia/test_przeplyw.cjs PORT a|b|c|d|e` (równolegle, każdy do ok. minuty).
+- Gra jest darmowa (decyzja właściciela): żadnych reklam, płatności za prawdziwe pieniądze ani kont.
