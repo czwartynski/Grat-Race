@@ -1,4 +1,4 @@
-# GARAŻ TYCON (podtytuł: Zbuduj swój autobiznes; dawniej Grat Race, repo i klucze zapisu bez zmian) – mapa projektu (czytaj to zamiast całego kodu)
+# TOP GARAGE (podtytuł: Zbuduj swój autobiznes; dawniej Garaż Tycon i Grat Race, repo i klucze zapisu bez zmian) – mapa projektu (czytaj to zamiast całego kodu)
 Gra 3D w przeglądarce / PWA: symulator garażu + wyścigi + tycoon z rywalami (duch Airline Tycoon). Humor warsztatowy, pozytywny, bez wulgaryzmów i bez żartów z narodowości. Język gry i komentarzy: polski.
 three.js (importmap `three`, `three/addons/`), czyste moduły ES, BEZ bundlera. Wszystkie ścieżki względne. Zero zasobów z sieci: modele, tekstury (canvas) i dźwięki powstają w kodzie; nagrania lektorów w glosy/.
 
@@ -83,4 +83,6 @@ Zanim zmiany trafią na GitHuba: `recenzent`; po zmianie kodu gry: `tester`.
 - Testy: `node narzedzia/test_gra.mjs`, `test_plan.mjs`, `test_fizyka.mjs`, a w przeglądarce `node narzedzia/test_przeplyw.cjs PORT a|b|c|d|e` (równolegle, każdy do ok. minuty).
 - Gra jest darmowa (decyzja właściciela): żadnych reklam, płatności za prawdziwe pieniądze ani kont.
 - odbudowa.js (bez DOM): ETAPY odbudowy (`a.odb = {etap, jak, kon, ocena}`), STYLE projektanta (`a.styl`), `wCzesciach(a)` blokuje wyjazd, SKP i sprzedaż. `klasaAuta(typ)` w dane.js: bieda / zwykle / biznes. Flagi AUTA: luks, duzy (autobus, laweta: tylko ruch miejski), dwoje; KSZT: paka (pickup, laweta), zapas, slupy, zdl, dachY.
+- kontrakty.js (bez DOM, stan `G.kon`, sława `G.slawa` 0..100): motyw przewodni „Top Garage” (`ROZDZIALY`, trio `TRIO`: Jeremiasz Klakson, Ryszard Chomik, Jakub Majowy; parodia, własne teksty i wygląd, bez cytatów z istniejących programów), umowy z ubezpieczycielami (`UBEZP`, przetarg, podbieranie), tablica zleceń z karami, casting i odcinki, Złoty Klucz co 48 dni. Haki `rano`, `wDzien`, `wNocy` woła gra.js. Liczniki do misji: `LICZ` w gra.js.
+- Tryby na starcie: kampania (`gratrace1`), wolna gra (`gratrace1_wolna`, `g.wolna()`, bez rozdziałów, trio dogląda przez `dogladaj()` i zeszyt), multiplayer (auto własne albo z wypożyczalni, `ui.onAuto()`).
 - Online: serwer/online.mjs (pokoje WebSocket + pliki, bez zależności, sam mierzy czas i ustala wyniki), js/siec.js (`Siec`, `odbierzAuto` filtruje cudze dane), w wyscig.js auta `zdalny` (`zdalne`, `zSieci`, `nadaj` 18 razy na s). Każdy liczy fizykę własnego auta; online jedzie kopia auta, bez pieniędzy, gadżetów i pauzy. Testy: `node narzedzia/test_online.mjs`, `node narzedzia/test_online_gra.cjs PORT tor|derby [zrzut.jpg]`.

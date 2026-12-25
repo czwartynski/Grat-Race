@@ -120,6 +120,10 @@ const ZNANI = {
   Mirek: { ubranie: 'garnitur', kolor: '#4a3727', koszula: '#d8d4ca', krawat: '#a9801f', cera: '#cf9a76', szer: .95, zuchwa: .93, dlug: 1.04, nosS: 1.14, nosG: 1, wasT: 'podkrecone', wiek: .5, oczy: '#4a3524', zarost: .55, brwi: 1.25 },
   Seba: { ubranie: 'sweter', kolor: '#a85a1c', cera: '#dba784', szer: 1.02, zuchwa: 1.12, dlug: 1.03, nosS: 1.02, czapkaT: 'daszek', czapkaK: '#20477c', fryzura: 'jezyk', wiek: .05, oczy: '#42607c' },
   'Pan Mietek': { ubranie: 'ogrodniczki', kolor: '#26395a', koszula: '#7c2a24', krata: 1, cera: '#c98f70', szer: 1.02, zuchwa: 1.02, pulchny: .2, nosS: 1.24, rumiany: .5, wasT: 'sumiaste', fryzura: 'zakola', wlosy: '#6e655c', siwe: .6, wiek: 1, czapkaT: 'beret', czapkaK: '#1b1e25', stary: true, czapka: true, wasy: true, oczy: '#44606e', zarost: .6, brwi: 1.35 },
+  /* trio z „Top Garage”: postacie wymyślone, karykatura wynika z nazwiska i charakteru */
+  'Jeremiasz Klakson': { ubranie: 'garnitur', kolor: '#8a5a1c', koszula: '#5f8398', krawat: '#a3252b', cera: '#d99f80', szer: 1.08, zuchwa: 1.22, dlug: 1.12, nosS: 1.3, nosG: .4, usta: 1.35, rumiany: 1, wasT: 'podkrecone', wasy: true, fryzura: 'czub', wlosy: '#8d8a84', siwe: .5, wiek: .75, brwi: 1.5, oczy: '#3d5f88', uszy: 1.2, zarost: 0 },
+  'Ryszard Chomik': { ubranie: 'skora', kolor: '#1f5550', koszula: '#cfc5ae', cera: '#e5b595', szer: 1.1, zuchwa: 1.0, dlug: .88, pulchny: 1, nosS: .84, nosU: .6, usta: 1.2, broda: true, czapka: true, czapkaT: 'daszek', czapkaK: '#a3252b', fryzura: 'jezyk', wlosy: '#4a3020', wiek: .3, oczy: '#5a3b22', brwi: .9, rumiany: 1 },
+  'Jakub Majowy': { ubranie: 'sweter', kolor: '#4a3864', koszula: '#d8d4ca', cera: '#e2ad90', szer: .94, zuchwa: .9, dlug: 1.1, nosS: 1.1, nosL: 0, usta: .85, okulary: true, okulT: 'okragle', fryzura: 'loki', wlosy: '#96652f', siwe: .3, wiek: .7, oczy: '#4b6b3a', brwi: 1.1, zarost: 0 },
 };
 function cechy(w, ziarno) {
   const klucz = String(ziarno ?? w.imie ?? JSON.stringify([w.wasy, w.broda, w.lysy, w.czapka, w.okulary, w.wlosy, w.kobieta, w.stary]));
