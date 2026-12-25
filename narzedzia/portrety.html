@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Portrety i ikony</title>
+<style>body{margin:0;padding:12px;background:#e9dfc8;font:13px sans-serif;color:#2b1a17}div.s{display:flex;flex-wrap:wrap;gap:6px}figure{margin:0;text-align:center;background:#f7f0df;border-radius:10px;padding:4px}h3{margin:10px 0 4px}.i svg{width:48px;height:48px}.c{background:#2a2730;color:#eee;padding:8px;border-radius:10px}</style>
+<h3>Rywale</h3><div class="s" id="r"></div><h3>Miny</h3><div class="s" id="m"></div><h3>Mówienie (mow 0.3 / 0.7 / 1)</h3><div class="s" id="g"></div><h3>Klienci i ubrania</h3><div class="s" id="k"></div><h3>Małe (64 px)</h3><div class="s" id="ma"></div><h3>Ikony</h3><div class="s i" id="i"></div><div class="s c" id="i2"></div>
+<script type="module">
+import { portret, ikona, MINY, UBRANIA, IKONY_NAZWY } from '../js/portrety.js';
+import { RYWALE, KLIENCI } from '../js/teksty.js';
+const daj = (id, el, podpis) => { const f = document.createElement('figure'); f.append(el, document.createElement('br'), podpis); document.getElementById(id).append(f); return el; };
+for (const r of RYWALE) daj('r', portret(r.wyglad, { ziarno: r.imie, rozmiar: 250, tlo: r.kolor }), r.ksywa);
+MINY.forEach((m, i) => { const r = RYWALE[[0, 2, 1, 3, 0, 2, 3][i]]; daj('m', portret(r.wyglad, { ziarno: r.imie, rozmiar: 190, mina: m }), m); });
+const mowa = [.3, .7, 1].map((p, i) => [daj('g', portret(RYWALE[[0, 1, 2][i]].wyglad, { ziarno: RYWALE[i].imie, rozmiar: 150 }), 'mow ' + p), p]);
+for (const c of KLIENCI) daj('k', portret(c.wyglad, { ziarno: c.imie, rozmiar: 150 }), c.imie);
+for (const u of UBRANIA) daj('k', portret({ ubranie: u, wlosy: '#333', wasy: u === 'sweter' }, { ziarno: u, rozmiar: 150 }), u);
+RYWALE.forEach(r => ['neutral', 'radosc', 'zlosc', 'szok'].forEach(m => daj('ma', portret(r.wyglad, { ziarno: r.imie, rozmiar: 64, mina: m }), '')));
+for (const n of IKONY_NAZWY) { const d = document.createElement('span'); d.innerHTML = ikona(n); daj('i', d, n); const s = document.createElement('span'); s.innerHTML = ikona(n); document.getElementById('i2').append(s); }
+setInterval(() => mowa.forEach(([e, p]) => e.mow(p)), 60);
+setTimeout(() => { window.inf = { ikon: IKONY_NAZWY.length, ids: [...document.querySelectorAll('[id]')].map(e => e.id).filter((v, i, a) => a.indexOf(v) !== i).length }; window.gotowe = 1; }, 800);
+</script>

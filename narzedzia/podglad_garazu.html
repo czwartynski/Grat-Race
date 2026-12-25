@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#111}canvas{display:block;width:100vw;height:100vh}</style><script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script><canvas id=c></canvas>
+<script type=module>
+// ?p=1..5 &j=0..2 &y=0..1.6 &k=x,y,z &c=x,y,z &fov &exp &brama=0..1 &m=pije|macha|mlotek|klaszcze &pies=spi|szczeka &t=czas &a=c5,passat (auta na miejscach) &surowe (bez obraz.js) &iskry
+import * as THREE from 'three';import {Auto3D} from '../js/auto/auto3d.js';import {noweAuto} from '../js/dane.js';import {zbudujGaraz} from '../js/scena_garazu.js';import {startObrazu,O,rysuj,ustawJakosc} from '../js/obraz.js';
+const q=new URLSearchParams(location.search),j=+(q.get('j')??2),R=startObrazu(c);R.setPixelRatio(1);R.setSize(innerWidth,innerHeight,false);
+const S=new THREE.Scene(),G=await zbudujGaraz({poziom:+(q.get('p')||2),jakosc:j,renderer:R});S.add(G.grupa);G.tlo(S);
+const y=+(q.get('y')||0);G.podnosnik.ustaw(y);
+(q.get('a')??'c5,passat,thalia').split(',').filter(Boolean).forEach((a,i)=>{const m=G.miejsca[i];if(!m)return;const A=new Auto3D(noweAuto(a));A.group.position.set(m.x,i?0:y,m.z);A.group.rotation.y=m.yaw;if(!i&&y>0){A.cienK.visible=false}S.add(A.group)});
+const v=(n,d)=>q.get(n)?q.get(n).split(',').map(Number):d,K=new THREE.PerspectiveCamera(+(q.get('fov')||G.kamera.fov),innerWidth/innerHeight,.1,100);K.position.set(...v('k',G.kamera.pos));K.lookAt(...v('c',G.kamera.cel));
+if(q.get('brama'))G.brama(+q.get('brama'));if(q.get('m'))G.postacie.mietek.akcja(q.get('m'));if(q.get('pies'))G.postacie.azor.akcja(q.get('pies'));
+for(let t=0;t<+(q.get('t')||1);t+=1/30){if(q.has('iskry')&&t>+(q.get('t')||1)-.2)G.iskry(.7,.9,1.2);G.krok(1/30,K)}
+const exp=+(q.get('exp')||G.kamera.ekspozycja);R.info.autoReset=false;
+if(q.has('surowe')){R.toneMappingExposure=exp;R.render(S,K);R.info.reset();R.render(S,K)}else{O.jakosc=j;O.ekspozycja=exp;dispatchEvent(new Event('resize'));rysuj(S,K);R.info.reset();rysuj(S,K)}
+window.inf={calls:R.info.render.calls,tri:R.info.render.triangles};window.gotowe=1;
+</script>

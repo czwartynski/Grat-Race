@@ -33,7 +33,9 @@ function wciagnij(w, d) {
 export function miasto(S) {
   const { Z, r, kol } = S;
   const Y = KRAW;
-  const zajete = [], drz = [], lamp = [], lawki = [], kosze = [], budynki = {};
+  const zajete = [], czyste = [], drz = [], lamp = [], lawki = [], kosze = [], budynki = {};
+  // strefy bez drzew i latarni (widok na szyldy)
+  const czysto = (x, z) => czyste.some(p => nachodza(p, { x, z, hx: .5, hz: .5, rot: 0 }));
   const trasy = [0, 1, 2].map(trasaMiasto);
   const odTras = (x, z) => Math.min(...trasy.map(t => t.odleglosc(x, z)));
   const wolne = (o, margines = 3.4) => {
@@ -154,6 +156,10 @@ export function miasto(S) {
     box('kolor', P, 0, Y, 0, 18, 5.2, 11, yaw, sciana);
     box('kolor', P, 0, Y, 0, 18.15, 1, 11.15, yaw, k);
     box('kolor', P, 0, Y + 5.2, 0, 18.5, .5, 11.5, yaw, k, { spod: true, kolTop: kolor(0x55575e), top: 'kolor' });
+    for (let u = -6; u <= 6; u += 4) { // okna od zaplecza
+      box('szklo', P, u, Y + 2.4, -5.53, 2, 1.3, .08, yaw, kolor(0x5a7a94));
+      if (S.noc && u !== 2) box('swiatlo', P, u, Y + 2.5, -5.59, 1.8, 1.1, .02, yaw, [.5, .38, .2]);
+    }
     for (let b = -1; b <= 1; b++) {
       box('kolor', P, b * 5.4, Y, 5.52, 4.4, 3.7, .1, yaw, kolor(0x33363c));
       if (b === 0) { // otwarta brama
@@ -161,7 +167,10 @@ export function miasto(S) {
         box('swiatlo', P, 0, Y + 2.9, 5.6, 3, .12, .04, yaw, [1, .86, .6]);
         box('kolor', P, -1.3, Y, 5.6, .8, 1.1, .08, yaw, kolor(0xc0392b));
         box('kolor', P, .9, Y + 1.5, 5.6, 1.6, .9, .05, yaw, kolor(0x3b4a5a));
-      } else box('blacha', P, b * 5.4, Y, 5.6, 3.9, 3.45, .05, yaw, kolor(0xb9bec6), { tex: [1.3, 4], du: .1 });
+      } else { // brama segmentowa
+        for (let n = 0; n < 6; n++) box('kolor', P, b * 5.4, Y + n * .575, 5.6, 3.9, .54, .05, yaw, kolor(0xc3c9d1));
+        box('szklo', P, b * 5.4, Y + 2.38, 5.63, 3.2, .34, .02, yaw, kolor(0x50687c));
+      }
     }
     { const [sx, sz] = P(0, 5.85); szyld(Z, nazwa, sx, Y + 5.5, sz, yaw, 11, 2.75); }
     // przybudówka biurowa
@@ -174,6 +183,9 @@ export function miasto(S) {
     { const [bx, bz] = P(11.3, 1); zajmij(bx, bz, 4.6, 8.2, yaw); }
     // plac przed bramami
     { const [cx, cz] = P(0, 10.5); zajete.push({ x: cx, z: cz, hx: 14, hz: 5, rot: yaw }); }
+    { const [cx, cz] = P(0, 13); czyste.push({ x: cx, z: cz, hx: 11, hz: 8, rot: yaw }); }
+    Z.wielokat('chodnik', [[-12, 5.5], [13.8, 5.5], [13.8, 15.8], [-12, 15.8]].map(p => P(...p)), Y + .012, 4, kolor(0xa9a6a0));
+    for (const u of [-2.7, 2.7]) box('farba', P, u, Y + .016, 9.5, .14, .004, 6.5, yaw, kolor(0xe0b030));
     wozy.forEach(([hex, typ, lx, lz, obr]) => { const [ax, az] = P(lx, lz); auto(Z, ax, Y, az, yaw + obr, hex, typ); kol.box(ax, az, .95, 2.25, yaw + obr); });
     for (const s of [-1, 1]) { const [fx, fz] = P(s * 12.5, 13); Z.walec('kolor', fx, Y, fz, .08, .06, 5, 5, kolor(0x777c85)); Z.box('kolor', fx, Y + 3.9, fz, 1.3, .9, .06, yaw, k); kol.kolo(fx, fz, .15); }
     if (S.noc) { const [px, pz] = P(0, 9); plamaSwiatla(Z, px, Y + .03, pz, 12, [.42, .3, .15], yaw, 7); }
@@ -202,6 +214,9 @@ export function miasto(S) {
     { const [sx, sz] = P(0, 16.5); szyld(Z, 'Giełda Samochodowa', sx, Y + 5.4, sz, yaw, 12.6, 2.6); }
     for (let i = -28; i <= 28; i += 4) { const [fx, fz] = P(i, 14.4); Z.box('kolor', fx, Y + 3 - (i % 8 ? .25 : 0), fz, .9, .5, .03, yaw, kolor([0xd8352a, 0xf2c12e, 0x2f6fd0][(i / 4 % 3 + 3) % 3])); }
     zajete.push({ x: P(0, -6)[0], z: P(0, -6)[1], hx: 31, hz: 23, rot: yaw });
+    czyste.push({ x: P(0, 19)[0], z: P(0, 19)[1], hx: 9, hz: 6, rot: yaw });
+    box('kolor', P, 0, Y + 3.48, 14.4, 57, .03, .03, yaw, kolor(0x333333));
+    for (const s of [-28.5, 28.5]) box('kolor', P, s, Y, 14.4, .12, 3.5, .12, yaw, kolor(0x777c85));
     budynki.gielda = { x: e.przy(6)[0], y: Y, z: e.przy(6)[1] };
   }
   /* ---------- szrot ---------- */
@@ -231,6 +246,7 @@ export function miasto(S) {
     for (const s of [-1, 1]) { const [sx, sz] = P(s * 7.6, 22.4); Z.box('kolor', sx, Y, sz, .4, 6, .4, yaw, kolor(0x444a52)); kol.kolo(sx, sz, .3); }
     { const [sx, sz] = P(0, 22.4); szyld(Z, 'Szrot „Druga Młodość”', sx, Y + 5.4, sz, yaw, 14.6, 3); }
     zajete.push({ x, z, hx: 29, hz: 25, rot: yaw });
+    czyste.push({ x: P(0, 27)[0], z: P(0, 27)[1], hx: 10, hz: 6, rot: yaw });
     budynki.szrot = { x: e.przy(6)[0], y: Y, z: e.przy(6)[1] };
   }
   /* ---------- ciepłownia z kominami (blok 2,0) ---------- */
@@ -384,13 +400,13 @@ export function miasto(S) {
       const w = (t, g) => [a[0] + dx * t + nx * g, a[1] + dz * t + nz * g];
       while (reszta < len) {
         const [x, z] = w(reszta, .75);
-        if (odTras(x, z) > 6.2) lamp.push({ x, y: Y, z, ry: yaw });
+        if (odTras(x, z) > 6.2 && !czysto(x, z)) lamp.push({ x, y: Y, z, ry: yaw });
         reszta += 27;
       }
       reszta -= len;
       while (rz < len) {
         const [x, z] = w(rz, 2.4); licznik++;
-        if (!zajete.some(p => nachodza(p, { x, z, hx: .6, hz: .6, rot: 0 })) && odTras(x, z) > 7) {
+        if (!czysto(x, z) && !zajete.some(p => nachodza(p, { x, z, hx: .6, hz: .6, rot: 0 })) && odTras(x, z) > 7) {
           if (licznik % 9 === 4) { const [bx, bz] = w(rz, 2.9); lawki.push({ x: bx, y: Y, z: bz, ry: yaw }); }
           else if (licznik % 9 === 5) { const [bx, bz] = w(rz, 1); kosze.push({ x: bx, y: Y, z: bz }); }
           else if (licznik % 23 === 11 && len > 30) przystanek(...w(rz, 2.2), yaw);

@@ -147,7 +147,12 @@ export class Kolizje {
         for (const o of l) {
           if (o._z === zn || o.zlamany) continue;
           o._z = zn;
-          if (Math.abs(o.x - x) <= o.ax + r && Math.abs(o.z - z) <= o.az + r) out.push(o);
+          if (Math.abs(o.x - x) > o.ax + r || Math.abs(o.z - z) > o.az + r) continue;
+          if (o.t === 'box' && o.rot) { // dokładniej dla obróconych
+            const c = Math.cos(o.rot), s = Math.sin(o.rot), dx = o.x - x, dz = o.z - z;
+            if (Math.abs(dx * c - dz * s) > o.hx + r * 1.42 || Math.abs(dx * s + dz * c) > o.hz + r * 1.42) continue;
+          }
+          out.push(o);
         }
       }
     return out;
@@ -193,6 +198,8 @@ export function materialy({ noc, deszcz, jakosc }) {
   def('dach', () => std(mokre({ map: t('dach', Tx.dachowka), roughness: .75 }, .3)));
   def('szyld', () => { const m = t('szyld', Tx.szyldy); return std({ map: m, emissiveMap: m, emissive: 0xffffff, emissiveIntensity: noc ? .75 : .04, roughness: .6, envMapIntensity: .3 }); });
   elew('blok', Tx.blok, 1.25); elew('kamienica', Tx.kamienica, 1.1); elew('parter', Tx.parter, 1);
+  // ślady gumy: matowe, półprzezroczyste
+  def('guma', () => std({ roughness: 1, envMapIntensity: .1, transparent: true, opacity: .3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
   // świecące elementy (lampy, neony): kolor wierzchołka = barwa
   def('swiatlo', () => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(noc ? 3 : .85) }));
   // pasy i oznakowanie malowane na jezdni
@@ -201,7 +208,7 @@ export function materialy({ noc, deszcz, jakosc }) {
   def('stozek', () => new THREE.MeshBasicMaterial({ map: t('stozek', Tx.stozek), vertexColors: true, transparent: true, opacity: deszcz ? .17 : .09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   return M;
 }
-export const CIENIE = { kolor: 'rp', lakier: 'rp', blok: 'rp', kamienica: 'rp', parter: 'p', blacha: 'rp', dach: 'rp', szklo: 'p', asfalt: 'p', chodnik: 'p', bruk: 'p', trawa: 'p', ziemia: 'p', zwir: 'p', farba: 'p', szyld: '' };
+export const CIENIE = { kolor: 'rp', lakier: 'rp', blok: 'rp', kamienica: 'rp', parter: 'p', blacha: 'rp', dach: 'rp', szklo: 'p', asfalt: 'p', chodnik: 'p', bruk: 'p', trawa: 'p', ziemia: 'p', zwir: 'p', farba: 'p', guma: 'p', szyld: '' };
 
 // plama światła na ziemi i stożek lampy (tylko nocą)
 export function plamaSwiatla(Z, x, y, z, r, kol, ry = 0, rz = r) {

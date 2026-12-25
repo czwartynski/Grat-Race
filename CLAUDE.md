@@ -9,7 +9,9 @@ three.js (importmap `three`, `three/addons/`), czyste moduły ES, BEZ bundlera. 
 | js/auto/*.js | model 3D auta: karoseria, panele, koła, wgniecenia | grafika |
 | js/fizyka.js, js/kierowca.js | Pojazd (6 DOF), zderzenia, SI rywali i policji | fizyka |
 | js/swiat/*.js | miasto, tor, drag, derby, niebo, światło | swiat |
-| js/teksty.js | wszystkie teksty fabularne i żarty | fabula |
+| js/teksty.js, js/teksty2.js | teksty, żarty, usterki, protokoły SKP | pisarz |
+| js/scena_garazu.js | wnętrze garażu (wygląd wg poziomu) | swiat |
+| js/portrety.js | animowane portrety SVG postaci | grafika |
 | js/dzwiek.js, js/glosy.js, narzedzia/glosy.py, glosy/ | silniki, efekty, muzyka, lektorzy | dzwiek |
 | js/gra.js | stan, ekonomia, dni, rywale, sabotaż, zapis | (główny) |
 | js/garaz.js | scena garażu 3D i minigry | (główny) |
@@ -54,3 +56,12 @@ Bez cytatów, imion i rekwizytów z istniejących seriali; żadnych tekstów ist
 ## Rywale
 r0 Krzysztof Mechanik (najlepszy mechanik w mieście, czerwona Thalia, najpierw rywal nr 1, po zdobyciu szacunku mentor; zawsze pokazany z sympatią), r1 Grażyna „Turbo" (Turbo Grażyna, RX-8), r2 Mirek „Igła" (Auto-Komis Igła, Passat), r3 Seba „Bokiem" (Bokiem Garage, Golf). Miasto: Blachowice. Pomocnik gracza: pan Mietek. Pies: Azor. C5 kombi (hydro) ma w grze szczególne względy.
 Głosy (klucze): gracz, mietek, krzysztof, grazyna, mirek, seba, klient, klientka, starszy, babcia, spiker, policja, zenek, radio.
+
+## Oś rozgrywki
+Sieć warsztatów w dzielnicach (lokal, wystrój, usługi i ceny, zatrudnieni mechanicy) zarabia na klientach; zyski finansują własne auta wyścigowe. Przy autach wyścigowych ~90% prac gracz robi sam. Naprawy na 3 sposoby: `sztuka` (drogo, trwale), `janusz` (trytytka i taśma: tanio, może puścić), `patent` (z niczego: ryzyko klapy albo genialny efekt). Własny wóz budowany od ramy, komis, przed sprzedażą badanie na SKP (zmyślona instytucja, surowy diagnosta). Rywale rozwijają swoje sieci i robią psikusy.
+Sceny są osobne (garaż / miasto / tor / drag / derby): tylko jedna naraz, przy wyjściu `usun()`.
+Zanim zmiany trafią na GitHuba: `recenzent`; po zmianie kodu gry: `tester`.
+### scena_garazu.js
+`zbudujGaraz({poziom:1..5, jakosc:0..2, renderer}) -> {grupa, tlo(scene), podnosnik:{ustaw(y 0..1.6), y}, miejsca:[{x,z,yaw}] (0 = podnośnik, dalej stanowiska), postacie:{mietek,azor}, brama(t 0..1), iskry(x,y,z), dym(x,y,z), krok(dt,kamera), usun(), granice:{minX,maxX,minZ,maxZ}}`. Podłoga y=0.
+### portrety.js
+`portret(wyglad, {mina:'neutral'|'radosc'|'zlosc'|'szok', rozmiar}) -> HTMLElement` (SVG, sam mruga i oddycha); `el.mow(poziom 0..1)` rusza ustami, `el.mina(nazwa)`. wyglad = {wasy,broda,lysy,czapka,okulary,wlosy,kobieta,stary,ubranie}.

@@ -1,7 +1,7 @@
 // Teksty fabularne i żarty Grat Race. Czyste dane, bez zależności (działa też w node).
 //
 // KWESTIA MÓWIONA to { g: klucz głosu, t: tekst }. Klucze głosów: gracz, mietek, krzysztof,
-// grazyna, mirek, seba, klient, klientka, starszy, babcia, spiker, policja, zenek, radio.
+// grazyna, mirek, seba, klient, klientka, starszy, babcia, spiker, policja, zenek, radio, diagnosta.
 // W kwestiach mówionych nie ma liczb, skrótów ani podstawień. Reszta to napisy na ekranie.
 //
 // RYWALE[4]   { id, imie, ksywa, warsztat, auto, kolor, opis, wyglad,
@@ -21,6 +21,8 @@
 // RADIO[]     zapowiedzi Radia Blacha
 // SZRANKI     { tytuly[] (rangi od najniższej), ladowanie[], wygrana, opisDzielnic{} }
 // wszystkieKwestie() zwraca unikalne { g, t } z całego modułu.
+
+import * as T2 from './teksty2.js';
 
 const k = (g, ...t) => t.map(x => ({ g, t: x }));
 const q = (g, t) => ({ g, t });
@@ -545,5 +547,7 @@ export function wszystkieKwestie() {
     else Object.values(v).forEach(idz);
   };
   [RYWALE, KLIENCI, MIETEK, SPIKER, POLICJA, ZENEK, KARAWAN, RADIO].forEach(idz);
+  Object.values(T2).forEach(idz);
+  T2.PRACOWNICY.forEach(p => idz({ g: p.g, t: p.kwestia }));
   return [...mapa.values()];
 }

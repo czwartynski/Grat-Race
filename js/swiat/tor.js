@@ -55,7 +55,7 @@ export function tor(S) {
   /* jezdnia, linie, tarki, żwir */
   wstega(S, 'asfalt', tr, 0, tr.dl, W, -W, .025, 16, kolor(0xe0e0e0), 2.5, 4);
   for (const b of [W - .25, -W + .45]) wstega(S, 'farba', tr, 0, tr.dl, b, b - .2, .035, 4, bialy, 3);
-  for (const b of [2.4, -.6]) wstega(S, 'farba', tr, 0, tr.dl, b, b - 1.8, .028, 4, kolor(0x46474b), 4); // guma na linii jazdy
+  for (const b of [2.4, -.6]) wstega(S, 'guma', tr, 0, tr.dl, b, b - 1.8, .028, 4, kolor(0x08080a), 4); // guma na linii jazdy
   const zakrety = [];
   {
     let s0 = null;

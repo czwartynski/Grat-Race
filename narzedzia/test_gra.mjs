@@ -1,0 +1,13 @@
+// Symulacja ekonomii bez grafiki: node narzedzia/test_gra.mjs [dni]
+globalThis.localStorage = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
+const g = await import('../js/gra.js'); const N = +(process.argv[2] || 40); let zle = 0; const ok = (w, t) => { if (!w) { zle++; console.log('BŁĄD', t); } };
+g.nowaGra('Test'); const S = () => g.G; const krz = [];
+for (let d = 0; d < N; d++) {
+  for (const z of [...S().zlec]) for (;;) { for (const q of z.rob) if (g.czasPracy(g.ROBOTY[q.co].h)) { const sp = ['sztuka', 'sztuka', 'janusz', 'patent'][Math.random() * 4 | 0]; g.kasa(-g.koszt(q.co, sp, z.a, q.panel), 'części'); const r = g.wykonaj(z.a, q, sp, .5 + Math.random() * .5); ok(typeof r.tekst === 'string', 'brak tekstu naprawy'); } if (z.rob.every(q => q.zrobione)) { const o = g.oddaj(z); ok(o.tekst?.t && o.plac >= 0, 'oddanie'); } break; }
+  const w = S().wyscigi[0]; if (d % 2 === 0) { g.kasa(-w.wpis, 'wpis'); const st = g.stawka(w), m = 1 + (Math.random() * (st.length + 1) | 0); g.poWyscigu(w, { miejsce: m, punkty: 0, tabela: [...st.map((r, i) => ({ id: r.id, imie: r.imie, miejsce: i + (i + 1 >= m ? 2 : 1) })), { gracz: true, miejsce: m }], zlapany: w.policja && Math.random() < .2 }); }
+  for (const q of g.diagnoza(g.autoG())) g.wykonaj(g.autoG(), q, 'sztuka', .9);
+  if (S().kand.length && S().prac.length < 6 && S().kasa > 2500) { const l = S().siec.find(l => S().prac.filter(p => p.dz === l.dz).length <= l.poziom); if (l) g.zatrudnij(S().kand[0], l.dz); } if (S().kasa > g.cenaLokalu() + 4000 && S().siec.length < 5) g.kupLokal(g.T.DZIELNICE.find(x => !S().siec.some(s => s.dz === x.id)).id); if (d % 4 === 1) { const r = g.sabotuj(d % 4, 'bak', 'cukier', .7); ok(r.tekst?.t, 'sabotaż'); }
+  g.noc(); krz.push(S().kasa); ok(Number.isFinite(S().kasa), 'kasa NaN'); ok(S().gazeta.t.every(t => !/[{}]|undefined/.test(t)), 'gazeta: ' + S().gazeta.t); ok(S().zlec.length > 0, 'brak zleceń');
+}
+const a = S().auta[0]; const b = g.badanie(a); ok(b.pkt.length === 6 && b.tekst.t, 'skp'); g.kasa(1e6, 't'); const v = g.zbuduj({ rama: 0, typ: 'maluch', silnik: 'moto13', kolor: '#f80', nazwa: 'Rurociąg', jak: .9 }); ok(v, 'budowa'); g.wykonaj; ok(g.badanie(v).zda, 'własny wóz na SKP: ' + JSON.stringify(g.badanie(v).pkt.filter(p => !p.ok))); ok(g.wystaw(v), 'komis'); ok(JSON.parse(localStorage.getItem('gratrace1')).dzien === N + 1, 'zapis');
+console.log('kasa co 5 dni:', krz.filter((_, i) => i % 5 === 4).join(' '), '| liga', S().liga, 'pkt', S().pkt, 'rep', S().rep.toFixed(2), 'sieć', S().siec.length, 'załoga', S().prac.length, '| rywale', S().ryw.map(r => `${r.lok.length}/${r.kasa | 0}`).join(' ')); console.log(zle ? 'NIEZALICZONE: ' + zle : 'WSZYSTKO OK'); process.exit(zle ? 1 : 0);

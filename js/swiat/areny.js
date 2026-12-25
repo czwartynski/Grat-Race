@@ -12,7 +12,7 @@ export function drag(S) {
     Z.prostokat('chodnik', s * 8.4, -60, s * 13, 690, .005, 4, kolor(0xc8c4bc));
     Z.prostokat('trawa', s * 13, -900, s * 900, 1200, -.01, 8, kolor(0xd0d0c0));
     Z.box('farba', s * 7, .003, 310, .18, .004, 700, 0, bialy);
-    for (const d of [-.95, .95]) Z.box('farba', s * 3.5 + d, .002, 38, .55, .003, 80, 0, kolor(0x242427)); // guma
+    for (const d of [-.95, .95]) Z.box('guma', s * 3.5 + d, .002, 38, .55, .003, 80, 0, kolor(0x08080a)); // guma
     // betonowe mury
     for (let z = -40; z < 660; z += 5) Z.box('kolor', s * 8.8, 0, z + 2.5, .5, 1, 4.95, 0, kolor((z / 5 | 0) % 2 ? 0xe6e4de : s > 0 ? 0x2c5f9e : 0xc62f24));
     kol.box(s * 8.8, 310, .3, 352);
@@ -110,7 +110,7 @@ export function derby(S) {
     const rr = 6 + r() * 36, a0 = r() * 7, dl = .3 + r() * 1.2, sz = .28;
     for (let i = 0; i < 12; i++) {
       const u = a0 + dl * i / 12, w = a0 + dl * (i + 1) / 12, P = (k, x) => [Math.sin(k) * x, .004 + n * .00002, Math.cos(k) * x];
-      for (const d of [0, 1.5]) Z.quad('farba', P(u, rr + d), P(u, rr + d + sz), P(w, rr + d + sz), P(w, rr + d), [0, 0, 1, 1], kolor(0x5a432c));
+      for (const d of [0, 1.5]) Z.quad('guma', P(u, rr + d), P(u, rr + d + sz), P(w, rr + d + sz), P(w, rr + d), [0, 0, 1, 1], kolor(0x2a1a0e));
     }
   }
   Z.prostokat('trawa', -700, -700, 700, 700, -.03, 8, kolor(0xc8c8b4));

@@ -28,7 +28,7 @@ export function auto(Z, x, y, z, yaw, hex, typ = 'sedan', przechyl = 0) {
     const n = pkt.length;
     for (let i = 0; i < n; i++) {
       const a = pkt[i], b = pkt[(i + 1) % n];
-      Z.quad(kl, P(-w(a), a[1], a[0]), P(w(a), a[1], a[0]), P(w(b), b[1], b[0]), P(-w(b), b[1], b[0]), [0, 0, 1, 1], col);
+      Z.quad(kl, P(w(a), a[1], a[0]), P(-w(a), a[1], a[0]), P(-w(b), b[1], b[0]), P(w(b), b[1], b[0]), [0, 0, 1, 1], col);
     }
     for (let i = 1; i < n - 1; i++) {
       for (const [sg, q] of [[1, [pkt[0], pkt[i], pkt[i + 1]]], [-1, [pkt[0], pkt[i + 1], pkt[i]]]]) {
@@ -49,8 +49,10 @@ export function auto(Z, x, y, z, yaw, hex, typ = 'sedan', przechyl = 0) {
       for (let i = 0; i < 10; i++) {
         const a = i / 10 * 6.2832, b = (i + 1) / 10 * 6.2832, o = sx > 0 ? sze : -sze;
         const p = (u, dx) => P(sx + dx, .33 + Math.sin(u) * r, sz + Math.cos(u) * r);
-        if (sx > 0) { Z.quad('kolor', p(a, -sze), p(a, o), p(b, o), p(b, -sze), [0, 0, 1, 1], col); Z.tri('kolor', P(sx + o, .33, sz), p(b, o), p(a, o), [0, 0], [1, 0], [1, 1], col); }
-        else { Z.quad('kolor', p(b, -sze), p(b, o), p(a, o), p(a, -sze), [0, 0, 1, 1], col); Z.tri('kolor', P(sx + o, .33, sz), p(a, o), p(b, o), [0, 0], [1, 0], [1, 1], col); }
+        Z.quad('kolor', p(a, -sze), p(a, sze), p(b, sze), p(b, -sze), [0, 0, 1, 1], col);
+        const srodek = P(sx + o, .33, sz);
+        if (sx > 0) Z.tri('kolor', srodek, p(b, o), p(a, o), [0, 0], [1, 0], [1, 1], col);
+        else Z.tri('kolor', srodek, p(a, o), p(b, o), [0, 0], [1, 0], [1, 1], col);
       }
     };
     kolo(.33, .12, ciem); kolo(.19, .13, felga);

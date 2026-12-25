@@ -69,7 +69,7 @@ export function noweAuto(typ, o = {}) {
   return { id: Math.random().toString(36).slice(2, 9), typ, kolor: o.kolor || A.kol, silnik: A.silnik, czesci: {}, felga: o.felga ?? 0, kolorFelgi: '#c8ccd0', spoiler: 0, neon: null, paski: 0, szyby: 0, obniz: 0,
     stan: { silnik: .9, rozrzad: .8, olej: .8, hamulce: .8, zawieszenie: .8, akumulator: .9, wycieraczki: .7, chlodnica: 1 },
     kola: [0, 1, 2, 3].map(() => ({ jest: true, cis: 2.2, bieznik: .8, dokr: 1 })), panele: Object.fromEntries(Object.keys(PANELE).filter(k => !(A.dwoje && /T$/.test(k) && k.startsWith('drzwi'))).map(k => [k, { jest: true, stan: 1, luz: false }])),
-    wgn: [], wywalone: {}, brud: .2, przebieg: 180000, ...o };
+    wgn: [], wywalone: {}, brud: .08, przebieg: 180000, ...o };
 }
 /* stan auta -> spec dla fizyki + liczby do pokazania */
 export function policz(a) {
@@ -81,9 +81,10 @@ export function policz(a) {
   for (const k in a.wywalone) if (a.wywalone[k]) masa -= ODCHUDZ[k].kg;
   for (const k in a.panele) if (!a.panele[k].jest) masa -= PANELE[k].kg; else if (a.panele[k].wegiel) masa -= PANELE[k].kg * .55;
   if (a.szyby) masa -= 19;
+  if (a.rama) masa *= a.ramaM;
   const km = Math.max(...krzywa.map(([o, n]) => o * n / 7024)), nm = Math.max(...krzywa.map(q => q[1]));
   const biez = a.kola.reduce((s, k) => s + k.bieznik, 0) / 4, mu = (.86 + .12 * Math.min(1, biez * 1.6)) * [1, 1.06, 1.2, 1.36][c('opony')];
-  const k = A.k * 1000 * [1, 1.15, 1.4, 1.75][c('zawieszenie')] * (.75 + .25 * st.zawieszenie), nar = masa / 4;
+  const k = A.k * 1000 * [1, 1.15, 1.4, 1.75][c('zawieszenie')] * (.75 + .25 * st.zawieszenie) * (a.rama ? a.ramaS : 1), nar = masa / 4;
   const krot = c('skrzynia') >= 2 ? 1.08 : 1;
   const spec = { masa, wb: A.wb, track: A.track, L: A.L, W: A.W, H: A.H, fo: A.fo, hCG: A.hCG - [0, .02, .035, .05][c('zawieszenie')], przod: A.prz, R: A.R, naped: A.naped, krzywa, idle: S.idle, redline: S.red * (1 + gora * .5),
     biegi: A.biegi, wsteczny: 3.4, final: A.final * krot * dopasuj(S, seria), cvt: !!A.cvt, tBiegu: [.42, .34, .24, .09][c('skrzynia')], hamulec: masa * 9.81 * A.R * [.98, 1.08, 1.25, 1.42][c('hamulce')] * (.55 + .45 * st.hamulce), abs: A.rok > 1999 || c('hamulce') > 1, mu,

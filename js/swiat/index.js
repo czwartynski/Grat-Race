@@ -19,8 +19,9 @@ export async function zbudujSwiat(rodzaj = 'miasto', { jakosc = 2, noc = false, 
   try { await Promise.race([document.fonts.load('800 60px "Barlow Condensed"'), new Promise(r => setTimeout(r, 800))]); } catch { /* zapasowa czcionka */ }
 
   const grupa = new THREE.Group(); grupa.name = 'swiat_' + rodzaj;
-  // miasto dzielone na ćwiartki, żeby odcinać to, czego nie widać
-  const sektor = rodzaj === 'miasto' ? (x, z) => (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0) : () => 0;
+  // miasto dzielone na 9 sektorów, żeby odcinać to, czego nie widać
+  const trzy = v => v < -75 ? 0 : v < 75 ? 1 : 2;
+  const sektor = rodzaj === 'miasto' ? (x, z) => trzy(x) + 3 * trzy(z) : rodzaj === 'tor' ? (x, z) => (x < -130 ? 0 : x < 150 ? 1 : 2) + (z > 90 ? 3 : 0) : () => 0;
   const S = {
     rodzaj, jakosc, noc, deszcz, trasaNr, grupa, sektor, r: los(2024),
     Z: new Zbior(rodzaj === 'miasto' ? (x, z, k) => DZIELONE.has(k) ? sektor(x, z) : 0 : undefined),

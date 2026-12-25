@@ -56,7 +56,7 @@ export function niebo({ noc, deszcz, jakosc, miasto = false, stadion = false, ci
   const kopula = new THREE.Mesh(geo, mat); kopula.frustumCulled = false; kopula.renderOrder = 1; grupa.add(kopula);
 
   // światło: nocą księżyc, na torach nocą reflektory (mocniejsze, neutralne)
-  const slonce = new THREE.DirectionalLight(noc ? (stadion ? 0xdfe8ff : 0x8fa6e0) : K.sl, noc ? (stadion ? 1.1 : .8) : deszcz ? 1.1 : 3.1);
+  const slonce = new THREE.DirectionalLight(noc ? (stadion ? 0xdfe8ff : 0x8fa6e0) : K.sl, noc ? (stadion ? 1.8 : .8) : deszcz ? 1.1 : 3.1);
   const od = (noc && stadion) ? new THREE.Vector3(.25, .9, -.35).normalize() : kier;
   slonce.position.copy(od).multiplyScalar(150);
   const s = slonce.shadow, rozm = jakosc ? 2048 : 1024, pol = jakosc === 2 ? cienPol : jakosc === 1 ? cienPol * .75 : cienPol * .55;
@@ -65,7 +65,7 @@ export function niebo({ noc, deszcz, jakosc, miasto = false, stadion = false, ci
   Object.assign(s.camera, { left: -pol, right: pol, top: pol, bottom: -pol, near: 20, far: 340 });
   s.bias = -.0004; s.normalBias = .05;
   grupa.add(slonce, slonce.target);
-  const polkula = new THREE.HemisphereLight(noc ? 0x6a7cc0 : deszcz ? 0xc4ced8 : 0xbdd8ff, noc ? 0x4a3c30 : 0x6b5f4c, noc ? (stadion ? 1.2 : 1.5) : deszcz ? 1.1 : .55);
+  const polkula = new THREE.HemisphereLight(noc ? 0x6a7cc0 : deszcz ? 0xc4ced8 : 0xbdd8ff, noc ? 0x4a3c30 : 0x6b5f4c, noc ? (stadion ? 1.9 : 1.5) : deszcz ? 1.1 : .55);
   grupa.add(polkula);
 
   // deszcz: krople w pudełku wokół kamery, liczone w shaderze

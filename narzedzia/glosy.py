@@ -32,6 +32,7 @@ GLOSY = {
     'policja': ('mc_speech', 1.04, .85),
     'zenek': ('darkman', 1.1, 1.12),
     'radio': ('gosia', .92, .93),
+    'diagnosta': ('darkman', 1.3, .80),
 }
 
 

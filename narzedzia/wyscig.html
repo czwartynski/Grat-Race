@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href=../css/styl.css><script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script><canvas id=gl></canvas><div id=ui></div>
+<script type=module>
+// Podgląd wyścigu bez grania: ?t=sekundy&r=miasto&noc&deszcz&pol&typ=c5&tryb=okrazenia – graczem kieruje Kierowca
+import {Wyscig} from '../js/wyscig.js';import {startObrazu,ustawJakosc,O} from '../js/obraz.js';import {noweAuto} from '../js/dane.js';import {Kierowca} from '../js/kierowca.js';import {S} from '../js/sterowanie.js';
+const q=new URLSearchParams(location.search);startObrazu(gl);ustawJakosc(+(q.get('j')||2));if(q.has('w'))localStorage.setItem('gr_widok',q.get('w'));
+const st=noweAuto(q.get('typ')||'c5',{felga:1,czesci:{nitro:2,opony:2,rozrzad:1},neon:q.get('neon')?'#'+q.get('neon'):null});if(q.get('luz'))st.kola[1].dokr=+q.get('luz');
+const R=[['Krzysztof','thalia','#b3161b'],['Grażyna','rx8','#d4337a'],['Mirek','passat','#39434c'],['Seba','golf','#1c1c22']].slice(0,+(q.get('n')||4)).map(([imie,t,kolor],i)=>({id:'r'+i,imie,stan:noweAuto(t,{kolor,felga:i+1}),um:.6,agr:.6}));
+const w=window.w=new Wyscig({tryb:q.get('tryb')||'okrazenia',rodzaj:q.get('r')||'miasto',noc:q.has('noc'),deszcz:q.has('deszcz'),trasaNr:+(q.get('nr')||0),okr:+(q.get('okr')||2),gracz:st,rywale:R,policja:q.has('pol')?1:0,gadzety:{sol:2,skok:2,olej:1},ui});
+window.inf=[];w.koniec.then(x=>window.wynik=x);const t0=performance.now();await w.start();inf.push('start '+Math.round(performance.now()-t0)+'ms');
+let ai=w.trasa&&new Kierowca(w.g.p,w.trasa,{umiejetnosc:.7,agresja:.5});S.stan=()=>{const p=w.g.p,z={...p.wej};if(w.faza!=='odliczanie'&&ai){ai.krok(1/60,w.auta.map(a=>a.p));const r={...p.wej,nitro:+q.has('nitro')};Object.assign(p.wej,z);return r}return{gaz:0,hamulec:0,skret:0,reczny:0,nitro:0}};
+const t1=performance.now(),N=Math.round((+(q.get('t')||8)+4.3)*60);for(let i=0;i<N;i++){w.krok(1/60);if(window.wynik)break}inf.push('krok '+((performance.now()-t1)/N).toFixed(2)+'ms');w.rysuj();const t2=performance.now();O.R.info.autoReset=false;O.R.info.reset();w.rysuj();inf.push(O.R.info.render.calls+' wyw. '+O.R.info.render.triangles+' tr');
+inf.push(w.auta.map(a=>[a.imie,a.miejsce,Math.round(a.prog),(a.p.v*3.6|0)+'km/h',a.p.uszk.silnik.toFixed(2)].join(' ')).join('; '));await document.fonts.ready;w.hud.n=0;w.hud.krok();await new Promise(r=>setTimeout(r,q.has("menu")?0:300));if(!q.has("napisy"))document.querySelectorAll(".h-duzy,.h-odl").forEach(e=>e.classList.remove("wl"));window.gotowe=1;
+</script>

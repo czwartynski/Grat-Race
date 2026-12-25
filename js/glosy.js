@@ -121,7 +121,7 @@ export async function mow(glos, tekst) {
     if (moj === nr && v) {
       const u = new SpeechSynthesisUtterance(t);
       u.voice = v; u.lang = v.lang; u.volume = glosn;
-      u.pitch = { grazyna: 1.3, klientka: 1.2, babcia: .9, starszy: .7, seba: 1.25, mietek: .8, zenek: .6 }[glos] ?? 1;
+      u.pitch = { grazyna: 1.3, klientka: 1.2, babcia: .9, starszy: .7, seba: 1.25, mietek: .8, zenek: .6, diagnosta: .65 }[glos] ?? 1;
       Object.assign(STAN, { zrodlo: 'synteza' });
       D.przycisz(true); mowiSynteza = 1;
       const c = czekaj(2 + t.length * .11);
