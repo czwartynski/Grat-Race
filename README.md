@@ -11,6 +11,9 @@ Gra jest darmowa: bez reklam, bez zakupów i bez zakładania konta.
 - Motyw przewodni: program „Top Garage” szuka warsztatu. Sześć rozdziałów od szopy do własnego sezonu, a potem kolejne sezony bez końca.
 - Walka z rywalami o umowy z ubezpieczycielami, zlecenia z tablicy na czas, casting i roczną nagrodę klientów.
 - Szalone projekty trio: amfibia, auto na trzech kołach, na węgiel, foodtruck, karetka z dowolnego auta i inne. Buduj, testuj, oddaj na SKP i jedź.
+- Naprawy rękami w zbliżeniu 3D: odkręcasz, wyciągasz, szorujesz i dolewasz, a trio komentuje na żywo.
+- Samouczek z Mietkiem i ściąga klawiszy w ustawieniach oraz w pauzie wyścigu.
+- Mechanicy, którym zlecisz auto z kolejki, i niespodzianki w ciągu dnia.
 - Naprawy specjalne z minigrami, niespodzianki przed startem (Twoje i rywali), rozpoznawalność i napiwki.
 - Trzydzieści nowych aut, odbudowa wraków w sześciu etapach i style projektanta.
 - Wyścigi: miasto, tor, ćwierć mili, derby, wrak race, skoki i swobodna jazda, z policją i uszkodzeniami, w deszczu i na śniegu.

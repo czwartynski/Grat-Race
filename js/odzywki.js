@@ -1,6 +1,6 @@
 // Kto jeszcze ma coś do powiedzenia: rywale na trasie i przez telefon, mechanicy przy robocie. Własne teksty, bez DOM. Nagrania: narzedzia/kwestie.mjs.
 import { PRACOWNICY } from './teksty2.js';
-const los = a => a[Math.random() * a.length | 0];
+import { zWorka as los } from './gadki.js'; /* bez powtórek, póki pula się nie skończy */
 export const GLOS_R = { Krzysztof: 'krzysztof', Grażyna: 'grazyna', Mirek: 'mirek', Seba: 'seba' };
 export const GLOS_T = { 'Jeremiasz Klakson': 'klakson', Klakson: 'klakson', 'Ryszard Chomik': 'chomik', Chomik: 'chomik', 'Jakub Majowy': 'majowy', Majowy: 'majowy', Diagnosta: 'diagnosta', 'Pan Mietek': 'mietek' };
 export const RYWAL = {

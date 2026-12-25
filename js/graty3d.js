@@ -10,7 +10,7 @@ export class Klocki {
   b(n, w, h, d, x, y, z, r = .02, ...o) { return this.d(n, new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.05, h / 2.05, d / 2.05)), x, y, z, ...o); }
   c(n, r, h, x, y, z, r2 = r, ...o) { return this.d(n, new THREE.CylinderGeometry(r2, r, h, 22), x, y, z, ...o); }
   k(n, r, x, y, z, sx = 1, sy = 1, sz = 1) { const q = new THREE.SphereGeometry(r, 22, 16); q.scale(sx, sy, sz); return this.d(n, q, x, y, z); }
-  t(n, R, r, x, y, z, ...o) { return this.d(n, new THREE.TorusGeometry(R, r, 10, 28), x, y, z, ...o); }
+  t(n, R, r, x, y, z, ...o) { return this.d(n, new THREE.TorusGeometry(R, r, 10, R > .3 ? 72 : 32), x, y, z, ...o); }
   p(n, r, ...pk) { return this.d(n, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pk.map(q => new THREE.Vector3(...q))), 20, r, 8), 0, 0, 0); }
   grupa() { const G = new THREE.Group(); for (const [n, L] of this.w) { const m = new THREE.Mesh(mergeGeometries(L), typeof n === 'string' ? mat(n) : n); L.forEach(q => q.dispose()); m.castShadow = m.receiveShadow = true; G.add(m); } return G; }
 }

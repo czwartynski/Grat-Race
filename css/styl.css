@@ -141,3 +141,43 @@ svg{display:block}
 .hud.wn .h-zeg{display:none}.hud.wn .h-wpisy{bottom:auto;top:24%}.hud:has(.joy) .h-auto{left:calc(max(22px,env(safe-area-inset-left)) + 180px);bottom:24px}.hud:has(.joy) .h-gad{left:calc(max(22px,env(safe-area-inset-left)) + 250px);bottom:24px}.hud:has(.joy) .h-auto span{position:absolute;bottom:100%;left:0;width:max-content}
 .hud.powt>*:not(.powtorka){display:none!important}.powtorka{pointer-events:auto}.powtorka>b{position:absolute;left:24px;top:18px;font:700 26px "Barlow Condensed";color:var(--pom);text-shadow:0 2px 6px #000}
 .pianka{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 22% 34%,#f6f9ffee 0 9%,#f6f9ff00 15%),radial-gradient(circle at 70% 22%,#f6f9ffee 0 11%,#f6f9ff00 18%),radial-gradient(circle at 48% 62%,#f6f9ffdd 0 8%,#f6f9ff00 14%),radial-gradient(circle at 86% 68%,#f6f9ffee 0 12%,#f6f9ff00 19%),radial-gradient(circle at 8% 78%,#f6f9ffdd 0 10%,#f6f9ff00 17%);animation:pianka 5s ease-in forwards}@keyframes pianka{to{opacity:0;transform:translateY(28%)}}
+
+.n3{position:absolute;inset:0;z-index:12;pointer-events:auto;animation:wj .3s}.n3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.n3 canvas:active{cursor:grabbing}.n3-g{position:absolute;left:50%;translate:-50%;top:12px;text-align:center;text-shadow:0 2px 10px #000,0 0 3px #000;pointer-events:none;width:min(720px,54vw)}.n3-g h2{font-size:40px;color:var(--pom);line-height:1}.n3-g p{margin:6px 0 0;font-size:20px;font-weight:600}
+.n3-x,.n3-p{position:absolute;top:18px;background:#23292eee;border-radius:9px;padding:11px 16px}.n3-x{right:18px}.n3-p{left:18px;border:1px solid var(--pom)}.n3-l{position:absolute;left:18px;top:78px;margin:0;padding:12px 16px 12px 36px;background:#0d1013b8;border-radius:12px;font-size:17px;line-height:1.5;color:#aab3b5;pointer-events:none;max-width:min(270px,24vw)}.n3-l .ak{color:#fff;font-weight:700}.n3-l .ak::marker{color:var(--pom)}.n3-l .ok{color:#79cf93;text-decoration:line-through;text-decoration-thickness:1px}
+.n3-r{position:absolute;left:50%;translate:-50%;bottom:24px;background:#0d1013e8;border:1px solid var(--lin);border-radius:12px;padding:12px 20px;font-size:19px;max-width:min(560px,90vw);pointer-events:none;text-align:center}.n3-z{position:absolute;right:18px;top:78px;background:#0d1013e8;border-radius:12px;padding:8px 18px;font:700 36px "Barlow Condensed"}.n3-z.mal{background:var(--cze,#c53b36)}
+.n3-b{position:absolute;translate:-50% -50%;font:italic 800 78px "Barlow Condensed";color:#ffd24a;-webkit-text-stroke:3px #15110c;paint-order:stroke fill;text-shadow:5px 6px 0 #0009;pointer-events:none;white-space:nowrap;animation:n3b 1.1s cubic-bezier(.2,1.6,.4,1) forwards;z-index:3}.n3-b.zle{color:#ff5a48}@keyframes n3b{0%{transform:rotate(var(--o)) scale(.2);opacity:0}22%{transform:rotate(var(--o)) scale(1.12);opacity:1}70%{transform:rotate(var(--o)) scale(1);opacity:1}100%{transform:rotate(var(--o)) scale(1.05) translateY(-30px);opacity:0}}
+.mini-wyn small{display:block;font-size:20px;color:var(--zie)}.praca .dymek{z-index:14;bottom:20px}.warsztat.praca{z-index:13}
+@media (max-width:900px) and (orientation:portrait){.n3-l{display:none}.n3-g{top:62px;width:92vw}.n3-g h2{font-size:30px}.n3-g p{font-size:17px}.n3-x,.n3-p{top:10px;font-size:15px;padding:9px 12px}.n3-x{right:10px}.n3-p{left:10px}.n3-b{font-size:52px}.n3-z{top:120px}.praca .dymek{top:auto;bottom:12px}}
+@media (max-height:480px){.n3-l{display:none}.n3-g h2{font-size:26px}.n3-g p{font-size:15px}.n3-b{font-size:48px}.n3-r{bottom:8px;font-size:16px}}
+/* samouczek i ściąga klawiszy */
+.sam-w{position:fixed;inset:0;z-index:60;pointer-events:none}
+.sam-r{position:absolute;border-radius:12px;border:3px solid var(--akc,#ff7a1a);box-shadow:0 0 0 200vmax rgba(8,11,14,.42),0 0 26px rgba(255,122,26,.7);animation:samP 1.3s ease-in-out infinite}
+.sam-r[hidden]{display:none}
+@keyframes samP{50%{box-shadow:0 0 0 200vmax rgba(8,11,14,.42),0 0 44px 8px rgba(255,122,26,.85)}}
+.sam-d{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#1f262d;color:#fff;border-radius:14px;padding:16px 18px;pointer-events:auto;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.sam-d>b{font-family:'Barlow Condensed',sans-serif;font-size:1.25rem;color:#ff9a4d}
+.sam-d>p{margin:.3em 0 .9em;line-height:1.45}
+.sam-d>div:last-child{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sam-d>div:last-child button{min-height:44px;padding:0 14px}
+.sam-d .sam-x{background:none;color:#c6cfd8;border:0;text-decoration:underline}
+.sam-d span{color:#aeb8c2;font-size:.9rem}
+.sam-d:has(.sciaga){width:min(860px,calc(100vw - 24px))}
+.sam-w.nis .sam-r{box-shadow:0 0 26px rgba(255,122,26,.7);animation:none}
+.sciaga{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 26px;text-align:left;margin:4px 0 14px}
+.sciaga h3{margin:.5em 0 .3em;font-size:1.05rem}
+.sciaga dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;align-items:center;font-size:.93rem}
+.sciaga dt{white-space:nowrap;font-weight:600}.sciaga dd{margin:0;opacity:.86}
+.sciaga kbd{display:inline-block;min-width:26px;text-align:center;padding:2px 7px;margin-right:3px;border-radius:6px;background:#f2f4f6;color:#1b2127;border:1px solid #98a2ab;border-bottom-width:3px;font:600 .85rem/1.35 Barlow,sans-serif}
+.sciaga i{font-style:normal;opacity:.65;margin:0 6px;font-weight:400}
+@media (max-width:700px){.sciaga dt{white-space:normal;max-width:34vw}}
+.h-prz{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.h-menu{overflow:auto;place-content:safe center;justify-items:center}
+.h-menu .sciaga{width:min(980px,calc(100vw - 40px));margin-top:14px}
+.zl .mech{color:var(--ok)}
+.sam-w.nis .sam-d{left:auto;right:14px;top:auto;bottom:14px;transform:none;width:min(330px,calc(100vw - 28px));font-size:.94rem}
+.sciaga dl{grid-template-columns:minmax(0,152px) minmax(0,1fr)}
+.sciaga{grid-template-columns:repeat(auto-fit,minmax(272px,1fr))}
+.sam-d:has(.sciaga){padding-bottom:0}.sam-d:has(.sciaga)>div:last-child{position:sticky;bottom:0;background:#1f262d;padding:8px 0 12px}
+.sciaga dt{white-space:normal;line-height:2}
+.sciaga dt i{margin:0 5px 0 2px}
+.sam-d:has(.sciaga){top:50%}

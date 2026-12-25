@@ -897,7 +897,7 @@ float fr=.06+.94*pow(1.-rd.y,4.);totalEmissiveRadiance+=uKolL*s*fr*g*g*1.1;}}
   plamkaRuch(mpos[0], mpos[1], .7, .6); plamkaRuch(apos[0], apos[1], .5, .85);
 
   let tM = 0, aM = null, czasM = 0, auto = 7;
-  const CZAS = { pije: 3, macha: 2.6, mlotek: 3.2, klaszcze: 2.4 };
+  const CZAS = { pije: 3, macha: 2.6, mlotek: 3.2, klaszcze: 2.4, taniec: 3.6, lapie: 2.8 };
   const mietekO = { obiekt: mt.s, akcja(n) { if (!CZAS[n]) return; aM = n; czasM = 0; } };
   const hau = new THREE.Sprite(new THREE.SpriteMaterial({ map: plotno(256, 128, g => { g.fillStyle = '#fffbe8'; g.strokeStyle = '#2a1c10'; g.lineWidth = 7; g.beginPath(); g.roundRect(8, 8, 240, 96, 40); g.fill(); g.stroke(); g.fillStyle = '#2a1c10'; g.font = 'bold 66px "Barlow Condensed",sans-serif'; g.textAlign = 'center'; g.fillText('HAU!', 128, 80); }), depthWrite: false }));
   hau.scale.set(.42, .21, 1); hau.position.set(apos[0] + .25, 1.0, apos[1] + .3); hau.visible = false; grupa.add(hau);
@@ -923,6 +923,8 @@ float fr=.06+.94*pow(1.-rd.y,4.);totalEmissiveRadiance+=uKolL*s*fr*g*g*1.1;}}
     else if (aM === 'macha') { mix('ramL', -.2, 0, 2.15); mix('lokL', 0, 0, .75 + Math.sin(t * 11) * .45); mix('glowa', 0, .15, -.08); }
     else if (aM === 'mlotek') { const f = (czasM * 1.9) % 1, u = f < .7 ? f / .7 : 1 - mlotekDz((f - .7) / .3); mix('ramP', -.45 - u * .7, 0, -.15); mix('lokP', -.6 - u * 1.25, 0, 0); mix('glowa', .22, -.1, 0); mix('tors', .1, -.08, 0); trzyma = 0; mlot = 1; }
     else if (aM === 'klaszcze') { const k_ = Math.abs(Math.sin(czasM * 10)); mix('ramL', -.85, 0, -.12 - .05 * k_); mix('ramP', -.85, 0, .12 + .05 * k_); mix('lokL', -.75, 0, -.55 - .45 * k_ * 0 - .32 * (1 - k_)); mix('lokP', -.75, 0, .55 + .32 * (1 - k_)); trzyma = w < .4 ? 1 : 0; }
+    else if (aM === 'taniec') { const q = czasM * 9, s_ = Math.sin(q), c_ = Math.cos(q); mix('ramP', -2.6 + .3 * s_, 0, -.35); mix('lokP', -.5, 0, .3 * s_); mix('ramL', -1.2 + .5 * c_, 0, .7); mix('lokL', -1.3, 0, -.3); mix('tors', .06 * c_, .45 * Math.sin(q * .5), .16 * s_); mix('glowa', .14 * c_, 0, -.2 * s_); mix('nogaL', -.35 * Math.max(0, s_), 0, .1); mix('nogaP', -.35 * Math.max(0, -s_), 0, -.1); trzyma = 0; mlot = 1; }
+    else if (aM === 'lapie') { const q = Math.sin(czasM * 7); mix('ramL', -2.35, 0, .55); mix('ramP', -2.35, 0, -.55); mix('lokL', -1.75, 0, -.75); mix('lokP', -1.75, 0, .75); mix('glowa', .28, .3 * q, 0); mix('tors', .14, .1 * q, 0); trzyma = 0; }
     B.kubek.scale.setScalar(trzyma || .001); B.mlot.scale.setScalar(mlot || .001);
     // kubek trzymany pionowo
     B.kubek.rotation.x = -(B.ramP.rotation.x + B.lokP.rotation.x) - (aM === 'pije' ? .7 * w : 0);

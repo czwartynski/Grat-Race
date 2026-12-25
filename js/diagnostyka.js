@@ -17,11 +17,12 @@ const cenaR = (z, co) => Math.round((g.ROBOTY[co].cz * 1.2 * g.mnozCz(z.a) + g.R
 const pula = a => Object.keys(g.ROBOTY).filter(c => !['bak', 'panel', 'rama', 'dywanik'].includes(c) && g.dotyczy(a, c) && g.umiemy(c));
 
 /* --- z czym przyjeżdża klient --- */
-const NIE_ZNA = ['Coś się dzieje, ale nie wiem co.', 'Jeździ inaczej niż w zeszłym tygodniu.', 'Żona mówi, że stuka. Ja słyszę radio.'];
+export const SERWIS = ['Proszę o serwis i sprawdzenie wszystkiego. Jak coś znajdziecie, to robimy.', 'Auto ma urodziny. Poproszę pełny przegląd i coś miłego w prezencie.', 'Zróbcie przegląd. Jedziemy nad morze, a ono jest po drugiej stronie kraju.'], WIE = ['Wiem, co jest zepsute. Szwagier już patrzył.', 'Diagnoza jest z internetu, więc na pewno dobra.', 'Tu macie listę usterek. Spisana na serwetce, ale czytelna.'];
+export const NIE_ZNA = ['Coś się dzieje, ale nie wiem co.', 'Jeździ inaczej niż w zeszłym tygodniu.', 'W domu mówią, że stuka. Ja słyszę radio.'];
 export function rozpisz(z) {
   const x = R(), a = z.a; z.ukr = []; z.spr = []; if (x < .1 && g.G.dzien > 1) return naLawete(z);
-  if (x < .28) { z.tryb = 'serwis'; const baza = ['olej', 'kabinowy', 'cisnienie'].find(c => g.dotyczy(a, c) && g.umiemy(c)), reszta = z.rob.filter(r => r.co !== baza); popsuj(a, baza); z.ukr = reszta.map(r => ({ co: r.co, panel: r.panel })); while (z.ukr.length < 2 && R() < .6) dorzuc(z); z.rob = [{ co: baza, ob: null, sm: null, wie: true }]; z.cena = cenaR(z, baza) + 80; z.mowi = 'Proszę o serwis i sprawdzenie wszystkiego. Jak coś znajdziecie, to robimy.'; }
-  else if (x < .6) { z.tryb = 'wie'; NC.oznacz(z); if (z.pilne) return z; z.rob.forEach(r => { r.wie = true; }); z.mowi = 'Wiem, co jest zepsute. Szwagier już patrzył.'; }
+  if (x < .28) { z.tryb = 'serwis'; const B = ['olej', 'kabinowy', 'cisnienie', 'filtr_pow', 'wycieraczki', 'swiece', 'hamulce', 'akumulator', 'geometria', 'klima'].filter(c => g.dotyczy(a, c) && g.umiemy(c)), baza = g.swiezy('s', B.length ? B : ['olej'], 5), reszta = z.rob.filter(r => r.co !== baza); popsuj(a, baza); z.ukr = reszta.map(r => ({ co: r.co, panel: r.panel })); while (z.ukr.length < 2 && R() < .6) dorzuc(z); z.rob = [{ co: baza, ob: null, sm: null, wie: true }]; z.cena = cenaR(z, baza) + 80; z.mowi = los(SERWIS); }
+  else if (x < .6) { z.tryb = 'wie'; NC.oznacz(z); if (z.pilne) return z; z.rob.forEach(r => { r.wie = true; }); z.mowi = los(WIE); }
   else { z.tryb = 'objaw'; z.mowi = los(NIE_ZNA); }
   if (z.tryb !== 'serwis' && R() < .42) dorzuc(z); return z;
 }
