@@ -5,7 +5,7 @@ const los = a => a[Math.random() * a.length | 0], rnd = (a, b) => a + Math.rando
 const JA = -1, kto = i => i === JA ? 'Ty' : g.RYW[i].ksywa, id = () => Math.random().toString(36).slice(2, 8);
 export const obsluzone = () => (g.G.flagi.zlec || 0) + (g.G.flagi.obsl || 0);
 export const slawa = () => g.G?.slawa || 0;
-const dajSlawe = n => { g.G.slawa = kl(slawa() + n, 0, 100); };
+export const dajSlawe = n => { g.G.slawa = kl(slawa() + n, 0, 100); };
 
 /* --- ubezpieczyciele: rep = wymagana opinia, ile = aut dziennie, dz = stawka za dzień, kol = koszt kolacji przy podbieraniu --- */
 export const UBEZP = {

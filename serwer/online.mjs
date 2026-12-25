@@ -82,4 +82,4 @@ const CO = {
   meta(g, w) { const W = g.P?.w, e = W?.lista.get(g.id); if (!W?.t0 || !e || e.koniec) return; const t = (Date.now() - W.t0) / 1000; if (t < 5) return; e.koniec = true; if (W.lista.size && g.P.ust.tryb === 'derby') e.odpadl = t; else { e.czas = t + (w.falstart ? 2 : 0); if (!W.pierwszy) { W.pierwszy = true; zegar(g.P, CZAS.poMecie, () => koniec(g.P)); } } doWsz(g.P, { t: 'meta', id: g.id, czas: e.czas ?? null }); sprawdz(g.P); },
   poddaj(g) { const e = g.P?.w?.lista.get(g.id); if (!e || e.koniec) return; e.koniec = true; doWsz(g.P, { t: 'odpadl', id: g.id }, g); sprawdz(g.P); },
 };
-serwer.listen(PORT, process.env.HOST, () => console.log(`Garaż Tycon online: http://localhost:${PORT}`));
+serwer.listen(PORT, process.env.HOST, () => console.log(`Top Garage online: http://localhost:${PORT}`));

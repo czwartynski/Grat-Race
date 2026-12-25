@@ -1,0 +1,79 @@
+// Próby szalonych projektów: dodatkowe zasady dokładane do Wyscig (para, woda, wywrotki, stłuczki, piłka...).
+import * as THREE from 'three';
+import { D } from './dzwiek.js';
+import { WYZW } from './wyzwania.js';
+import { pociag, pilka, bramka } from './auto/przerobki.js';
+const kl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), kat = a => Math.atan2(Math.sin(a), Math.cos(a));
+const R = 1.25;
+export class Proba {
+  constructor(w) {
+    this.w = w; const z = this.z = w.o.gracz.wyz, W = this.W = WYZW[z.id]; this.id = z.id; this.e = z.e; this.cd = 0; this.przech = 0; this.wywr = 0; this.lezy = 0; this.udane = true; this.kr = W.kruche ? W.kruche[1] : null;
+    if (W.limit) this.limit = w.trasa.dl / 11.5 + 22 + z.e.czas; if (this.id === 'wegiel') this.wegiel(); if (this.id === 'amfibia') this.woda_(); if (this.id === 'pilka') this.pole(); this.nast = 9 + Math.random() * 8;
+    if (this.id === 'foodtruck') { this.og = 0; this.kiedy = Math.random() < (w.o.kuch?.r || 0) * .7 ? 8 + Math.random() * 20 : 1e9; }
+  }
+  get akcja() { return this.og > 0 ? (this.w.o.kuch?.gas ? 'Gaś gaśnicą!' : 'Gaś ścierką!') : { wegiel: 'Dorzuć węgla', amfibia: 'Wypompuj wodę', graty: 'Młotkiem go!' }[this.id]; }
+  wegiel() { this.par = .55; const P = this.poc = pociag(); P.position.set(11.4, .1, -6); this.pz = -6; this.pv = 0; this.w.W.grupa.add(P); const st = new THREE.MeshStandardMaterial({ color: '#8b9196', metalness: .9, roughness: .35 }); for (const x of [10.38, 12.42]) { const s = new THREE.Mesh(new THREE.BoxGeometry(.09, .16, 620), st); s.position.set(x, .08, 250); this.w.W.grupa.add(s); } const n = 420, p = new THREE.InstancedMesh(new THREE.BoxGeometry(2.7, .08, .26), new THREE.MeshStandardMaterial({ color: '#4a3527', roughness: .95 }), n), m = new THREE.Matrix4(); for (let i = 0; i < n; i++) p.setMatrixAt(i, m.makeTranslation(11.4, .03, -55 + i * 1.46)); p.receiveShadow = true; this.w.W.grupa.add(p); }
+  woda_() { const [a, b] = this.W.woda; this.wd = 0; const m = new THREE.Mesh(new THREE.PlaneGeometry(17.2, b - a, 30, 200), this.wm = new THREE.MeshPhysicalMaterial({ color: '#1f5a6b', roughness: .09, metalness: .1, transparent: true, opacity: .86, clearcoat: 1 })); m.rotation.x = -Math.PI / 2; m.position.set(0, .62, (a + b) / 2); m.receiveShadow = true; this.wo = m; this.wp = m.geometry.attributes.position; this.w.W.grupa.add(m); const bt = new THREE.MeshStandardMaterial({ color: '#d8c04a', roughness: .7 }); for (const z of [a, b]) { const q = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, 17.2, 24, 1, false, 0, Math.PI), bt); q.rotation.set(0, 0, Math.PI / 2); q.scale.x = .06; q.position.set(0, .0, z); this.w.W.grupa.add(q); } }
+  pole() {
+    const w = this.w, r = this.r = (w.W.promien || 42) - 1; this.b = { x: 0, y: R + 1, z: 0, vx: 0, vy: 0, vz: 0 }; this.gole = [0, 0]; this.cz = 120; const p = this.pi = pilka(R); w.scena.add(p); this.gz = r - 6; for (const s of [1, -1]) { const g = bramka(s > 0 ? '#3f8bff' : '#ff7a18'); g.position.set(0, 0, s * this.gz); if (s < 0) g.rotation.y = Math.PI; w.scena.add(g); }
+    for (const a of w.auta) { a.dr = a.gracz || a.r?.i === 1 ? 1 : -1; a.br = a.r?.i === 1 || a.r?.i === 2; a.kier = null; a.p.przebij = () => { }; if (!a.gracz) w.podpis(a); } this.ustaw();
+  }
+  ustaw() { Object.assign(this.b, { x: 0, y: R + 1.5, z: 0, vx: 0, vy: 0, vz: 0 }); for (const a of this.w.auta) { a.p.ustaw(a.dr * (a.br ? -6 : 4), -a.dr * (a.br ? 26 : 16), a.dr > 0 ? 0 : Math.PI); a.p.vx = a.p.vz = 0; } this.w.kamera?.(1, true); }
+  /* przycisk F: dorzuć, wypompuj, uderz */
+  uzyj() {
+    if (!this.akcja || this.cd > 0 || this.w.faza !== 'jazda') return; this.cd = .3;
+    if (this.id === 'wegiel') { this.par += .1 * this.e.para ** .5; D.fx('chlup', { sila: .5 }); } if (this.id === 'amfibia' && this.wd > 0) { this.wd = Math.max(0, this.wd - .07); D.fx('pompa', { sila: .6 }); }
+    if (this.og > 0) { this.og -= this.w.o.kuch?.gas ? .34 : .13; D.fx('syk', { sila: .6 }); if (this.og <= 0) { this.og = 0; this.w.hud.wpis('Ogień zgaszony. Frytki lekko przypieczone.'); D.fx('sukces', { sila: .4 }); } }
+    if (this.id === 'graty') { D.fx('mlotek', { sila: .7 }); if (this.zdechl && --this.zdechl <= 0) { this.zdechl = 0; this.w.hud.wpis('Zaskoczył! Nikt nie wie czemu.'); D.fx('sukces', { sila: .4 }); } }
+  }
+  /* przed krokiem fizyki; wejście auta można jeszcze zmienić */
+  przed(a, dt) {
+    const p = a.p, s = Math.sin(p.yaw), c = Math.cos(p.yaw), G = a.gracz, w = p.wej, e = this.e, pch = n => { p.vx += s * n * dt; p.vz += c * n * dt; };
+    if (this.id === 'pilka' && !G) this.graj(a, dt);
+    if (this.id === 'amfibia') { const [z0, z1] = this.W.woda, wW = p.z > z0 && p.z < z1; a.plynie = l(a.plynie || 0, wW ? 1 : 0, dt * 3); if (wW) { const v = p.vx * s + p.vz * c, cel = (G ? e.plyw * (this.wd > .7 ? .6 : 1) : [5.6, 5.1, 4.3][a.r.i]) * (w.gaz > .1 ? 1 : 0) - w.hamulec * 2; pch((cel - v) * 1.9); p.wy += (w.skret * .7 - p.wy) * Math.min(1, dt * 2); w.gaz = Math.min(w.gaz, .15); w.hamulec = 0; if (G) { this.wd += e.prz * dt * .8; if (this.wd >= 1) this.klapa('Akwarium!', 'Silnik pływa z rybami. Tylko on.'); } if (Math.abs(v) > 2 && Math.random() < .5) this.w.cz.dodaj(p.x + (Math.random() - .5) * 1.8, .7, p.z - c * 2, p.vx * .3, 1.8, p.vz * .3, { zycie: .7, r: .28, wzrost: 1.4, kolor: [.8, .9, .95], alfa: .5, graw: 4 }); } }
+    if (!G) return; this.cd -= dt;
+    if (this.id === 'wegiel') { w.gaz *= kl(this.par * 1.15, .06, 1); w.nitro = 0; }
+    if (this.id === 'poduszkowiec') { pch(w.gaz * e.ciag - w.hamulec * 3.4); p.wy += (w.skret * 1.5 * e.ster - p.wy) * Math.min(1, dt * 2.6); w.gaz *= .3; w.skret = 0; }
+    if (this.id === 'graty') { if (!this.zdechl && this.w.t > this.nast) { this.nast = this.w.t + 13 + e.pew * 16 + Math.random() * 9; if (Math.random() > e.pew * .55) { this.zdechl = 4; this.w.hud.duzy('Zgasł!', 'Stuknij go parę razy'); D.fx('wystrzal', { sila: .5 }); } } if (this.zdechl) w.gaz = 0; }
+    if (this.lezy > 0) { this.lezy -= dt; w.gaz = 0; w.hamulec = 1; w.skret = 0; p.vx *= .93; p.vz *= .93; if (this.lezy <= 0) { this.wywr = 0; const q = this.w.trasa.rzut(p.x, p.z, a.sR), t = this.w.trasa.pkt(q.s); p.ustaw(t.x, t.z, t.yaw); p.vx = p.vz = 0; } }
+  }
+  /* po kroku: skutki przeciążeń, ruch pociągu i piłki, obrazy */
+  po(dt) {
+    const w = this.w, g = w.g, p = g.p, m = g.m, jazda = w.faza === 'jazda', cc = Math.hypot(p.gLat, p.gLong);
+    if (['trojka', 'kamper'].includes(this.id)) { const prog = (this.id === 'trojka' ? .56 : .6) - this.e.hCG * .9; if (jazda && !this.lezy) this.wywr = kl(this.wywr + (Math.abs(p.gLat) > prog ? (Math.abs(p.gLat) - prog) * 5 : -1.3) * dt, 0, 1); if (Math.abs(p.gLat) > .15) this.stron = Math.sign(p.gLat); if (this.wywr >= 1 && this.lezy <= 0) { this.lezy = 2.2; this.fik = (this.fik || 0) + 1; w.hud.duzy('Fikołek!', 'Zaraz go postawimy'); w.dzwiekPrzy(g, 'zderzenie', .8); w.trz = .8; if (this.kr !== null) this.kr -= 4; } const k = this.lezy > 0 ? 1.45 : this.wywr * .5; this.kr_ = l(this.kr_ || 0, k, dt * 7); m.group.rotation.z = this.kr_ * (this.stron || 1); m.group.position.y += Math.abs(Math.sin(this.kr_)) * m.A.W * .5; }
+    if (this.kr !== null && jazda) { const K = this.W.kruche, sk = K[1] / 100; this.kr = Math.max(0, this.kr - Math.max(0, cc - .56) * dt * 13 * this.e.kruche * sk); if (this.kr < K[2] && !this.zal) { this.zal = 1; w.hud.duzy({ Pacjent: 'Pacjent woli iść pieszo', Szampan: 'Szampan w dywanie', Talerze: 'Zastawa w kawałkach' }[K[0]], 'Dowieź chociaż resztę'); } }
+    if (this.id === 'foodtruck' && jazda) { if (w.t > this.kiedy) { this.kiedy = 1e9; this.og = .5; w.hud.duzy('Kuchnia się pali!', 'Gaś i jedź dalej'); D.fx('wystrzal', { sila: .5 }); } if (this.og > 0) { this.og = Math.min(1, this.og + dt * .05); p.uszk.silnik = kl(p.uszk.silnik + dt * .035 * this.og, 0, .8); for (let i = 0; i < 2; i++) { const q = w.lok(g, (Math.random() - .5), m.A.H * .8 + Math.random() * .3, -m.A.L * .2 + (Math.random() - .5)); w.cz.dodaj(q.x, q.y, q.z, p.vx * .75, 2.2, p.vz * .75, { zycie: .45, r: .35 + this.og * .3, wzrost: -.3, kolor: [1, .42, .08], alfa: .9, graw: -1, iskra: 1 }); } if (Math.random() < .4) { const q = w.lok(g, 0, m.A.H + .5, -m.A.L * .2); w.cz.dym(q.x, q.y, q.z, .12, .5, .5, [p.vx * .4, p.vz * .4]); } } }
+    if (m.smig) m.smig.forEach(q => q.rotation.z += dt * (14 + p.wej.gaz * 20)); if (m.srub) m.srub.rotation.z += dt * 12 * (g.plynie || 0); if (m.kogut) m.kogut.emissiveIntensity = w.t * 3 % 1 < .5 ? 5 : .4;
+    if (m.komin && Math.random() < .4) { const q = w.lok(g, ...m.komin); w.cz.dym(q.x, q.y, q.z, this.id === 'wegiel' ? .2 : .7, .3, .5, [p.vx * .4, p.vz * .4]); }
+    if (this.id === 'poduszkowiec' && Math.random() < .5) { const q = w.lok(g, (Math.random() - .5) * 3, .1, (Math.random() - .5) * 4); w.cz.dym(q.x, .15, q.z, .7, .3, .18, [p.vx * .2, p.vz * .2]); }
+    if (this.id === 'amfibia') { for (const a of w.auta) if (a.plynie > .01) { a.m.group.position.y += a.plynie * ((a.gracz ? .34 - this.wd * .22 : .3) + Math.sin(w.t * 2 + a.id) * .04); a.m.group.rotation.z = Math.sin(w.t * 1.7 + a.id) * .025 * a.plynie; } this.wt = (this.wt || 0) + 1; if (this.wt % 2) { const P = this.wp; for (let i = 0; i < P.count; i++) P.setZ(i, Math.sin(P.getX(i) * .9 + w.t * 1.6) * .03 + Math.sin(P.getY(i) * .55 - w.t * 2.1) * .04); P.needsUpdate = true; this.wo.geometry.computeVertexNormals(); } }
+    if (this.id === 'wegiel') { if (jazda) { this.par = Math.max(.04, this.par - (.022 + p.wej.gaz * .05) / this.e.para * dt * 1.6); const lim = 1.08 + this.e.pew * .14; if (this.par > lim) { this.par = .12; p.uszk.silnik = kl(p.uszk.silnik + .12, 0, .8); w.hud.duzy('Zawór puścił!', 'Za dużo węgla, za dużo szczęścia'); D.fx('wystrzal'); for (let i = 0; i < 20; i++) w.cz.dym(p.x, 1.5, p.z, .95, .8, .6); } } if (w.faza !== 'odliczanie') { this.pv = Math.min(17.5, this.pv + dt * 1.15); this.pz += this.pv * dt; this.poc.position.z = this.pz; this.poc.userData.kola.forEach(q => { q.rotation.x += this.pv / q.userData.r * dt; }); if (Math.random() < .5) w.cz.dym(11.4, 4, this.pz + 3.5, .35, .8, .55, [0, this.pv * .3]); if (this.pz > 402 - 5 && !this.pm) { this.pm = w.t; if (jazda) w.hud.wpis('Pociąg jest na mecie. Maszynista macha.'); } if (this.pz > 640) this.poc.visible = false; } }
+    if (this.id === 'poduszkowiec') { const s = Math.sin(p.yaw), c = Math.cos(p.yaw), b = p.vx * c - p.vz * s, k = Math.min(1, dt * .9 * this.e.ster); p.vx -= c * b * k; p.vz += s * b * k; }
+    if (this.id === 'pilka') this.kula(dt, jazda);
+  }
+  uderz(s) { if (this.kr !== null) this.kr = Math.max(0, this.kr - s * 1.9 * this.e.kruche * this.W.kruche[1] / 100); }
+  klapa(a, b) { if (this.w.kon) return; this.udane = false; this.w.g.miejsce = this.w.auta.length; this.w.zakoncz(); this.w.hud.duzy(a, b); }
+  kula(dt, jazda) {
+    const b = this.b, w = this.w; b.vy -= 9.81 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (b.y < R) { b.y = R; b.vy = b.vy < -1 ? -b.vy * .6 : 0; } const o = Math.exp(-.35 * dt); b.vx *= o; b.vz *= o;
+    const d = Math.hypot(b.x, b.z), wBr = Math.abs(b.x) < 6.3 && Math.abs(b.z) > this.gz - 1; if (d > this.r - R && !wBr) { const nx = b.x / d, nz = b.z / d, v = b.vx * nx + b.vz * nz; if (v > 0) { b.vx -= nx * v * 1.75; b.vz -= nz * v * 1.75; } b.x = nx * (this.r - R); b.z = nz * (this.r - R); }
+    for (const a of w.auta) { const p = a.p, s = Math.sin(p.yaw), c = Math.cos(p.yaw), dx = b.x - p.x, dz = b.z - p.z, lx = dx * c - dz * s, lz = dx * s + dz * c, qx = kl(lx, -a.m.A.W / 2, a.m.A.W / 2), qz = kl(lz, -a.m.A.L / 2, a.m.A.L / 2); let nx = lx - qx, nz = lz - qz, n = Math.hypot(nx, nz); if (b.y > a.m.A.H + R * .8 || n > R) continue; if (n < .01) { nx = 0; nz = Math.sign(lz) || 1; n = 1; } nx /= n; nz /= n; const X = nx * c + nz * s, Z = -nx * s + nz * c, v = (p.vx - b.vx) * X + (p.vz - b.vz) * Z; b.x += X * (R - Math.min(n, R)); b.z += Z * (R - Math.min(n, R)); if (v > 0) { const k = 1.35 * (a.gracz ? this.e.kop : 1.1); b.vx += X * v * k; b.vz += Z * v * k; b.vy += Math.min(6, v * .3); w.dzwiekPrzy(a, 'blacha', kl(v / 14)); } }
+    const sp = Math.hypot(b.vx, b.vz); if (sp > 27) { b.vx *= 27 / sp; b.vz *= 27 / sp; } this.pi.position.set(b.x, b.y, b.z); if (sp > .1) this.pi.rotateOnWorldAxis(new THREE.Vector3(b.vz / sp, 0, -b.vx / sp), sp / R * dt);
+    if (!jazda) return; this.cz -= dt; if (this.stop > 0) { this.stop -= dt; if (this.stop <= 0) this.ustaw(); return; }
+    if (Math.abs(b.z) > this.gz + .3 && Math.abs(b.x) < 6.5) { const my = b.z > 0; this.gole[my ? 0 : 1]++; w.hud.duzy('Gol!', my ? 'Chomik płacze ze szczęścia' : 'Klakson trąbi trzy razy'); D.fx(my ? 'sukces' : 'porazka'); this.stop = 1.8; }
+    if (Math.max(...this.gole) >= 3 && this.stop <= 1 || this.cz <= 0) { const [m, o2] = this.gole; w.g.miejsce = m > o2 ? 1 : m === o2 ? 2 : 3; this.udane = m >= o2; w.zakoncz(); }
+  }
+  graj(a, dt) {
+    const p = a.p, b = this.b, w = p.wej, cel = a.dr * this.gz; let tx, tz; const wBr = a.br && b.z * a.dr > -6; if (wBr) { tx = b.x * .35; tz = -a.dr * (this.gz - 5); } else { const gx = -b.x, gz = cel - b.z, g = Math.hypot(gx, gz) || 1, za = (p.x - b.x) * gx / g + (p.z - b.z) * gz / g; const d = za < -2 ? 0 : 5; tx = b.x + b.vx * .35 - gx / g * d + (d && Math.abs(p.x - b.x) < 3 ? 4 : 0); tz = b.z + b.vz * .35 - gz / g * d; }
+    const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), k = kat(Math.atan2(dx, dz) - p.yaw), v = Math.abs(p.v); a.utk = v < .8 && d > 4 ? (a.utk || 0) + dt : 0; if (a.utk > 1.1) a.cof = 1.1; w.reczny = 0; w.nitro = 0; if (a.cof > 0) { a.cof -= dt; w.gaz = 0; w.hamulec = 1; w.skret = -Math.sign(k); return; } w.skret = kl(k * 1.8, -1, 1); const lim = wBr && d < 5 ? 0 : Math.abs(k) > 1 ? 5 : a.br ? 11 : 14; w.gaz = v < lim ? .85 : 0; w.hamulec = v > lim + 2 ? .5 : 0;
+  }
+  tekst() { const w = this.w, K = this.W.kruche; if (this.id === 'pilka') return `Gole ${this.gole[0]} : ${this.gole[1]}, zostało ${Math.max(0, Math.ceil(this.cz))} s`; if (this.id === 'wegiel') { const d = Math.round((w.g.p.z - this.pz - 5)); return d >= 0 ? `Prowadzisz z pociągiem o ${d} m` : `Pociąg jest ${-d} m przed Tobą`; } if (this.limit) return `Zostało ${Math.max(0, Math.ceil(this.limit - w.t))} s`; if (this.fik) return `Fikołki: ${this.fik}`; return this.W.n; }
+  /* pasek pod przyciskiem: [nazwa, 0..1, źle?] */
+  pasek() { const K = this.W.kruche; if (this.og > 0) return ['Ogień w kuchni', this.og, true]; if (this.id === 'wegiel') return ['Ciśnienie', this.par / 1.2, this.par > 1 || this.par < .25]; if (this.id === 'amfibia') return ['Woda w środku', this.wd, this.wd > .6]; if (K) return [`${K[0]}: ${Math.round(this.kr)}${K[3]}`, this.kr / K[1], this.kr < K[2]]; if (this.id === 'trojka') return ['Przechył', this.wywr, this.wywr > .6]; if (this.id === 'graty') return [this.zdechl ? 'Zgasł, stukaj!' : 'Silnik gada', this.zdechl ? this.zdechl / 4 : 0, !!this.zdechl]; return null; }
+  wynik(x) {
+    const g = this.w.g, K = this.W.kruche; let udane = this.udane && !x.poddany && (this.id === 'pilka' || !!g.meta), miejsce = x.miejsce || 9; const L = [];
+    if (this.id === 'wegiel') { const wy = udane && (!this.pm || g.czas < this.pm); miejsce = wy ? 1 : 2; L.push(wy ? 'Pociąg pokonany. Maszynista prosi o autograf.' : 'Pociąg był szybszy i miał wagon restauracyjny.'); }
+    if (this.limit) { const na = udane && g.czas <= this.limit; miejsce = na ? 1 : 2; L.push(na ? 'Dojazd na czas.' : 'Za późno. Pacjent zdążył zamówić taksówkę.'); if (!na) udane = false; }
+    if (K) { const ok = this.kr >= K[2]; L.push(`${K[0]}: ${Math.round(this.kr)}${K[3]}${ok ? '' : ', a miało być najmniej ' + K[2] + K[3]}`); if (!ok) udane = false; } if (this.fik) { L.push(`Fikołki: ${this.fik}`); if (this.fik > 3) udane = false; } if (this.id === 'pilka') L.push(`Wynik meczu ${this.gole[0]} : ${this.gole[1]}`); return { udane, miejsce, opis: L };
+  }
+}
+const l = (a, b, t) => a + (b - a) * Math.min(1, t);

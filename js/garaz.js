@@ -5,6 +5,7 @@ import * as MA from './auto/auto3d.js';
 import { O, rysuj } from './obraz.js';
 import { D } from './dzwiek.js';
 import { GRY } from './minigry.js';
+import { przerob } from './auto/przerobki.js';
 import { ROBOTY } from './gra.js';
 import { tasmy } from './tasma.js';
 import { wozek } from './projekt.js';
@@ -18,7 +19,7 @@ export class Garaz {
     this.scena = new THREE.Scene(); this.K = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, .08, 90); O.noc = false; const g = this.g = await zbudujGaraz({ poziom, jakosc: O.jakosc, renderer: O.R, podnosnik: pods }); this.scena.add(g.grupa); g.tlo(this.scena); O.ekspozycja = g.kamera?.ekspozycja || 1; await this.ustaw(auto); for (const [i, a] of reszta.slice(0, g.miejsca.length - 1).entries()) { await MA.wczytajModele?.([a.typ]); const m = new Auto3D(a, { lod: 2 }), p = g.miejsca[i + 1]; m.group.position.set(p.x, 0, p.z); m.group.rotation.y = p.yaw; this.scena.add(m.group); this.inne.push(m); }
     this.wej(); D.muzyka('garaz'); return this;
   }
-  async ustaw(a) { await MA.wczytajModele?.([a.typ]); if (this.m) this.m.usun(); const p = this.g.miejsca[0]; this.a = a; this.m = new Auto3D(a, { lod: O.jakosc ? 0 : 1, kierowca: false }); this.m.group.position.set(p.x, 0, p.z); this.m.group.rotation.y = p.yaw; this.scena.add(this.m.group); this.rozV = 0; this.odswiez(); this.reset(); }
+  async ustaw(a) { await MA.wczytajModele?.([a.typ]); if (this.m) this.m.usun(); const p = this.g.miejsca[0]; this.a = a; this.m = new Auto3D(a, { lod: O.jakosc ? 0 : 1, kierowca: false }); if (a.wyz) przerob(this.m, a.wyz); this.m.group.position.set(p.x, 0, p.z); this.m.group.rotation.y = p.yaw; this.scena.add(this.m.group); this.rozV = 0; this.odswiez(); this.reset(); }
   odswiez() { this.m.odswiez(wygladEtapu(this.a)); tasmy(this.m, this.a); this.roz = wCzesciach(this.a) && this.a.odb.etap ? 1 : 0; }
   przymierz(a) { this.m.odswiez(a); }
   /* widok rozstrzelony: panele odsunięte od nadwozia (v 0..1) */

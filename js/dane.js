@@ -1,4 +1,5 @@
 // Dane aut, silników i części. Wymiary i osiągi zbliżone do prawdziwych egzemplarzy z epoki.
+import { przerobSpec } from './spec_wyz.js';
 // krzywa: [obroty, Nm]; dz = typ dźwięku (dzwiek.js); masa silnika w kg; ceny w zł.
 export const SILNIKI = {
   m652:   { n: '0.65 „kaszlak"', km: 24, nm: 43, masa: 75, idle: 900, red: 5200, dz: 'maluch', cena: 400, uklad: 'pasek', krzywa: [[800, 30], [1800, 39], [3000, 43], [4500, 38], [5400, 28]] },
@@ -149,6 +150,7 @@ export function policz(a) {
     biegi: A.biegi, wsteczny: 3.4, final: A.final * krot * dopasuj(S, seria), cvt: !!A.cvt, tBiegu: [.42, .34, .24, .09][c('skrzynia')], hamulec: masa * 9.81 * A.R * [.98, 1.08, 1.25, 1.42][c('hamulce')] * (.55 + .45 * st.hamulce), abs: A.rok > 1999 || c('hamulce') > 1, mu,
     zaw: { k, c: 2 * .34 * Math.sqrt(k * nar) * (.35 + .65 * st.zawieszenie) * (1 + .25 * c('zawieszenie')), arb: k * [.35, .5, .75, 1][c('zawieszenie')], skok: .19 - .03 * c('zawieszenie') }, CdA: A.CdA, docisk: [0, .35, .7, 1.2][a.spoiler] || 0, szpera: Math.max(A.szpera || 0, [0, .4, .7, .9][c('szpera')]), turbo: Math.max(S.turbo || 0, [0, .6, .75, .9][c('turbo')]),
     cisnienie: a.kola.map(q => q.cis), dokrecenie: a.kola.map(q => q.dokr), automat: true, zapasNitro: [0, 2, 4, 6][c('nitro')], hydro: !!A.hydro, chlodnica: st.chlodnica };
+  if (a.psik?.beton) spec.masa += 270; if (a.wyz) przerobSpec(spec, a.wyz);
   const mocKg = km / masa * 1000, klasa = Math.round(Math.min(999, 40 + mocKg * 2.1 + (mu - .86) * 330 + c('hamulce') * 9 + c('zawieszenie') * 12 + c('skrzynia') * 8));
   return { spec, km: Math.round(km), nm: Math.round(nm), masa: Math.round(masa), klasa, dz: S.dz };
 }
