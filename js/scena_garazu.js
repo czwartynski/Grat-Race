@@ -1,6 +1,7 @@
 // Wnętrze warsztatu (poziomy 1..5). Umowa: zbudujGaraz w CLAUDE.md. Wszystko powstaje w kodzie.
 // Dodatkowo zwracane: kamera {pos, cel, fov, ekspozycja} – zalecane ujęcie dla danego poziomu.
 import * as THREE from 'three';
+import { E, S, odl, powierzchnia } from './cialo.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Zlep, mat } from './auto/zlep.js';
 import { Czastki } from './czastki.js';
@@ -113,7 +114,8 @@ function teksturyPodlogi(C, poziom, r) {
 
 /* ---------- atlas: plakaty, tablica zleceń, kalendarz, zegar, etykiety ---------- */
 const ATLAS = { kalendarz: [0, 0, 512, 720], zlecenia: [512, 0, 768, 560], plakat1: [1280, 0, 384, 540], plakat2: [1664, 0, 384, 540], plakat3: [0, 720, 384, 540], zegar: [384, 720, 384, 384], radio: [768, 560, 512, 260], e0: [1280, 560, 256, 256], e1: [1536, 560, 256, 256], e2: [1792, 560, 256, 256], szyld: [768, 832, 1024, 256], cennik: [1280, 1100, 512, 640], paski: [0, 1280, 512, 128] };
-function atlas(r) {
+const dopasuj = (g, t, px, max, kr = '"Barlow Condensed","Arial Narrow",sans-serif') => { do g.font = `bold ${px}px ${kr}`; while (g.measureText(t).width > max && (px -= 4) > 40); return px; };
+function atlas(r, nazwa) {
   return plotno(2048, 2048, g => {
     const F = (px, w = 'bold') => g.font = `${w} ${px}px "Barlow Condensed","Arial Narrow",sans-serif`;
     const kaf = (n, f) => { const [x, y, w, h] = ATLAS[n]; g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.textAlign = 'center'; f(w, h); g.restore(); };
@@ -140,7 +142,7 @@ function atlas(r) {
     kaf('zegar', (w) => { tlo('#f6f2e6', w, w); g.strokeStyle = '#222'; for (let i = 0; i < 60; i++) { const a = i / 60 * 2 * PI, l = i % 5 ? 10 : 28; g.lineWidth = i % 5 ? 2 : 8; g.beginPath(); g.moveTo(192 + Math.sin(a) * 170, 192 - Math.cos(a) * 170); g.lineTo(192 + Math.sin(a) * (170 - l), 192 - Math.cos(a) * (170 - l)); g.stroke(); } g.fillStyle = '#222'; F(44); for (let i = 1; i <= 12; i++) g.fillText(i, 192 + Math.sin(i * PI / 6) * 118, 207 - Math.cos(i * PI / 6) * 118); F(26); g.fillStyle = '#9c261c'; g.fillText('CZASPOL', 192, 260); });
     kaf('radio', (w, h) => { tlo('#20242a', w, h); g.fillStyle = '#0c0e10'; for (let y = 30; y < 230; y += 17) for (let x = 24; x < 220; x += 17) { g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); } g.fillStyle = '#e8c774'; g.fillRect(250, 30, 240, 80); g.fillStyle = '#222'; F(28); g.fillText('88 · 94 · 101 · 108', 370, 80); g.fillStyle = '#c22'; g.fillRect(360, 34, 4, 72); g.fillStyle = '#aab'; for (const x of [295, 445]) { g.beginPath(); g.arc(x, 180, 38, 0, 7); g.fill(); } g.fillStyle = '#fff'; F(22); g.fillText('BLACHOTON', 370, 240); });
     [['OLEX', 'TURBO 10W40', '#c1281d', '#fff'], ['SMAR-POL', 'MINERAŁ 15W', '#e9b51f', '#17181a'], ['BLACHOL', 'płyn do chłodnic', '#1d6fb0', '#fff']].forEach(([a, b, k, t], i) => kaf('e' + i, (w) => { tlo(k, w, w); g.fillStyle = t; g.fillRect(0, 34, w, 8); g.fillRect(0, 214, w, 8); F(a.length > 6 ? 58 : 80); g.fillText(a, 128, 125); F(30); g.fillText(b, 128, 175); }));
-    kaf('szyld', (w, h) => { tlo('#e8dfc6', w, h); for (let i = 0; i < 90; i++) plama(g, r() * w, r() * h, 6 + r() * 40, 5 + r() * 20, '130,70,30', .35); g.fillStyle = '#a3231a'; F(170); g.fillText('TOP GARAGE', w / 2, 175, w - 60); g.fillStyle = '#1c3550'; F(46); g.fillText('WARSZTAT · naprawiamy, co się da', w / 2, 232); });
+    kaf('szyld', (w, h) => { tlo('#e8dfc6', w, h); for (let i = 0; i < 90; i++) plama(g, r() * w, r() * h, 6 + r() * 40, 5 + r() * 20, '130,70,30', .35); g.fillStyle = '#a3231a'; { const px = dopasuj(g, nazwa, 170, w - 60); g.fillText(nazwa, w / 2, 115 + px * .35, w - 60); } g.fillStyle = '#1c3550'; F(46); g.fillText('WARSZTAT · naprawiamy, co się da', w / 2, 232); });
     kaf('cennik', (w, h) => { tlo('#14252b', w, h); g.fillStyle = '#f0c24b'; F(64); g.fillText('USŁUGI', w / 2, 80); g.fillStyle = '#e8eef0'; F(38); g.textAlign = 'left'; [['Wymiana oleju', '120'], ['Hamulce', '260'], ['Rozrząd', '690'], ['Geometria', '150'], ['Klimatyzacja', '180'], ['Przed SKP', '99'], ['Dobra rada', '0']].forEach(([a, c], i) => { g.fillText(a, 40, 160 + i * 66); g.textAlign = 'right'; g.fillText(c + ' zł', w - 40, 160 + i * 66); g.textAlign = 'left'; }); });
     kaf('paski', (w, h) => { tlo('#e8b321', w, h); g.fillStyle = '#17181a'; for (let x = -h; x < w; x += 64) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 32, h); g.lineTo(x + 32 + h, 0); g.lineTo(x + h, 0); g.fill(); } });
   });
@@ -182,40 +184,6 @@ const kapsula = (Z, m, a, b, r) => { const A = new THREE.Vector3(...a), d = new 
 const lathe = (pkt, seg = 32, a = 0, d = 2 * PI, g = 3) => new THREE.LatheGeometry(new THREE.SplineCurve(pkt.map(p => new THREE.Vector2(...p))).getPoints(pkt.length * g), Math.max(12, seg * .8 | 0), a, d);
 
 /* ---------- postacie: gładkie powierzchnie z pól odległości (surface nets), jedna siatka skinowana na postać ---------- */
-const E = (c, r, b, q = {}) => ({ c, r: Array.isArray(r) ? r : [r, r, r], b, ...q });           // elipsoida
-const S = (a, b_, r1, r2, b, q = {}) => ({ a, z: b_, r1, r2, b, ...q });                         // stożek z zaokrąglonymi końcami
-function odl(p, x, y, z) {
-  if (p.c) { const dx = (x - p.c[0]) / p.r[0], dy = (y - p.c[1]) / p.r[1], dz = (z - p.c[2]) / p.r[2], k0 = Math.sqrt(dx * dx + dy * dy + dz * dz), k1 = Math.sqrt(dx * dx / (p.r[0] * p.r[0]) + dy * dy / (p.r[1] * p.r[1]) + dz * dz / (p.r[2] * p.r[2])); return k1 ? k0 * (k0 - 1) / k1 : -Math.min(...p.r); }
-  const [ax, ay, az] = p.a, bx = p.z[0] - ax, by = p.z[1] - ay, bz = p.z[2] - az, t = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by + (z - az) * bz) / (bx * bx + by * by + bz * bz || 1)));
-  return Math.hypot(x - ax - bx * t, y - ay - by * t, z - az - bz * t) - (p.r1 + (p.r2 - p.r1) * t);
-}
-function powierzchnia(prims, h, k, gest) {
-  h *= gest;
-  const lo = [9, 9, 9], hi = [-9, -9, -9], ramki = prims.map(p => { const a = [0, 0, 0], b = [0, 0, 0]; for (let i = 0; i < 3; i++) { if (p.c) { a[i] = p.c[i] - p.r[i]; b[i] = p.c[i] + p.r[i]; } else { const r = Math.max(p.r1, p.r2); a[i] = Math.min(p.a[i], p.z[i]) - r; b[i] = Math.max(p.a[i], p.z[i]) + r; } lo[i] = Math.min(lo[i], a[i]); hi[i] = Math.max(hi[i], b[i]); } return [a, b]; });
-  const m = k + 2 * h; for (let i = 0; i < 3; i++) { lo[i] -= 2 * h; hi[i] += 2 * h; }
-  const nx = Math.ceil((hi[0] - lo[0]) / h) + 1, ny = Math.ceil((hi[1] - lo[1]) / h) + 1, nz = Math.ceil((hi[2] - lo[2]) / h) + 1, F = new Float32Array(nx * ny * nz).fill(1);
-  prims.forEach((p, n) => {
-    const [a, b] = ramki[n], od = (v, i) => Math.max(0, Math.floor((v - m - lo[i]) / h)), po = (v, i, N) => Math.min(N - 1, Math.ceil((v + m - lo[i]) / h));
-    for (let K_ = od(a[2], 2); K_ <= po(b[2], 2, nz); K_++) for (let J = od(a[1], 1); J <= po(b[1], 1, ny); J++) for (let I = od(a[0], 0); I <= po(b[0], 0, nx); I++) {
-      const q = I + nx * (J + ny * K_), d = odl(p, lo[0] + I * h, lo[1] + J * h, lo[2] + K_ * h), f = F[q], u = Math.max(k - Math.abs(f - d), 0) / k; F[q] = Math.min(f, d) - u * u * k * .25;
-    }
-  });
-  const V = [], I_ = [], nr = new Int32Array(nx * ny * nz).fill(-1), krok = [1, nx, nx * ny], rogi = [0, 1, nx, nx + 1, nx * ny, nx * ny + 1, nx * ny + nx, nx * ny + nx + 1];
-  const krawedzie = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
-  for (let K_ = 0; K_ < nz - 1; K_++) for (let J = 0; J < ny - 1; J++) for (let I = 0; I < nx - 1; I++) {
-    const q = I + nx * (J + ny * K_); let maska = 0; for (let c = 0; c < 8; c++) if (F[q + rogi[c]] < 0) maska |= 1 << c; if (!maska || maska === 255) continue;
-    let sx = 0, sy = 0, sz = 0, ile = 0; for (const [a, b] of krawedzie) { const fa = F[q + rogi[a]], fb = F[q + rogi[b]]; if ((fa < 0) === (fb < 0)) continue; const t = fa / (fa - fb); sx += (a & 1) + ((b & 1) - (a & 1)) * t; sy += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; sz += (a >> 2) + ((b >> 2) - (a >> 2)) * t; ile++; }
-    nr[q] = V.length / 3; V.push(lo[0] + (I + sx / ile) * h, lo[1] + (J + sy / ile) * h, lo[2] + (K_ + sz / ile) * h);
-  }
-  for (let K_ = 1; K_ < nz - 1; K_++) for (let J = 1; J < ny - 1; J++) for (let I = 1; I < nx - 1; I++) {
-    const q = I + nx * (J + ny * K_), w = F[q] < 0;
-    for (let o = 0; o < 3; o++) {
-      if (w === (F[q + krok[o]] < 0)) continue; const u = krok[(o + 1) % 3], v = krok[(o + 2) % 3], a = nr[q - u - v], b = nr[q - v], c = nr[q], d = nr[q - u];
-      if (w) I_.push(a, b, c, a, c, d); else I_.push(a, c, b, a, d, c);
-    }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setIndex(I_); g.computeVertexNormals(); return g;
-}
 const szum = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
 
 function szkielet(kosci, maluj, material, gest) {
@@ -241,13 +209,14 @@ function szkielet(kosci, maluj, material, gest) {
   s.updateMatrixWorld(true); s.bind(new THREE.Skeleton(lista)); return { s, B };
 }
 
-function mietek(material, gest) {
-  const skora = mat('#c08262', .72), roz = mat('#bb6a57', .66), usta = mat('#8e4a42', .45), koszula = mat('#8f2f28', .9), krata = mat('#3a1614', .9), krata2 = mat('#b9a58a', .9), dz = mat('#2c4566', .88), dzJ = mat('#3d5a7d', .88), but = mat('#3a2718', .5, 0, { cc: .25 }), wlos = mat('#77706a', .82), was = mat('#665445', .85), beret = mat('#1e222a', .95), bialko = mat('#e9e4da', .2, 0, { cc: 1 }), tecz = mat('#3b5566', .15, 0, { cc: 1 }), zren = mat('#0d0806', .1, 0, { cc: 1 }), kubek = mat('#e8e4d8', .15, 0, { cc: 1 }), zloto = mat('#c9a44a', .25, .9);
-  const flanela = (x, y, z) => { const a = ((y * 22) % 1 + 1) % 1, b = (((x + z * .7) * 22) % 1 + 1) % 1; return a < .24 && b < .24 ? krata : a < .24 || b < .24 ? mat('#66211d', .9) : a > .6 && a < .68 ? krata2 : koszula; };
+/* dg = diagnosta SKP: fartuch, krawat, okulary i łysina zamiast ogrodniczek i beretu; w dłoni podkładka z protokołem i latarka */
+function mietek(material, gest, dg = false) {
+  const skora = mat('#c08262', .72), roz = mat('#bb6a57', .66), usta = mat('#8e4a42', .45), koszula = mat('#8f2f28', .9), krata = mat('#3a1614', .9), krata2 = mat('#b9a58a', .9), dz = dg ? mat('#2b3036', .9) : mat('#2c4566', .88), dzJ = dg ? mat('#343a41', .9) : mat('#3d5a7d', .88), kitel = mat('#dfe4e4', .82), kitelC = mat('#b9c2c4', .85), but = mat('#3a2718', .5, 0, { cc: .25 }), wlos = mat(dg ? '#b9b8b4' : '#77706a', .82), was = mat(dg ? '#c9c7c1' : '#665445', .85), beret = mat('#1e222a', .95), bialko = mat('#e9e4da', .2, 0, { cc: 1 }), tecz = mat('#3b5566', .15, 0, { cc: 1 }), zren = mat('#0d0806', .1, 0, { cc: 1 }), kubek = mat('#e8e4d8', .15, 0, { cc: 1 }), zloto = mat('#c9a44a', .25, .9);
+  const flanela = dg ? (x, y, z) => y > 1.2 && z > .05 && Math.abs(x) < .055 - (1.46 - y) * .13 ? mat('#dfe8f2', .85) : kitel : (x, y, z) => { const a = ((y * 22) % 1 + 1) % 1, b = (((x + z * .7) * 22) % 1 + 1) % 1; return a < .24 && b < .24 ? krata : a < .24 || b < .24 ? mat('#66211d', .9) : a > .6 && a < .68 ? krata2 : koszula; };
   const dzins = (x, y, z) => szum(Math.round(x * 90), Math.round(y * 90), Math.round(z * 90)) > .9 ? dzJ : dz;
   const kosci = [['biodra', null, [0, .93, 0]], ['tors', 'biodra', [0, 1.04, 0]], ['glowa', 'tors', [0, 1.52, -.005]],
     ['ramL', 'tors', [.2, 1.42, -.01]], ['lokL', 'ramL', [.262, 1.15, -.015]], ['ramP', 'tors', [-.2, 1.42, -.01]], ['lokP', 'ramP', [-.262, 1.15, -.015]],
-    ['kubek', 'lokP', [-.3, .84, .02]], ['mlot', 'lokP', [-.3, .84, .02]], ['nogaL', 'biodra', [.1, .93, 0]], ['kolL', 'nogaL', [.112, .51, 0]], ['nogaP', 'biodra', [-.1, .93, 0]], ['kolP', 'nogaP', [-.112, .51, 0]]];
+    ['kubek', 'lokP', [-.3, .84, .02]], [dg ? 'latarka' : 'mlot', 'lokP', [-.3, .84, .02]], ['nogaL', 'biodra', [.1, .93, 0]], ['kolL', 'nogaL', [.112, .51, 0]], ['nogaP', 'biodra', [-.1, .93, 0]], ['kolP', 'nogaP', [-.112, .51, 0]]];
   return szkielet(kosci, d => {
     // spodnie: biodra i nogi
     d.gladko(dz, [E([0, .95, -.005], [.172, .115, .125], 'biodra'), E([.07, .91, -.05], [.09, .095, .085], 'biodra'), E([-.07, .91, -.05], [.09, .095, .085], 'biodra'),
@@ -257,6 +226,12 @@ function mietek(material, gest) {
     // koszula: tułów
     d.gladko(koszula, [E([0, 1.09, .005], [.165, .12, .122], 'tors'), E([0, 1.23, .005], [.172, .14, .125], 'tors'), E([0, 1.35, -.008], [.19, .11, .118], 'tors'), E([0, 1.01, .01], [.162, .08, .12], 'biodra', { s: .04 }),
       S([-.17, 1.425, -.015], [.17, 1.425, -.015], .06, .06, 'tors'), S([0, 1.43, -.015], [0, 1.5, -.008], .072, .056, 'tors')], .011, .05, flanela);
+    if (dg) { // poły fartucha, krawat, kieszeń z długopisami, okulary, podkładka z protokołem
+      d.gladko(kitel, [E([0, 1.04, 0], [.178, .13, .142], 'biodra', { s: .05 }), E([0, .92, -.012], [.2, .16, .158], 'biodra', { s: .05 }), S([.075, .9, -.008], [.092, .64, 0], .128, .134, 'nogaL', { s: .06 }), S([-.075, .9, -.008], [-.092, .64, 0], .128, .134, 'nogaP', { s: .06 })], .011, .05, (x, y, z) => z > .06 && Math.abs(x) < .008 ? kitelC : kitel);
+      d('tors', Z => { const kr = mat('#6d2030', .6); Z.obl(kr, .036, .035, .02, [0, 1.452, .068], [-.35, 0, 0], .008); Z.obl(kr, .044, .19, .012, [0, 1.345, .112], [-.2, 0, 0], .006); for (const s of [-1, 1]) Z.obl(kitelC, .05, .17, .01, [s * .058, 1.37, .108], [-.24, s * .3, -s * .28], .005); Z.obl(kitelC, .085, .09, .01, [.095, 1.27, .121], [0, .35, 0], .004); Z.cyl(K.czerw, .0045, .0045, .07, [.08, 1.315, .129]); Z.cyl(K.nieb, .0045, .0045, .07, [.1, 1.315, .124]); for (const y of [1.18, 1.08, .98]) Z.kula(kitelC, .009, [.012, y, .137], [1, 1, .4]); });
+      d('glowa', Z => { for (const s of [-1, 1]) { Z.add(torus(.0215, .0024, 8, 28), K.stalC, [s * .034, 1.644, .1]); Z.rura(K.stalC, [[s * .055, 1.648, .097], [s * .082, 1.652, .05], [s * .094, 1.645, 0]], .002, 10, 6); } Z.rura(K.stalC, [[-.013, 1.647, .101], [0, 1.65, .104], [.013, 1.647, .101]], .002, 6, 6); });
+      d('lokL', Z => { Z.obl(K.drewnoJ, .22, .3, .012, [.29, .79, .085], [.12, 0, 0], .005); Z.obl(mat('#f3f3ee', .8), .19, .25, .004, [.29, .785, .094], [.12, 0, 0], .001); Z.obl(K.stal, .08, .03, .014, [.29, .925, .1], [.12, 0, 0], .004); for (let i = 0; i < 7; i++) Z.obl(K.graf, .13 - (i % 3) * .03, .006, .001, [.28, .875 - i * .028, .0985 - i * .0034 * -1], [.12, 0, 0], .0004); });
+    } else {
     // ogrodniczki: karczek, szelki, kieszeń
     d.gladko(dz, [E([0, 1.085, .06], [.125, .1, .067], 'tors'), E([0, 1.175, .083], [.096, .082, .047], 'tors'), E([0, 1.015, .028], [.17, .085, .105], 'biodra')], .01, .025, dzins);
     d('tors', Z => {
@@ -264,7 +239,7 @@ function mietek(material, gest) {
       for (const s of [-1, 1]) { Z.rura(dz, [[s * .083, 1.225, .128], [s * .1, 1.34, .116], [s * .108, 1.44, .07], [s * .1, 1.485, -.012], [s * .08, 1.42, -.112], [s * .05, 1.25, -.128], [s * .02, 1.08, -.125]], .017, 40, 8); Z.kula(zloto, .016, [s * .086, 1.23, .14], [1, 1, .5]); Z.obl(koszula, .075, .02, .055, [s * .04, 1.497, .056], [.5, s * .55, -s * .32], .008); }
       for (const y of [1.3, 1.36, 1.42]) Z.kula(krata2, .0085, [0, y, .124 - (y - 1.3) * .14], [1, 1, .5]);
       Z.cyl(K.stal, .0045, .0045, .075, [.025, 1.195, .145]); Z.cyl(K.czerw, .006, .006, .06, [-.01, 1.19, .146]); Z.obl(K.stalC, .09, .014, .016, [-.09, .99, .128], [0, -.4, 0], .006);
-    });
+    }); }
     // rękawy i przedramiona
     for (const [s, ra, lo] of [[1, 'ramL', 'lokL'], [-1, 'ramP', 'lokP']]) {
       d.gladko(koszula, [E([s * .208, 1.405, -.012], [.066, .068, .062], ra), S([s * .212, 1.39, -.012], [s * .26, 1.16, -.015], .058, .044, ra), E([s * .262, 1.145, -.016], [.048, .05, .048], lo), S([s * .262, 1.14, -.015], [s * .27, 1.085, -.01], .048, .046, lo)], .01, .025, flanela);
@@ -290,12 +265,15 @@ function mietek(material, gest) {
     });
     d.gladko(was, [-1, 1].flatMap(s => [S([s * .004, 1.592, .104], [s * .03, 1.584, .098], .0105, .012, g), S([s * .03, 1.584, .098], [s * .052, 1.57, .082], .012, .0075, g), S([s * .052, 1.57, .082], [s * .066, 1.566, .068], .0075, .004, g)]), .0042, .006, (x, y, z) => szum(x * 500, y * 90, z * 500) > .65 ? mat('#8d7f70', .85) : was);
     d.gladko(was, [-1, 1].map(s => S([s * .016, 1.67, .1], [s * .055, 1.673, .083], .0068, .0042, g)), .0038, .004);
-    d.gladko(wlos, [E([0, 1.645, -.045], [.095, .068, .075], g), ...[-1, 1].flatMap(s => [E([s * .08, 1.662, -.02], [.02, .045, .05], g), S([s * .084, 1.66, .024], [s * .086, 1.615, .018], .012, .007, g)])], .0075, .012, (x, y, z) => szum(x * 300, y * 70, z * 300) > .6 ? mat('#a39c94', .8) : wlos);
+    d.gladko(wlos, [E([0, dg ? 1.625 : 1.645, -.045], [.095, dg ? .045 : .068, .075], g), ...[-1, 1].flatMap(s => [E([s * .08, 1.662, -.02], [.02, .045, .05], g), S([s * .084, 1.66, .024], [s * .086, 1.615, .018], .012, .007, g)])], .0075, .012, (x, y, z) => szum(x * 300, y * 70, z * 300) > .6 ? mat('#a39c94', .8) : wlos);
+    if (dg) { d('latarka', Z => { kapsula(Z, K.czern, [-.3, .84, -.03], [-.3, .84, .11], .015); Z.cyl(K.stalC, .024, .016, .05, [-.3, .84, .14], [PI / 2, 0, 0], 20); Z.cyl(K.biel, .02, .02, .004, [-.3, .84, .167], [PI / 2, 0, 0], 20); }); return; }
     d.gladko(beret, [E([-.008, 1.742, -.012], [.118, .038, .12], g), E([0, 1.722, -.008], [.098, .03, .105], g), E([-.03, 1.75, -.02], [.1, .032, .1], g), S([-.012, 1.77, -.015], [-.015, 1.795, -.018], .009, .006, g)], .0085, .025);
     d('kubek', Z => { Z.cyl(kubek, .043, .04, .1, [-.3, .835, .072], null, 24); Z.cyl(mat('#3a200e', .12, 0, { cc: 1 }), .036, .036, .004, [-.3, .886, .072], null, 24); Z.add(torus(.027, .007, 10, 30), kubek, [-.345, .835, .072]); Z.add(new THREE.CylinderGeometry(.0435, .0425, .028, 24, 1, true), K.czerw, [-.3, .84, .072]); });
     d('mlot', Z => { kapsula(Z, K.drewnoJ, [-.3, .84, -.04], [-.3, .84, .24], .016); Z.obl(K.stalC, .05, .13, .055, [-.3, .84, .26], null, .016); });
   }, material, gest);
 }
+
+export function zbudujDiagnoste(gest = 1) { const m = materialBryl([0, 0, 0, 0, 0, 0, 0, 0], { envMapIntensity: .55 }), d = mietek(m, gest, true); return { s: d.s, B: d.B, usun() { d.s.removeFromParent(); d.s.geometry.dispose(); d.s.skeleton.dispose(); m.dispose(); } }; }
 
 function azor(material, gest) {
   const br = mat('#9a6230', .95), jas = mat('#b9854c', .95), ciem = mat('#54341d', .95), bialy = mat('#ddd2bd', .95), nos = mat('#100c0b', .3, 0, { cc: .8 }), jez = mat('#c25560', .4, 0, { cc: .5 });
@@ -323,7 +301,8 @@ function azor(material, gest) {
 }
 
 /* ---------- główna funkcja ---------- */
-export async function zbudujGaraz({ poziom = 2, jakosc = 2, renderer, podnosnik: typPods = 3 } = {}) {
+export async function zbudujGaraz({ poziom = 2, jakosc = 2, renderer, podnosnik: typPods = 3, nazwa = 'Top Garage' } = {}) {
+  nazwa = nazwa.toLocaleUpperCase('pl');
   poziom = Math.max(1, Math.min(5, poziom | 0));
   const pods = Math.max(0, Math.min(4, typPods | 0));
   const C = POZIOMY[poziom], { x0, x1, z0, z1, H } = C, W = x1 - x0, D = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = losuj(1234 + poziom);
@@ -562,7 +541,7 @@ float fr=.06+.94*pow(1.-rd.y,4.);totalEmissiveRadiance+=uKolL*s*fr*g*g*1.1;}}
   let neonSwiatlo = null;
   const neon = (x, y, skala) => {
     const L = { G: [[[.6, .82], [.45, 1], [.15, 1], [0, .8], [0, .2], [.15, 0], [.45, 0], [.6, .18], [.6, .46], [.32, .46]]], R: [[[0, 0], [0, 1], [.44, 1], [.6, .84], [.6, .66], [.44, .5], [0, .5]], [[.24, .5], [.6, 0]]], A: [[[0, 0], [0, .74], [.18, 1], [.42, 1], [.6, .74], [.6, 0]], [[.02, .42], [.58, .42]]], T: [[[0, 1], [.6, 1]], [[.3, .96], [.3, 0]]], C: [[[.6, .82], [.45, 1], [.15, 1], [0, .8], [0, .2], [.15, 0], [.45, 0], [.6, .18]]], Ż: [[[0, 1], [.6, 1], [0, 0], [.6, 0]], [[.27, 1.2], [.33, 1.2]]], Y: [[[0, 1], [.3, .5], [.6, 1]], [[.3, .48], [.3, 0]]], O: [[[.15, 0], [0, .2], [0, .8], [.15, 1], [.45, 1], [.6, .8], [.6, .2], [.45, 0], [.15, 0]]], N: [[[0, 0], [0, 1], [.6, 0], [.6, 1]]] };
-    const N = new Bryly(), napis = 'TOP GARAGE'; let px = -(napis.length * .84 - .24) / 2;
+    const wlasny = nazwa !== 'TOP GARAGE', N = new Bryly(), napis = wlasny ? '' : nazwa; let px = -(napis.length * .84 - .24) / 2;
     for (const ch of napis) {
       for (const kr of L[ch] || []) {
         const p = kr.map(([a, b]) => new THREE.Vector3((px + a) * .32 * skala, b * .42 * skala, 0)), path = new THREE.CurvePath(); let prev = p[0];
@@ -572,7 +551,10 @@ float fr=.06+.94*pow(1.-rd.y,4.);totalEmissiveRadiance+=uKolL*s*fr*g*g*1.1;}}
       }
       px += .84;
     }
-    const s = siatka(N.geo(), MB, false, false); s.position.set(x, y, z0 + .12);
+    if (wlasny) { /* własna nazwa: rurki z płótna, w tych samych dwóch kolorach */
+      const t = plotno(1024, 176, g => { g.clearRect(0, 0, 1024, 176); const px = dopasuj(g, nazwa, 150, 960), q = g.createLinearGradient(0, 0, 1024, 0); q.addColorStop(.45, '#ff5fa6'); q.addColorStop(.55, '#59d8ff'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = q; g.shadowColor = '#ffffff55'; g.shadowBlur = 12; g.lineWidth = Math.max(4, px * .06); g.strokeText(nazwa, 512, 92); g.shadowBlur = 0; g.strokeStyle = '#ffffffb0'; g.lineWidth = Math.max(1.5, px * .02); g.strokeText(nazwa, 512, 92); });
+      const s = siatka(new THREE.PlaneGeometry(3.4 * skala, .585 * skala).translate(x, y + .2 * skala, z0 + .1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }), false, false); s.renderOrder = 2;
+    } else { const s = siatka(N.geo(), MB, false, false); s.position.set(x, y, z0 + .12); }
     G.obl(mat('#14161b', .35, .2, { cc: .6 }), 3.6 * skala, .62 * skala, .04, [x, y + .2 * skala, z0 + .035], null, .02, 3);
     G.obl(K.czern, 3.4 * skala, .025, .05, [x, y + .04, z0 + .06], null, .008, 1); G.obl(K.czern, 3.4 * skala, .025, .05, [x, y + .36 * skala, z0 + .06], null, .008, 1);
     const pos = plotno(512, 128, g => { plama(g, 135, 64, 150, 62, '255,30,110', .8); plama(g, 370, 64, 160, 62, '20,190,255', .75); });
@@ -865,7 +847,7 @@ float fr=.06+.94*pow(1.-rd.y,4.);totalEmissiveRadiance+=uKolL*s*fr*g*g*1.1;}}
 
   /* --- skleić i dodać --- */
   siatka(Z.geo(), MB, true); siatka(G.geo(), MB, false);
-  const atl = atlas(r); siatka(mergeGeometries(kartki), new THREE.MeshStandardMaterial({ map: atl, roughness: .65, envMapIntensity: .3, emissive: '#ffffff', emissiveMap: atl, emissiveIntensity: .06, polygonOffset: true, polygonOffsetFactor: -1 }));
+  const atl = atlas(r, nazwa); siatka(mergeGeometries(kartki), new THREE.MeshStandardMaterial({ map: atl, roughness: .65, envMapIntensity: .3, emissive: '#ffffff', emissiveMap: atl, emissiveIntensity: .06, polygonOffset: true, polygonOffsetFactor: -1 }));
   const plamka = plotno(128, 128, g => { g.filter = 'blur(10px)'; g.fillStyle = 'rgba(0,0,0,.85)'; g.beginPath(); g.roundRect(22, 22, 84, 84, 22); g.fill(); });
   const dek = siatka(mergeGeometries(cienie), new THREE.MeshBasicMaterial({ map: plamka, transparent: true, depthWrite: false, opacity: .72, polygonOffset: true, polygonOffsetFactor: -2 }), false, false); dek.renderOrder = -1;
 

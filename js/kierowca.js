@@ -119,6 +119,59 @@ export class Kierowca {
   }
 }
 
+// ta sama trasa w przeciwnym kierunku (ruch z naprzeciwka)
+export const odwrotna = t => ({ ...t, dl: t.dl, szer: t.szer, petla: t.petla, pkt: s => { const q = t.pkt(t.dl - s); return { ...q, yaw: kat(q.yaw + Math.PI), krzyw: -(q.krzyw || 0) }; }, rzut: (x, z, s) => { const q = t.rzut(x, z, s === undefined ? undefined : t.dl - s); return { ...q, s: t.dl - q.s, bok: -q.bok }; } });
+
+/* Zwykły kierowca w mieście: prawy pas, spokojnie, nikogo nie taranuje. Co chwilę sprawdza kilka torów jazdy
+   (swój pas, przytulenie do krawężnika, minięcie lewą stroną) i wybiera ten, na którym przez najbliższe sekundy nikogo nie będzie;
+   gdy wolnego toru nie ma, hamuje i czeka. */
+export class Uliczny {
+  constructor(p, trasa, o = {}) { this.p = p; this.trasa = trasa; this.pas = o.pas ?? -2.7; this.vmax = o.vmax ?? 11; this.s = undefined; this.off = this.pas; this.cel = this.pas; this.odb = new Odblokowanie(); this.tM = Math.random() * .2; this.blok = 0; this.vCel = this.vmax; }
+  /* kiedy (s) na torze o danym przesunięciu dojdzie do zbliżenia; Infinity = droga wolna */
+  _kiedy(off, wsz, v) {
+    const p = this.p, t = this.trasa; let kto = null;
+    const blisko = wsz.filter(q => q !== p && Math.hypot(q.x - p.x, q.z - p.z) < 60);
+    if (!blisko.length) return { T: Infinity };
+    for (let T = .15; T <= 3.6; T += .23) {
+      const k = Math.min(1, T * Math.max(.45, v / 9)), bok = this.off + (off - this.off) * k, c = t.pkt(this.s + v * T), x = c.x + Math.cos(c.yaw) * bok, z = c.z - Math.sin(c.yaw) * bok, sn = Math.sin(c.yaw), cs = Math.cos(c.yaw);
+      for (const q of blisko) {
+        const dx = q.x + (q.vx || 0) * T - x, dz = q.z + (q.vz || 0) * T - z, w = Math.abs(dx * cs - dz * sn), d = dx * sn + dz * cs, obr = Math.abs(Math.sin(kat(q.yaw - c.yaw))), dl = ((p.spec.L || 4.4) + (q.spec?.L || 4.4)) / 2;
+        if (Math.abs(d) < dl + .9 && w < 2.25 + obr * 1.4) { kto = q; return { T, kto }; }
+      }
+    }
+    return { T: Infinity };
+  }
+  krok(dt, wsz = []) {
+    const p = this.p, t = this.trasa, r = t.rzut(p.x, p.z, this.s); this.s = r.s; const v = Math.max(0, p.v), pol = (t.szer || 13) / 2 - 1.15;
+    this.tM -= dt;
+    if (this.tM <= 0) {
+      this.tM = .12; const vP = Math.max(4.5, v); let naj = null;
+      /* zanim wyjedzie na lewy pas, patrzy daleko: z naprzeciwka nikt, a auto przed nim naprawdę stoi albo się wlecze */
+      let zNap = false; if (this.off < this.pas + .9) for (const q of wsz) { if (q === p || Math.cos(q.yaw - p.yaw) > -.3 || q.v < 1) continue; const l = lokalnie(p, q.x, q.z); if (l.lz < 0 || l.lz > 105 || Math.abs(l.lx) > 30) continue; if (t.rzut(q.x, q.z).bok > 0) zNap = true; else { zNap = false; break; } } // ktoś pod prąd naszym pasem: wolno uciekać w lewo
+      for (const o of [this.pas, this.pas - 1.3, -pol, this.pas + 1.2, .4, 2.6]) { const k = this._kiedy(o, wsz, vP), koszt = (k.T === Infinity ? 0 : 60 / (k.T + .3)) + Math.abs(o - this.pas) * (o > 0 ? 2.2 : .8) + Math.abs(o - this.cel) * .5 + (zNap && o > this.pas + 1 ? 90 : 0); if (!naj || koszt < naj.koszt) naj = { o, k, koszt }; }
+      this.cel = naj.o; this.kto = naj.k.kto || null;
+      let c = this.vmax; for (let d = 0; d < 30; d += 4) { const k = Math.abs(t.pkt(this.s + d).krzyw || 0); if (k > 1e-3) c = Math.min(c, Math.sqrt(3.2 / k + 5 * d)); }
+      if (this.kto) { // nie ma jak minąć: dopasuj się do tego przed tobą albo stań
+        const q = this.kto, l = lokalnie(p, q.x, q.z), vq = Math.max(0, q.vx * Math.sin(p.yaw) + q.vz * Math.cos(p.yaw)), gap = l.lz - ((p.spec.L || 4.4) + (q.spec?.L || 4.4)) / 2 - 1.8;
+        if (l.lz > 0) c = Math.min(c, gap <= 0 ? 0 : Math.sqrt(vq * vq + 5 * gap)); else if (naj.k.T < 1.5) c = this.vmax;
+      } else if (Math.abs(this.cel - this.pas) > 1) c = Math.min(c, 8);
+      for (const q of wsz) { // odstęp od auta przed maską, także gdy jedzie równo: może nagle stanąć
+        if (q === p) continue; const l = lokalnie(p, q.x, q.z); if (l.lz < 0 || l.lz > 40 || Math.abs(l.lx) > 1.95) continue; const yq = Math.cos(q.yaw - p.yaw), vq = Math.max(0, q.vx * Math.sin(p.yaw) + q.vz * Math.cos(p.yaw)), gap = l.lz - ((p.spec.L || 4.4) + (q.spec?.L || 4.4)) / 2 - 2; if (yq < .3) continue;
+        c = Math.min(c, gap <= 0 ? 0 : Math.sqrt(vq * vq * .55 + 7 * gap));
+      }
+      this.vCel = c;
+    }
+    this.off += clamp(this.cel - this.off, -dt * (1.2 + v * .25), dt * (1.2 + v * .25));
+    const pk = t.pkt(this.s + 4.5 + v * .55), c = lokalnie(p, pk.x + Math.cos(pk.yaw) * this.off, pk.z - Math.sin(pk.yaw) * this.off), skret = skretNa(p, c);
+    p.wej.skret = skret; p.wej.reczny = 0; p.wej.nitro = 0; let cel = this.vCel; if (Math.abs(c.a) > .8) cel = Math.min(cel, 5);
+    predkosc(p, cel, .7); if (cel < v - 3) p.wej.hamulec = 1; if (cel < .5 && v < 1.6) { p.wej.gaz = 0; p.wej.hamulec = v > .3 ? .4 : 0; }
+    ratujPoslizg(p);
+    this.blok = v < .8 && this.kto ? this.blok + dt : 0; // ktoś stoi na drodze: trąbienie obsługuje wyscig.js
+    const zaTylu = wsz.some(q => { if (q === p) return false; const l = lokalnie(p, q.x, q.z); return l.lz < 0 && l.d < 9 && Math.abs(l.lx) < 2.4; });
+    if (zaTylu) this.odb.cofa = this.odb.stoi = 0; else this.odb.krok(dt, p, skret, cel > 3);
+  }
+}
+
 // omijanie przeszkód: czy odcinek w kierunku kąta a jest wolny
 function wolne(p, swiat, a, dl) {
   if (!swiat?.przeszkody) return true;

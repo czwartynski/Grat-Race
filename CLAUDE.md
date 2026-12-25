@@ -103,3 +103,8 @@ Zanim zmiany trafią na GitHuba: `recenzent`; po zmianie kodu gry: `tester`.
 - gadki.js: kwestie dobrane do tematu usterki i rodzaju wpadki (Mietek, trio, klient), `zWorka` losuje bez powtórek. zdarzenia2.js: niespodzianki dnia. samouczek.js: samouczek i ściąga klawiszy (jedno źródło dla ustawień, pauzy i samouczka).
 - `swiezy(klucz, lista, n)` w gra.js: losowanie z pamięcią ostatnich n (usterki, auta, klienci). `zlecMech`: auto z kolejki dla mechanika.
 - Test: `node narzedzia/test_samouczek.cjs PORT KATALOG sam|dalej|mech`.
+- reklama.js: spoty w radiu i TV (bez DOM). zabawa.js (bez DOM, `G.zab`, `G.poj`): zadanie dnia, seria napraw, pojedynki z rywalami (`w.poj`), złote zlecenie. kanapa.js: scenki trio oceniające postępy (`SCENY`, `wybor()`, `kanapa()`), twarze przez `portret().zyj/nastroj`. Każdy moduł z mową ma `wszystkie()` podpięte w kwestie.mjs.
+- stacja.js: badanie na SKP w 3D (`ak.stacja`), potem `ui.skp_` pokazuje werdykt i listę bez klikania. Szkody z jazdy próbnej autem klienta: `DG.odcisk`, `szkodyZJazdy`, `rozmowaOSzkodzie`, okno `ui.szkody_`.
+- cialo.js: model przechodnia (`tlum`) dla miasta i projektanta, podgląd narzedzia/podglad_ludzi.html. Budynki w miasto.js mają własne ziarno (`osobno()`), żeby jakość grafiki nie zmieniała układu ulic. Znaki i światła przewracają się od prędkości `prog`, latarnie nigdy.
+- Ruch w mieście: klasa `Uliczny` w kierowca.js (pas, odstęp, omijanie). Na wyścigach działa `Kierowca`.
+- Testy: test_nazwy, test_warsztat (tel|lokale|reklama), test_zabawa.mjs, test_zabawa_gra, test_szkody, test_kanapa (kanapa|skp), test_miasto (jakość 0..2), test_ruch.mjs.

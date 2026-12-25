@@ -132,6 +132,7 @@ export function instancje(grupa, geo, mat, lista, { sektor = () => 0, rzuca = fa
   }
 }
 
+const _qp = new THREE.Quaternion();
 export class Kolizje {
   constructor(K = 10) { this.K = K; this.s = new Map(); this.lista = []; this.martwe = new Set(); this.zn = 0; this.padaja = []; }
   _k(i, j) { return (i + 2048) * 4096 + j + 2048; }
@@ -149,7 +150,8 @@ export class Kolizje {
     return o;
   }
   box(x, z, hx, hz, rot = 0) { return this.dodaj({ t: 'box', x, z, hx, hz, rot }); }
-  kolo(x, z, r, lamie = false) { return this.dodaj({ t: 'kolo', x, z, r, lamie }); }
+  // wiecej: { nazwa, prog: od ilu m/s się przewraca, strata: ułamek prędkości, sila: ile obrywa auto }
+  kolo(x, z, r, lamie = false, wiecej) { return this.dodaj({ t: 'kolo', x, z, r, lamie, ...wiecej }); }
   szukaj(x, z, r = 0) {
     const out = [], K = this.K, zn = ++this.zn;
     for (let i = Math.floor((x - r) / K); i <= Math.floor((x + r) / K); i++)
@@ -168,18 +170,18 @@ export class Kolizje {
       }
     return out;
   }
-  zlam(id) {
+  zlam(id, vx, vz) {
     const o = this.lista[id];
     if (!o || o.zlamany || !o.lamie) return;
     o.zlamany = true;
-    this.padaja.push({ o, t: 0, kier: Math.random() * 7 });
+    this.padaja.push({ o, t: 0, kier: vx || vz ? Math.atan2(vx, vz) : Math.random() * 7 }); // pada tam, dokąd jechało auto
   }
   // przewracanie złamanych słupków itp.
   krok(dt) {
     for (let n = this.padaja.length - 1; n >= 0; n--) {
       const p = this.padaja[n]; p.t = Math.min(1, p.t + dt * 2.2);
       for (const { m, i, e } of p.o.czesci || []) {
-        _q.setFromEuler(_e.set((e.rx || 0) + p.t * p.t * 1.5, p.kier, 0, 'YXZ'));
+        _q.setFromEuler(_e.set(e.rx || 0, e.ry || 0, 0, 'YXZ')).premultiply(_qp.setFromAxisAngle(_v.set(Math.cos(p.kier), 0, -Math.sin(p.kier)), p.t * p.t * 1.5));
         _m.compose(_v.set(e.x, (e.y || 0) + .05 * p.t, e.z), _q, _s.set(e.s || 1, (e.s || 1) * (e.sy || 1), e.s || 1));
         m.setMatrixAt(i, _m); m.instanceMatrix.needsUpdate = true;
       }

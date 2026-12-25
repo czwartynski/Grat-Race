@@ -43,9 +43,9 @@ export async function zbudujSwiat(rodzaj = 'miasto', { jakosc = 2, noc = false, 
   return {
     grupa, slonce: nb.slonce, tlo: nb.tlo, ...w,
     przeszkody: (x, z, r) => S.kol.szukaj(x, z, r),
-    zlam: id => S.kol.zlam(id),
+    zlam: (id, vx, vz) => S.kol.zlam(id, vx, vz),
     krok(dt, kamera) {
-      S.czas.value += dt; nb.krok(dt, kamera); if (platki && kamera) platki.krok(dt, kamera); S.kol.krok(dt);
+      S.czas.value += dt; nb.krok(dt, kamera); if (platki && kamera) platki.krok(dt, kamera); S.kol.krok(dt); if (S.miga) S.miga.color.setScalar(S.czas.value % 1.1 < .6 ? 1 : .12);
       // poziomy szczegółowości według odległości kamery
       if (kamera) for (const l of S.lod) { const b = kamera.position.distanceTo(l.c) - l.r * .6 < l.d; l.blisko.visible = b; if (l.daleko) l.daleko.visible = !b; }
     },

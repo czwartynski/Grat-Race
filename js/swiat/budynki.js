@@ -6,8 +6,8 @@ import { uvOkna, uvMuralu } from './tekstury.js';
 const BIALY = [1, 1, 1];
 const razy = (k, m) => [k[0] * m, k[1] * m, k[2] * m];
 const hex = h => kolor(h);
-export const PASTEL = [0xc7ab92, 0xa3b5aa, 0xc9bb93, 0xadb7c6, 0xbf9e9c, 0xb2b898, 0xb4a7bb];
-export const TYNKI = [0xc4967f, 0xc4a56c, 0x9aa890, 0xd2c6ac, 0x90a0ae, 0xb28470, 0xc4b48e, 0xa296a6];
+export const PASTEL = [0xe39a5c, 0x7fb59a, 0xe8c568, 0x86aad0, 0xd98a80, 0xa9c07a, 0xb49ad0];
+export const TYNKI = [0xe3c58a, 0xd9a07c, 0xb9cba6, 0xe6d9b8, 0xa9bfd0, 0xd8a9a0, 0xcfc4b4, 0xe0b46e, 0xc4d0c4, 0xb98672];
 
 // światło w oknie: większość ciemna, reszta ciepła lub zimna (telewizor)
 export function swiatloOkna(S, szansa = .42) {
@@ -110,8 +110,8 @@ function rynna(S, s, u, h) {
 /* ---------- blok z wielkiej płyty ---------- */
 export function blok(S, x, z, w, yaw, pietra, y) {
   const d = 11.4, fh = 2.9, h = pietra * fh + .5, o = obrys(S, x, z, w, d, yaw, y), r = S.r, Z = S.Z;
-  if (S.jakosc === 0) return prosty(S, x, z, w, h, d, yaw, y, 'blok', hex(PASTEL[r() * PASTEL.length | 0]), r());
-  const pastel = PASTEL[r() * PASTEL.length | 0], baza = new THREE.Color(0xd4cfc4).lerp(new THREE.Color(pastel), .3);
+  if (S.jakosc === 0) return prosty(S, x, z, w, h, d, yaw, y, 'blok', new THREE.Color(PASTEL[r() * PASTEL.length | 0]).lerp(new THREE.Color(0xe9e5da), .62), r());
+  const pastel = PASTEL[r() * PASTEL.length | 0], odn = r() < .72, baza = new THREE.Color(odn ? 0xf0ebdf : 0xd4cfc4).lerp(new THREE.Color(pastel), odn ? .12 : .1), mur = odn ? 'tynk' : 'plyta', uklad = r() * 3 | 0;
   const k = kolor(baza.getHex()), ak = hex(pastel), parapet = hex(0x9a978e), pelne = r() < .45, n = Math.floor(w / 3.2), m = (w - n * 3.2) / 2;
   const fazaBalk = r() * 3 | 0, klatka = i => i % 4 === 2;
   for (const [s, przod] of [[o.przod, true], [o.tyl, false]]) {
@@ -127,10 +127,16 @@ export function blok(S, x, z, w, yaw, pietra, y) {
       }
       wiersze.push({ v0: v + 1.02, v1: v + 2.42, otwory });
     }
-    s.mur('plyta', h, wiersze, k);
+    s.mur(mur, h, wiersze, k);
+    if (odn && S.jakosc > 0) { // po ociepleniu: kolorowe pasy między oknami i podział na elewacji
+      const ja = hex(new THREE.Color(pastel).lerp(new THREE.Color(0xf0ebdf), .45).getHex());
+      if (uklad === 0) for (let i = 0; i < n; i += 2) s.pas('tynk', m + i * 3.2 + 2.5, m + i * 3.2 + 3.9 > w ? w - .02 : m + i * 3.2 + 3.9, .85, h - .15, ak, .02, [6, 6]);
+      else if (uklad === 1) for (let p = 0; p < pietra; p++) s.pas('tynk', .02, w - .02, p * fh + 2.5, p * fh + 3.35 > h - .15 ? h - .15 : p * fh + 3.35, p % 2 ? ja : ak, .02, [6, 6]);
+      else { s.pas('tynk', .02, w - .02, .85, .98 + .02, ak, .02, [6, 6]); s.pas('tynk', .02, Math.min(w * .26, m + 3.2 - .75 + .02), .85, h - .15, ak, .015, [6, 6]); s.pas('tynk', .02, w - .02, h - .75, h - .15, ak, .02, [6, 6]); for (let i = 1; i < n; i++) s.pas('tynk', m + i * 3.2 - .5, m + i * 3.2 + .5, .98, h - .75, ja, .018, [6, 6]); }
+    }
     for (const [uc, v] of balk) {
       // drzwi balkonowe pod oknem + balkon
-      s.otwor('plyta', uc + .1, uc + .8, v + .12, v + 1.0, k, { g: .1, okno: 0 });
+      s.otwor(mur, uc + .1, uc + .8, v + .12, v + 1.0, k, { g: .1, okno: 0 });
       if (S.jakosc > 0) balkon(S, s, uc, v + .12, 2.7, ak, pelne);
       else s.bryla('kolor', uc, v + .12, 0, 2.7, .9, .8, ak);
       if (r() < .1) talerz(S, s, uc + 1.1, v + 1.5);
@@ -153,11 +159,11 @@ export function blok(S, x, z, w, yaw, pietra, y) {
   for (const s of [o.prawa, o.lewa]) {
     const mural = r() < .6 && pietra >= 4;
     if (mural) {
-      s.mur('plyta', h, [], k);
+      s.mur(mur, h, [], k);
       const mh = Math.min(h - 2.6, 14), mw = Math.min(d - 1.6, mh * .62);
       Z.quad('mural', s.P((d - mw) / 2, 1.8, .03), s.P((d + mw) / 2, 1.8, .03), s.P((d + mw) / 2, 1.8 + mh, .03), s.P((d - mw) / 2, 1.8 + mh, .03), uvMuralu(r() * 8 | 0), BIALY);
     } else {
-      s.mur('plyta', h, Array.from({ length: pietra }, (_, p) => ({ v0: p * fh + 1.15, v1: p * fh + 2.25, otwory: [{ u0: 2.2, u1: 3.2, okno: r() * 12 | 0, swiatlo: swiatloOkna(S, .3), parapet }] })), k);
+      s.mur(mur, h, Array.from({ length: pietra }, (_, p) => ({ v0: p * fh + 1.15, v1: p * fh + 2.25, otwory: [{ u0: 2.2, u1: 3.2, okno: r() * 12 | 0, swiatlo: swiatloOkna(S, .3), parapet }] })), k);
       s.pas('tynk', d - 3.6, d - 1.4, .9, h - .3, ak, .02, [6, 6]);
     }
     s.pas('cegla', 0, d, 0, .85, hex(0x9a8a80), .035, [2, 2]);

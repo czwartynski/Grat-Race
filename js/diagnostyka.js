@@ -71,3 +71,23 @@ export function powroty() {
   const G = g.G, w = []; for (const q of (G.wroci || []).filter(q => q.dz <= G.dzien)) { if (G.zlec.some(z => z.k === q.k)) { q.dz++; continue; } G.wroci = G.wroci.filter(p => p !== q); g.rep(-.03); w.push(q); G.zlec.unshift({ id: Math.random().toString(36).slice(2, 8), k: q.k, a: q.a, rob: [{ co: q.co, panel: q.panel, ob: JAZDA[q.co] || 'Było dobrze trzy dni. Trzy!', sm: null }], cena: 0, rekl: true, tryb: 'rekl', ukr: [], spr: [], mowi: 'Byłem tu parę dni temu i znowu to samo. Teraz poproszę za darmo.', do: G.dzien * 24 + 9 + 10, wzr: false }); } return w;
 }
 export const NAZWA_TRYBU = { wie: 'Wie, co naprawić', objaw: 'Zna tylko objawy', serwis: 'Serwis i przegląd', laweta: 'Nie odpala', rekl: 'Reklamacja, gratis', pilne: 'Ma tylko minutę' };
+
+/* --- jazda próbna autem klienta: co rozbijesz, to naprawiasz na swój koszt --- */
+export const odcisk = a => ({ s: { ...a.stan }, k: a.kola.map(k => [k.jest, k.cis]), p: Object.fromEntries(Object.entries(a.panele).map(([n, q]) => [n, [q.jest, q.stan, !!q.luz]])) });
+export function szkodyZJazdy(z, a, o) {
+  const N = [], jest = (co, panel) => z.rob.some(r => r.co === co && !r.zrobione && (!panel || r.panel === panel)) || N.some(q => q.co === co && q.panel === panel), dod = (co, panel) => { if ((panel || g.dotyczy(a, co)) && !jest(co, panel)) N.push({ co, panel }); };
+  if (a.kola.some((k, i) => o.k[i][0] && !k.jest)) dod('kolo'); if (a.kola.some((k, i) => k.jest && k.cis < .5 && o.k[i][1] >= .5)) dod('cisnienie');
+  for (const [k, d] of [['chlodnica', .12], ['silnik', .12], ['zawieszenie', .09]]) if (o.s[k] - a.stan[k] > d) { a.stan[k] = Math.min(a.stan[k], .5); dod(k); }
+  let ubytek = 0; for (const n in a.panele) { const q = a.panele[n], b = o.p[n]; if (!b?.[0]) continue; if (!q.jest || (q.luz && !b[2])) dod(n.startsWith('drzwi') ? 'drzwi' : n.startsWith('zderzak') ? 'zderzak' : 'panel', n); else ubytek += b[1] - q.stan; }
+  if (ubytek > .12) { if (!jest('blacha')) popsuj(a, 'blacha'); dod('blacha'); }
+  for (const q of N) z.rob.push({ ...q, ob: null, sm: null, wie: true, szk: 'jazda' });
+  const koszt = N.reduce((s, q) => s + g.koszt(q.co, 'sztuka', a, q.panel), 0); if (N.length) { z.szk = (z.szk || 0) + N.length; g.G.flagi.szkJ = (g.G.flagi.szkJ || 0) + 1; g.zapisz(); } return { L: N, koszt };
+}
+/* jak = 'prawda' | 'udaj'. Prawda boli mniej, udawanie działa tylko przy drobiazgach. */
+export const szansaUdaj = L => kl(.62 - L.length * .14 - (L.some(q => ['kolo', 'panel', 'drzwi'].includes(q.co)) ? .25 : 0), .05, .55);
+export function rozmowaOSzkodzie(z, L, jak) {
+  const c = g.cechyKl(z.k), ciecie = p => { const x = Math.round(z.cena * p / 10) * 10; z.cena -= x; return x; }; let w;
+  if (jak === 'udaj') { if (R() < szansaUdaj(L)) w = { t: 'udalo', n: 'Przeszło bez słowa', x: 0 }; else { w = { t: 'furia', n: 'Wszystko widać', x: ciecie(.4) }; g.rep(-.14); z.do -= 3; } }
+  else if (R() < .3 + c.luz * .4 + g.sympatia(z.k) * .3 - L.length * .08) w = { t: 'zgoda', n: 'Zdarza się', x: 0 }; else { w = { t: 'zlosc', n: 'Klient się wściekł', x: ciecie(.2) }; g.rep(-.05); }
+  z.do = Math.max(z.do, g.G.dzien * 24 + g.G.godz + 2); g.zapisz(); return w;
+}

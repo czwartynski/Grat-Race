@@ -6,17 +6,18 @@
 // ?tylko=Imię&mina=a,b – duże portrety jednej osoby; ?n=liczba klientów
 import { portret, MINY } from '../js/portrety.js';
 import { RYWALE, KLIENCI } from '../js/teksty.js';
+import { TRIO } from '../js/kontrakty.js';
 const q = new URLSearchParams(location.search);
 const daj = (id, el, podpis) => { const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = podpis; f.append(el, c); document.getElementById(id).append(f); return el; };
 const mietek = { wyglad: { wasy: true, czapka: true, stary: true, wlosy: '#9a958c' }, imie: 'Pan Mietek', ksywa: 'Pan Mietek' };
 
 const t0 = performance.now(), czasy = [];
-const R = [...RYWALE, mietek];
+const R = q.has('trio') ? TRIO : [...RYWALE, mietek];
 if (q.get('tylko')) { const w = [...R, ...KLIENCI].find(x => x.imie === q.get('tylko')) || R[0]; for (const m of (q.get('mina') || 'neutral,radosc,zlosc,szok').split(',')) daj('r', portret(w.wyglad, { ziarno: w.imie, rozmiar: 350, mina: m }), m); }
 else {
   for (const r of R) { daj('r', portret(r.wyglad, { ziarno: r.imie, rozmiar: 270, tlo: r.kolor }), r.ksywa); czasy.push(Math.round(performance.now() - t0)); }
-  MINY.forEach((m, i) => { const r = R[[0, 2, 1, 3, 4, 2, 0][i]]; daj('m', portret(r.wyglad, { ziarno: r.imie, rozmiar: 195, mina: m }), m); });
-  [.4, 1].forEach(p => [0, 1, 4].forEach(i => { const e = daj('g', portret(R[i].wyglad, { ziarno: R[i].imie, rozmiar: 150 }), 'mow ' + p); for (let n = 0; n < 4; n++) e.mow(p); }));
+  MINY.forEach((m, i) => { const r = R[[0, 2, 1, 3, 4, 2, 0][i] % R.length]; daj('m', portret(r.wyglad, { ziarno: r.imie, rozmiar: 195, mina: m }), m); });
+  [.4, 1].forEach(p => [0, 1, R.length - 1].forEach(i => { const e = daj('g', portret(R[i].wyglad, { ziarno: R[i].imie, rozmiar: 150 }), 'mow ' + p); for (let n = 0; n < 4; n++) e.mow(p); }));
   for (const c of KLIENCI.slice(0, +(q.get('n') || 36))) daj('k', portret(c.wyglad, { ziarno: c.imie, rozmiar: 150 }), c.imie);
 }
 window.inf = { narastajaco: czasy, razem: Math.round(performance.now() - t0) }; window.gotowe = 1;

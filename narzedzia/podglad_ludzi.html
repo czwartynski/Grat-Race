@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#111}canvas{display:block}</style><script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<script type=module>
+// Przechodnie z bliska: ?n=liczba &noc=1 &k=odległość kamery
+import * as THREE from 'three';import {ludzie} from '../js/swiat/efekty.js';import {niebo} from '../js/swiat/niebo.js';import {los} from '../js/swiat/tekstury.js';
+const q=new URLSearchParams(location.search),R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(R.domElement);
+const s=new THREE.Scene(),noc=q.get('noc')==='1',nb=niebo({noc,deszcz:false,jakosc:2,miasto:true,stadion:false,cienPol:20,slonceAz:-.7});s.add(nb.grupa);nb.tlo(s,R);const S={jakosc:2,noc,grupa:nb.grupa,r:los(5),czas:{value:1.3},cache:{},lod:[]},n=+(q.get('n')||9);
+ludzie(S,Array.from({length:n},(_,i)=>({x:(i-(n-1)/2)*.85,y:0,z:0,ry:(i%3-1)*.5,poza:i%2?4:0,siedzi:i===n-1})),'l');
+const p=new THREE.Mesh(new THREE.PlaneGeometry(60,60).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#8d8a84'}));p.receiveShadow=true;s.add(p);
+const K=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,3000);K.position.set(0,1.45,+(q.get('k')||7));K.lookAt(0,.95,0);K.updateMatrixWorld();nb.krok(.03,K);R.render(s,K);window.inf={tri:R.info.render.triangles};window.gotowe=1;
+</script>

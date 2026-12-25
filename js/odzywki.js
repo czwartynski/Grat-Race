@@ -49,6 +49,9 @@ export const MECH = {
 export const PROSBA = { podwyzka: 'Szefie, za tę stawkę to nawet Azor by nie szczekał.', szkolenie: 'Szefie, chcę robić to porządnie. Jest szkolenie, dają drożdżówki.' };
 /* klienci: bez form rodzajowych, bo każdą kwestię może powiedzieć każdy z czterech głosów */
 export const KLIENT = {
+  szkodaFuria: ['Miała być jazda próbna, a nie próba charakteru! Gdzie jest mój błotnik?!', 'Miało wrócić auto, a wróciły puzzle! Bez pudełka!', 'Tu było prosto! Proszę mi pokazać palcem, gdzie teraz jest prosto!', 'Tego śladu słupa wcześniej tu nie było! Ja znam wszystkie swoje słupy!'],
+  szkodaZgoda: ['Szczerość cenię. Blachę też cenię, więc proszę ją ładnie wyklepać.', 'Mnie też się ten słup kiedyś nie podobał. Napraw, szefie, i ani słowa sąsiadom.', 'No trudno. Przynajmniej wiemy, że poduszki powietrzne są grzeczne.'],
+  szkodaUdalo: ['Ładnie wygląda! Jakoś tak bardziej sportowo!', 'Coś się zmieniło. Umyliście je, prawda?'],
   klotnia: ['Za te pieniądze to moja teściowa zrobiłaby lepiej. I ładniej!', 'Proszę mi to wytłumaczyć. Powoli, bo zaraz zacznę krzyczeć!', 'To auto wjechało tu z jednym stukiem, a wyjeżdża z orkiestrą!', 'Czy to jest trytytka? Czy ona jest oryginalna, chociaż?', 'Miała być naprawa, a jest sztuka współczesna!', 'Ja się nie denerwuję! Ja tak oddycham!', 'Kierownica jest teraz z drugiej strony uczuć! Proszę to poprawić!', 'Rachunek był bez usterek, szkoda, że tylko rachunek!'],
   zgoda: ['No dobrze. Ale tylko dlatego, że ta kawa jest lepsza od naprawy.', 'Niech będzie. Pies ma dobre oczy, to i warsztat pewnie niezły.', 'Szanuję. Mało kto dziś kłóci się z taką klasą.', 'Dobra, zgoda. Ale stuk zostaje u Was, nie u mnie!'],
   trzask: ['Wychodzę! I trzasnę drzwiami, jeśli jeszcze są!', 'Opiszę to w internecie! Wielkimi literami!', 'Moja noga tu więcej nie postanie! Druga też nie!', 'Do widzenia! Albo raczej nie!'],

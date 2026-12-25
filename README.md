@@ -1,10 +1,16 @@
-# Garaż Tycon
+# Top Garage
 
 **Zbuduj swój autobiznes.** Gra 3D w przeglądarce i jako aplikacja (PWA): warsztat, tuning, handel autami, wyścigi i rywale z Blachowic.
 
 Gra jest darmowa: bez reklam, bez zakupów i bez zakładania konta.
 
 - Naprawy na trzy sposoby: zgodnie ze sztuką, na taśmę i trytytkę albo patentem z niczego.
+- Zakładka Warsztat: załoga, rozbudowa, lista Twoich lokali i reklama w radiu oraz telewizji.
+- Zadanie dnia od trio, seria napraw podbijająca napiwki, pojedynki z rywalami o auto albo klienta i złote zlecenia.
+- Badanie na SKP jako scena 3D z Diagnostą, który komentuje i wypisuje listę do naprawy.
+- Jazda próbna autem klienta: co rozbijesz, naprawiasz na swój koszt.
+- Trio na kanapie ocenia Twoje postępy, rozmawia i rusza twarzami.
+- Miasto z ruchem ulicznym, który omija, oraz znakami i latarniami, które potrafią zaboleć.
 - Sieć serwisów: sam projektujesz pomieszczenia, stanowiska, recepcję i parking.
 - Załoga z charakterem, dziuple mistrzów, szkolenia i intuicja szefa.
 - Giełda, ogłoszenia, wraki z Niemiec, komisy premium i podejrzane. Ukryte wady trzeba znaleźć.
@@ -20,7 +26,7 @@ Gra jest darmowa: bez reklam, bez zakupów i bez zakładania konta.
 - Skrzynki z turbo i prezentami na trasie, gadżety do każdego auta (olej, gwoździe, piana, dym) i psikusy przed startem.
 - Po mecie powtórki najlepszych kraks z komentarzem trio na głos.
 - Złomowisko do przeszukania, sklep z hurtownią, zlot gruzów, nocne holowanie i rajd na orientację z trio na tylnej kanapie.
-- Ponad 1100 nagranych kwestii. Głosy można wyłączyć i zostawić same napisy.
+- Ponad 2300 nagranych kwestii. Głosy można wyłączyć i zostawić same napisy.
 - Trzy poziomy grafiki, widok z kabiny z działającymi zegarami, joystick na telefonie.
 - Instaluje się jak aplikacja i działa bez internetu (poza multiplayerem). Instalacja wymaga adresu HTTPS.
 

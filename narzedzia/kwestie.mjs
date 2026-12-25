@@ -6,7 +6,10 @@ const M = new Map(), d = (g, t) => { for (const x of [t].flat(9)) if (typeof x =
 T.wszystkieKwestie().forEach(q => d(q.g, q.t)); OD.wszystkie().forEach(q => d(q.g, q.t)); RO.wszystkie().forEach(q => d(q.g, q.t));
 KON.TRIO.forEach((p, i) => d(K3[i], p.t)); KON.TEKSTY.pary().forEach(([i, t]) => d(K3[i], t)); for (const o of [NC.TRIO, TR.T, TT.T, WY.OPINIE]) trojki(o);
 GA.wszystkie(G_.T.OBJAWY).forEach(q => d(q.g, q.t)); Z2.ZDARZENIA2.forEach(z => d(z.kw.g, z.kw.t)); Z2.REAKCJE.forEach((L, i) => d(K3[i], L)); d('mietek', SA.KROKI_S.map(k => k.t)); for (const g of ['klient', 'klientka', 'starszy', 'babcia']) d(g, [DG.SERWIS, Object.values(NC.PILNE).map(p => p.t)]);
-d('diagnosta', [DE.KRZYK, DE.WSTEP, Object.values(DE.DZIWNE)]); for (const q of [...Object.values(DE.D), DE.demon('brak')]) d('demon', Array.isArray(q) ? q[2] : q.pysk);
+(await J('reklama.js')).wszystkie().forEach(q => d(q.g, q.t));
+(await J('kanapa.js')).wszystkie().forEach(q => d(q.g, q.t));
+(await J('zabawa.js')).wszystkie().forEach(q => d(q.g, q.t));
+d('diagnosta', [DE.BADANIE, DE.OCENA, DE.PUENTA, Object.values(DE.DZIWNE)]); for (const q of [...Object.values(DE.D), DE.demon('brak')]) d('demon', Array.isArray(q) ? q[2] : q.pysk);
 const P = MG.PODP; d('mietek', [Object.values(P.T), Object.values(P.K), P.FOCH, P.KLAM, P.PEWN]); for (const f of ['minigry.js', 'minigry2.js', 'minigry3.js', 'minigry4.js']) for (const l of src(f).split('\n')) for (const m of l.matchAll(/pod: \(\) =>(.{0,900})/g)) for (const q of m[1].split(/\bdol\(|\brys\(/)[0].matchAll(/\bt: '([^']+)'/g)) d('mietek', q[1]);
 for (const m of src('ui.js').matchAll(/this\.mietek\((los\(\[.*?\]\)|'[^']*')\)/g)) for (const q of m[1].matchAll(/'([^']+)'/g)) d('mietek', q[1]);
 process.stdout.write(JSON.stringify([...M.values()]));

@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { Zbior, kolor, czesc, scal, instancje, plamaSwiatla, CIENIE } from './wspolne.js';
 import { szyld, billboard, auto, latarnie } from './rekwizyty.js';
-import { drzewa, ludzie, odbicia, para, kepki } from './efekty.js';
+import { drzewa, ludzie, odbicia, para, kepki, wzgorza } from './efekty.js';
 import * as B from './budynki.js';
 import { plac as nawierzchnia, wstazka } from './wspolne.js';
-import { SZYLDY, NEON_KOL, uvNeonu, uvPion, uvOkna } from './tekstury.js';
+import { SZYLDY, NEON_KOL, uvNeonu, uvPion, uvOkna, los } from './tekstury.js';
 import { PW, KRAW, LINIE, SKOSY, DROGI, WYSPY, KONIEC, wGlab, wysMiasto, wyspaW, trasaMiasto, polaStartowe, obok } from './trasy.js';
 
 const PASTEL = B.PASTEL;
@@ -99,8 +99,10 @@ export function miasto(S) {
   let nrNeonu = 0;
 
   /* ---------- budynki ---------- */
+  // każdy budynek losuje z własnego ziarna: jakość grafiki nie może zmieniać układu miasta (gra online ma wspólne kolizje)
+  const osobno = (x, z, f) => { const r0 = S.r; S.r = los(Math.abs(Math.round(x * 73.1 + z * 179.3)) + 7); const w = f(); S.r = r0; return w; };
   function blok(x, z, w, yaw, pietra) {
-    B.blok(S, x, z, w, yaw, pietra, Y);
+    osobno(x, z, () => B.blok(S, x, z, w, yaw, pietra, Y));
     const P = L(x, z, yaw), h = pietra * 2.9 + .5;
     if (r() < .5) { const [nx, nz] = P((r() < .5 ? -1 : 1) * (w / 2 - .4), 5.7); neonPion(nx, Y + 3.4, nz, yaw, nrNeonu++); }
     if (r() < .65) { const [nx, nz] = P((r() - .5) * (w - 10), 5.6); neon(nx, Y + h + 1.4, nz, yaw, nrNeonu++, 7, true); }
@@ -108,7 +110,7 @@ export function miasto(S) {
     zajmij(x, z, w, 11.4, yaw);
   }
   function kamienica(x, z, w, yaw, nazwa) {
-    const { h, ph } = B.kamienica(S, x, z, w, yaw, Y), P = L(x, z, yaw);
+    const { h, ph } = osobno(x, z, () => B.kamienica(S, x, z, w, yaw, Y)), P = L(x, z, yaw);
     const [fx, fz] = P(0, 5);
     if (nazwa) { if (r() < .5) neon(fx, Y + ph + .28, fz, yaw, nrNeonu++, Math.min(w - 1.5, 5)); else { const [sx, sz] = P(0, 5.36); szyld(Z, nazwa, sx, Y + ph - .45, sz, yaw, Math.min(w - 1, 5), Math.min(w - 1, 5) / 4.8); } }
     if (r() < .75) { const [nx, nz] = P((r() < .5 ? -1 : 1) * (w / 2 - .3), 5); neonPion(nx, Y + ph + .5, nz, yaw, nrNeonu++); }
@@ -117,7 +119,7 @@ export function miasto(S) {
     zajmij(x, z, w, 10, yaw);
   }
   function pawilon(x, z, w, yaw, nazwa) {
-    B.pawilon(S, x, z, w, yaw, Y);
+    osobno(x, z, () => B.pawilon(S, x, z, w, yaw, Y));
     const P = L(x, z, yaw), sw = Math.min(w - .6, 6.4), [fx, fz] = P(0, 4);
     if (r() < .65) neon(fx, Y + 4.1 + sw / 8, fz, yaw, nrNeonu++, sw, true);
     else { const [sx, sz] = P(0, 4.2); szyld(Z, nazwa, sx, Y + 4.1 + sw / 9, sz, yaw, sw, sw / 4.5); }
@@ -347,6 +349,7 @@ export function miasto(S) {
     for (const [ax, az, c] of [[62, 62, 0x8a3428], [67, 68, 0xb49030], [59, 70, 0x2a5c44], [22, 34, 0x2a4a72]]) {
       Z.walec('kolor', ax, Y, az, .05, .05, 2.3, 5, kolor(0x999999)); Z.walec('kolor', ax, Y + 2.1, az, 1.5, .05, .7, 8, kolor(c), false);
       Z.walec('kolor', ax, Y + .7, az, .55, .55, .07, 8, kolor(0xeeeae0)); kol.kolo(ax, az, .6, false);
+      for (const sg of [-1, 1]) { const kx = ax + sg * .78; Z.box('kolor', kx, Y + .42, az, .44, .045, .44, 0, kolor(0x8a5f3c)); Z.box('kolor', kx + sg * .2, Y + .47, az, .04, .45, .44, 0, kolor(0x8a5f3c)); for (const u of [-.18, .18]) for (const v of [-.18, .18]) Z.box('kolor', kx + u, Y, az + v, .035, .42, .035, 0, kolor(0x3a3d42)); }
       for (let i = 0; i < 2; i++) przechodnie.push({ x: ax + (i ? .75 : -.75), y: Y - .42, z: az, ry: i ? -1.57 : 1.57, siedzi: true, poza: 0 });
     }
     // girlandy z żarówkami między słupami a wieżą ratusza
@@ -488,6 +491,7 @@ export function miasto(S) {
     if (S.noc) { box('swiatlo', P, 0, Y + 2.42, -.2, 2.8, .05, .3, yaw, [.8, .9, 1], { spod: true }); const [px, pz] = P(0, .5); plamaSwiatla(Z, px, Y + .03, pz, 3.5, [.3, .36, .45]); }
     kol.box(...P(0, -.62), 1.9, .12, yaw);
   };
+  const znaki = [[], [], []], swiatla = []; // 0 pierwszeństwo, 1 przejście, 2 zakaz zatrzymywania
   let nb = 0;
   for (const q of WYSPY) {
     if (q.i < 0) continue;
@@ -510,13 +514,26 @@ export function miasto(S) {
         reszta += 27;
       }
       reszta -= len;
+      // auta zaparkowane przy krawężniku (dwa koła na chodniku), z dala od rogów, przystanków i wjazdów
+      if (len > 26) for (let t = 11 + r() * 5; t < len - 11; t += 5.4 + (r() < .3 ? 6 + r() * 14 : r() * .6)) {
+        const co = r(), kto = r() * AUTA.length | 0, typ = ['sedan', 'kombi', 'hatch', 'hatch', 'kombi', 'coupe'][r() * 6 | 0], [x, z] = w(t, 1.35);
+        if (co > .72 || odTras(x, z) < 8.2 || czysto(x, z) || zajete.some(p => nachodza(p, { x, z, hx: 1.1, hz: 2.6, rot: yaw + Math.PI / 2 })) || lamp.some(l => Math.hypot(l.x - x, l.z - z) < 3.2)) continue;
+        const rot = yaw + (r() < .85 ? Math.PI / 2 : -Math.PI / 2); auto(Z, x, Y, z, rot, AUTA[kto], typ); kol.box(x, z, .95, 2.25, rot);
+        zajete.push({ x, z, hx: .95, hz: 2.3, rot });
+      }
+      // znak przed skrzyżowaniem
+      if (len > 40) {
+        const [x, z] = w(len - 13, .55), [sx, sz] = w(len - 3.4, .6), stoi = (x, z) => !czysto(x, z) && odTras(x, z) > 6.2 && !zajete.some(p => nachodza(p, { x, z, hx: .3, hz: .3, rot: 0 })) && !lamp.some(l => Math.hypot(l.x - x, l.z - z) < 1.5), nr = r() * 3 | 0;
+        if (stoi(x, z)) znaki[nr].push({ x, y: Y, z, ry: yaw + Math.PI / 2, obst: kol.kolo(x, z, .1, true, { nazwa: 'znak', prog: 4.5, strata: .07, sila: .2 }) });
+        if (stoi(sx, sz)) swiatla.push({ x: sx, y: Y, z: sz, ry: yaw + Math.PI / 2, obst: kol.kolo(sx, sz, .13, true, { nazwa: 'swiatla', prog: 8, strata: .16, sila: .32 }) });
+      }
       while (rz < len) {
         const [x, z] = w(rz, 2.4); licznik++;
         if (!czysto(x, z) && !zajete.some(p => nachodza(p, { x, z, hx: .6, hz: .6, rot: 0 })) && odTras(x, z) > 7) {
           if (licznik % 9 === 4) { const [bx, bz] = w(rz, 2.9); lawki.push({ x: bx, y: Y, z: bz, ry: yaw }); }
           else if (licznik % 9 === 5) { const [bx, bz] = w(rz, 1); kosze.push({ x: bx, y: Y, z: bz }); }
           else if (licznik % 23 === 11 && len > 30) przystanek(...w(rz, 2.2), yaw);
-          else if (r() < .55) { drz.push({ x, y: Y, z, s: .75 + r() * .25 }); kol.kolo(x, z, .28); }
+          else if (r() < .8) { drz.push({ x, y: Y, z, s: .75 + r() * .25 }); kol.kolo(x, z, .28); }
         }
         rz += 9.5;
       }
@@ -548,15 +565,24 @@ export function miasto(S) {
   }
   for (const s of [-1, 1]) { kol.box(0, s * G, G, .6); kol.box(s * G, 0, .6, G); }
   // panorama za płotem
-  for (let i = 0; i < 70; i++) {
-    const a = i / 70 * 6.283 + r() * .05, R = 300 + r() * 130, x = Math.sin(a) * R, z = Math.cos(a) * R, w = 18 + r() * 26, h = 10 + r() * 22;
-    const k = kolor(new THREE.Color(PASTEL[r() * PASTEL.length | 0]).lerp(new THREE.Color(0xaeb6c2), .5).getHex());
-    Z.box('blok', x, 0, z, w, h, 12, a, k, { tex: [25.6, 23.2], du: (r() * 8 | 0) / 8, top: 'kolor', kolTop: kolor(0x666970) });
+  // osiedla: rzędy bloków ustawione równolegle, między nimi drzewa; dalej domy, las i wzgórza
+  for (let o = 0; o < 12; o++) {
+    const a = o / 12 * 6.283 + .14, R = 315 + (o % 3) * 32, cx = Math.sin(a) * R, cz = Math.cos(a) * R, rot = Math.round(a / (Math.PI / 2)) * Math.PI / 2 + (o % 4 - 1.5) * .07, P = L(cx, cz, rot), wys = o % 3 === 1 ? 31.9 : 14.5;
+    if (o % 4 === 3) { // domki jednorodzinne
+      for (let i = 0; i < 12; i++) { const [x, z] = P((i % 6 - 2.5) * 19, (i / 6 | 0) * 24 - 12), k = kolor([0xe6dcc6, 0xd9c9a8, 0xcfd6cc, 0xe2c3a6][r() * 4 | 0]); Z.box('kolor', x, 0, z, 10, 4.2, 8, rot, k); Z.dach('dach', x, 4.1, z, 10, 3, 8.8, rot, kolor([0x8a4636, 0x6e342a, 0x4c4f55][r() * 3 | 0]), k, 'kolor'); drz.push({ x: x + 8, z: z + 5, s: .9 + r() * .4 }); }
+      continue;
+    }
+    for (let i = 0; i < 6; i++) {
+      const [x, z] = P((i % 3 - 1) * 48, (i / 3 | 0) * 40 - 20), k = kolor(new THREE.Color(PASTEL[(o + i) % PASTEL.length]).lerp(new THREE.Color(0xe4e2dc), .62).getHex());
+      Z.box('blok', x, 0, z, 38.4, wys + (r() < .2 ? 5.8 : 0), 11.5, rot, k, { tex: [25.6, 23.2], du: (r() * 8 | 0) / 8, top: 'kolor', kolTop: kolor(0x666970) });
+      for (let j = 0; j < 4; j++) { const [tx, tz] = P((i % 3 - 1) * 48 + (j - 1.5) * 11, (i / 3 | 0) * 40 - 5 + r() * 5); if (Math.max(Math.abs(tx), Math.abs(tz)) > 240) drz.push({ x: tx, z: tz, s: 1 + r() * .5 }); }
+    }
   }
-  for (let i = 0; i < 260; i++) {
-    const a = r() * 6.283, R = 245 + r() * 75, x = Math.sin(a) * R * 1.15, z = Math.cos(a) * R * 1.15;
-    if (Math.max(Math.abs(x), Math.abs(z)) > 240) drz.push({ x, z, s: 1.3 + r() });
+  for (let i = 0; i < 230; i++) {
+    const a = r() * 6.283, R = 240 + r() * 30, x = Math.sin(a) * R * 1.15, z = Math.cos(a) * R * 1.15;
+    if (Math.max(Math.abs(x), Math.abs(z)) > 236) drz.push({ x, z, s: 1.3 + r() });
   }
+  wzgorza(S, Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283, R = 640 + (i % 3) * 70; return { x: Math.sin(a) * R, z: Math.cos(a) * R, r: 130 + (i * 37 % 60), h: 34 + (i * 53 % 38), y: -4 }; }));
 
   /* ---------- nawierzchnie ---------- */
   const A = 180 + PW;
@@ -680,7 +706,7 @@ export function miasto(S) {
   }
 
   /* ---------- neony na słupach wzdłuż trasy ---------- */
-  for (let s = 30, n = 0; s < S.trasa.dl; s += 47, n++) {
+  if (S.noc) for (let s = 30, n = 0; s < S.trasa.dl; s += 47, n++) { // za dnia zgaszone neony tylko zaśmiecają chodnik
     for (const b of [n % 2 ? 1 : -1, n % 2 ? -1 : 1]) {
       const q = obok(S.trasa, s, b * (S.trasa.szer / 2 + 4.2)), yaw = q.yaw + Math.PI;
       if (wysMiasto(q.x, q.z) === 0 || odTras(q.x, q.z) < 8 || kol.szukaj(q.x, q.z, 2.4).length || Object.values(budynki).some(p => Math.hypot(p.x - q.x, p.z - q.z) < 12)) continue;
@@ -744,6 +770,16 @@ export function miasto(S) {
     const bez = l => l.filter(e => odTras(e.x, e.z) > 6.8);
     instancje(S.grupa, lawka, S.M.kolor, bez(lawki).map(e => ({ ...e, obst: kol.kolo(e.x, e.z, .8, true) })), { nazwa: 'lawki' });
     instancje(S.grupa, kosz, S.M.kolor, bez(kosze).map(e => ({ ...e, obst: kol.kolo(e.x, e.z, .3, true) })), { nazwa: 'kosze' });
+  }
+
+  { // znaki i sygnalizatory (mrugają na żółto): przewracają się przy mocniejszym uderzeniu
+    const b = new THREE.BoxGeometry(1, 1, 1), c = new THREE.CylinderGeometry(1, 1, 1, 16), slup = (h, g = .035) => czesc(c, 0x9a9fa4, 0, h / 2, 0, 0, 0, 0, g, h, g), kw = (o, k, zz, rom) => czesc(b, k, 0, 2.45, zz, 0, 0, rom ? Math.PI / 4 : 0, o, o, .025), kolo = (o, k, zz) => czesc(c, k, 0, 2.45, zz, Math.PI / 2, 0, 0, o, .025, o);
+    const wz = [[slup(2.75), kw(.62, 0xf2f0ea, .05, 1), kw(.47, 0xf0b81e, .063, 1)], [slup(2.75), kw(.66, 0x1d56a8, .05), kw(.3, 0xf4f2ec, .063, 1), czesc(b, 0x15181c, 0, 2.43, .08, 0, 0, 0, .06, .2, .01)], [slup(2.75), kolo(.36, 0xc0261d, .05), kolo(.27, 0x1d56a8, .063), czesc(b, 0xc0261d, 0, 2.45, .08, 0, 0, Math.PI / 4, .06, .62, .02)]];
+    wz.forEach((w, i) => instancje(S.grupa, scal(w), S.M.kolor, znaki[i], { rzuca: true, nazwa: 'znaki' }));
+    const lampa = (y, k) => czesc(c, k, 0, y, .17, Math.PI / 2, 0, 0, .085, .03, .085);
+    instancje(S.grupa, scal([slup(3.6, .06), czesc(b, 0x17191c, 0, 3.15, .06, 0, 0, 0, .3, .92, .22), ...[3.42, 3.15, 2.88].map(y => czesc(b, 0x0c0d0f, 0, y + .1, .24, 0, 0, 0, .22, .02, .16)), lampa(3.42, 0x4a1512), lampa(2.88, 0x103a20), czesc(b, 0xd8a21c, 0, 1.1, .08, 0, 0, 0, .13, .2, .06)]), S.M.kolor, swiatla, { rzuca: true, nazwa: 'swiatla' });
+    S.miga = S.M.swiatlo.clone(); instancje(S.grupa, scal([lampa(3.15, 0xffa31a)]), S.miga, swiatla, { nazwa: 'miga' });
+    b.dispose(); c.dispose();
   }
 
   Z.zbuduj(S.grupa, S.M, CIENIE);

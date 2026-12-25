@@ -456,7 +456,7 @@ export function material_(rodzaj, rozm = 1024) { // 'plyta' | 'tynk' | 'cegla'
     }
   } else {
     g.fillStyle = rodzaj === 'plyta' ? '#d6d2c8' : '#e2ddd2'; g.fillRect(0, 0, 1024, 1024);
-    for (let i = 0; i < 90; i++) plama(g, 1024, 1024, r() * 1024, r() * 1024, 30 + r() * 180, r() < .55 ? '96,84,68' : '255,252,244', .13);
+    for (let i = 0; i < 90; i++) plama(g, 1024, 1024, r() * 1024, r() * 1024, 30 + r() * 180, r() < .55 ? '96,84,68' : '255,252,244', rodzaj === 'plyta' ? .08 : .045);
     for (let i = 0; i < 26000; i++) { const x = r() * 1024, y = r() * 1024, v = r() * 255 | 0; q.fillStyle = `rgba(${v},${v},${v},.35)`; q.fillRect(x, y, 2 + r() * 3, 2 + r() * 3); }
     if (rodzaj === 'plyta') { // płyty 3,2 x 2,9 m w kaflu 6,4 x 5,8 m, kamyczkowa faktura
       ziarno(g, 1024, 1024, 60000, r, [60, 255], .3, 3);
@@ -466,11 +466,11 @@ export function material_(rodzaj, rozm = 1024) { // 'plyta' | 'tynk' | 'cegla'
         g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(p + 4, 0, 3, 1024); g.fillRect(0, p + 4, 1024, 3);
         q.fillStyle = '#202020'; q.fillRect(p - 5, 0, 10, 1024); q.fillRect(0, p - 5, 1024, 10);
       }
-      zacieki(g, r, 1024, 1024, 90, .2);
+      zacieki(g, r, 1024, 1024, 60, .11);
     } else {
       ziarno(g, 1024, 1024, 30000, r, [110, 255], .2);
-      zacieki(g, r, 1024, 1024, 60, .15);
-      for (let i = 0; i < 9; i++) { let x = r() * 1024, y = r() * 1024; g.strokeStyle = 'rgba(70,58,46,.35)'; q.strokeStyle = '#404040'; g.lineWidth = 1.5; q.lineWidth = 3; g.beginPath(); q.beginPath(); g.moveTo(x, y); q.moveTo(x, y); for (let j = 0; j < 14; j++) { x += (r() - .5) * 26; y += r() * 22; g.lineTo(x, y); q.lineTo(x, y); } g.stroke(); q.stroke(); }
+      zacieki(g, r, 1024, 1024, 26, .06);
+      for (let i = 0; i < 3; i++) { let x = r() * 1024, y = r() * 1024; g.strokeStyle = 'rgba(70,58,46,.35)'; q.strokeStyle = '#404040'; g.lineWidth = 1.5; q.lineWidth = 3; g.beginPath(); q.beginPath(); g.moveTo(x, y); q.moveTo(x, y); for (let j = 0; j < 14; j++) { x += (r() - .5) * 26; y += r() * 22; g.lineTo(x, y); q.lineTo(x, y); } g.stroke(); q.stroke(); }
     }
   }
   const [cr, s] = plotno(256, 256); s.fillStyle = rodzaj === 'cegla' ? '#d8d8d8' : '#e6e6e6'; s.fillRect(0, 0, 256, 256); ziarno(s, 256, 256, 3000, r, [160, 255], .4);

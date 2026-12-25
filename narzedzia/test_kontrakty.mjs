@@ -18,6 +18,6 @@ for (let n = 0; n < N; n++) {
   G.godz = 8; for (const q of NA.lista()) { const r = NA.rozlicz(q.id, q.gry.map(() => 1)); ok(r.gw === 3 && r.pl > q.cena && !NA.rozlicz(q.id, [1]), 'naprawa ' + q.id); } for (const id in NA.NAPR) ok(NA.NAPR[id].gry.length > 1, id);
   G.slawa = 40; G.seria = 0; ok(g.rozglos({ miejsce: 1 }, 6) > 0 && g.rozglos({ miejsce: 1 }, 6) > 5 && g.rozglos({ miejsce: 6 }, 6) < 0 && g.rozglos({ zlapany: 1, miejsce: 1 }, 6) < -4, 'rozgłos'); { const a = g.sympatia(3); (G.stali ||= {})[3] = 4; ok(g.sympatia(3) > a + .5, 'sympatia'); }
   { let n = 0; G.starty = 3; for (let i = 0; i < 400; i++) { const R = g.stawka({ tryb: 'okrazenia' }), z = NI.zasadzka(R); if (z) n++; for (const r of R.slice(0, 2)) { const w = NI.zrob(r, Object.keys(NI.PSIKUSY)[i % 5]); ok(w && !/undefined|NaN/.test(w.t) && !NI.zrob(r, 'spray'), 'psikus'); } ok(G.ryw.every(r => r.zly <= 3), 'złość'); } ok(n > 60 && n < 340, 'zasadzki ' + n); }
-  ok(DE.zAuta(Object.keys(g.ROBOTY).map(co => ({ co })), true).length === 6 && DE.krzyki(8).length === 8, 'demony'); }
+  ok(DE.zAuta(Object.keys(g.ROBOTY).map(co => ({ co })), true).length > 30 && [0, 1, 2, 3, 4, 5, 7, 8, 40].map(n => DE.ocena(n).i).join('') === '011223344', 'werdykty diagnosty'); }
 /* stary zapis bez nowych pól */ { const G = g.G; delete G.kon; delete G.slawa; ok(K.kon().um.zloty.kto === 0 && K.slawa() === 0 && K.ranking().length === 5 && K.tv(), 'stary zapis'); }
 console.log(JSON.stringify(S)); console.log(bl ? 'NIEZALICZONE: ' + bl : 'KONTRAKTY OK'); process.exit(bl ? 1 : 0);

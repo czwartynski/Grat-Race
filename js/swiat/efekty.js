@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as Tx from './tekstury.js';
 import { instancje, scal, kolor } from './wspolne.js';
+import { tlum, ozyw } from '../cialo.js';
 
 // doklejki do materiału standardowego
 export function latka(m, klucz, uni, vDekl, vKod, fKod = [], fDekl = '', vNorm = '') {
@@ -123,144 +124,16 @@ export function kepki(S, lista) {
   instancje(S.grupa, B.geo(), matRoslin(S, Tx.kepka(), 'kepka', .015), lista, { sektor: S.sektor, przyjmuje: true, nazwa: 'kepki' });
 }
 
-/* ---------- ludzie bliscy (pełna bryła ok. 420 trójkątów, proporcje 7,5 głowy) ---------- */
-// części: 0 skóra, 1 góra ubrania, 2 spodnie, 3 włosy, 4 buty, 5 długie włosy
-function sylwetka(siedzi) {
-  const P = [], N = [], U = [], CZ = [], RA = [], NO = [];
-  const wierz = (p, n, uv, cz, ra, no) => { P.push(...p); N.push(...n); U.push(...uv); CZ.push(cz); RA.push(ra); NO.push(no); };
-  const BIALY = [.02, .98];
-  // rura / bryła obrotowa po łamanej: pkt [[x,y,z,rx,rz]]
-  const rura = (pkt, seg, cz, ra = 0, no = 0) => {
-    seg = Math.max(3, Math.round(seg * .66));
-    const ring = (i) => {
-      const [x, y, z, rx, rz = rx] = pkt[i], a = pkt[Math.max(0, i - 1)], b = pkt[Math.min(pkt.length - 1, i + 1)];
-      const d = norm(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-      let u = norm(d[2] * 0 - d[1] * 0 + 1, 0, 0);
-      const dot = u[0] * d[0] + u[1] * d[1] + u[2] * d[2];
-      u = norm(u[0] - d[0] * dot, u[1] - d[1] * dot, u[2] - d[2] * dot);
-      let v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
-      if (v[2] < 0 || (v[2] === 0 && v[1] < 0)) v = v.map(q => -q);
-      return Array.from({ length: seg + 1 }, (_, k) => {
-        const t = k / seg * 6.283, c = Math.sin(t), s = Math.cos(t);
-        const n = norm(u[0] * c / rx + v[0] * s / rz, u[1] * c / rx + v[1] * s / rz, u[2] * c / rx + v[2] * s / rz);
-        return { p: [x + u[0] * c * rx + v[0] * s * rz, y + u[1] * c * rx + v[1] * s * rz, z + u[2] * c * rx + v[2] * s * rz], n, uv: cz === 1 || cz === 2 ? [.52 + k / seg * .46, y * .9 % 1 * .9 + .05] : BIALY };
-      });
-    };
-    let A = ring(0);
-    for (let i = 1; i < pkt.length; i++) {
-      const B = ring(i);
-      for (let k = 0; k < seg; k++) {
-        const q = [A[k], A[k + 1], B[k + 1], B[k]];
-        // zwrot trójkąta zgodny z normalną
-        const e1 = q[1].p.map((v, j) => v - q[0].p[j]), e2 = q[2].p.map((v, j) => v - q[0].p[j]);
-        const f = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
-        const ok = f[0] * q[0].n[0] + f[1] * q[0].n[1] + f[2] * q[0].n[2] + f[0] * q[2].n[0] + f[1] * q[2].n[1] + f[2] * q[2].n[2] >= 0;
-        for (const j of ok ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) wierz(q[j].p, q[j].n, q[j].uv, cz, ra, no);
-      }
-      A = B;
-    }
-  };
-  // elipsoida; wycinek wysokości od..do (-1..1)
-  const kula = (cx, cy, cz_, rx, ry, rz, sx, sy, cz, od = -1, doo = 1, twarz = false) => {
-    const pt = (i, j) => {
-      const fi = Math.asin(od) + (Math.asin(doo) - Math.asin(od)) * j / sy, a = i / sx * 6.283 - Math.PI, n = [Math.cos(fi) * Math.sin(a), Math.sin(fi), Math.cos(fi) * Math.cos(a)];
-      const p = [cx + n[0] * rx, cy + n[1] * ry, cz_ + n[2] * rz];
-      return { p, n: norm(n[0] / rx, n[1] / ry, n[2] / rz), uv: twarz ? [.25 + a / 6.283 * .5, (p[1] - 1.52) / .23] : BIALY };
-    };
-    for (let j = 0; j < sy; j++) for (let i = 0; i < sx; i++) {
-      const q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)];
-      for (const k of [0, 1, 2, 0, 2, 3]) wierz(q[k].p, q[k].n, q[k].uv, cz, 0, 0);
-    }
-  };
-  for (const s of [-1, 1]) {
-    const x = s * .09;
-    if (siedzi) {
-      rura([[x, .93, -.02, .085], [x * 1.15, .94, .2, .07], [x * 1.2, .93, .4, .058]], 6, 2);
-      rura([[x * 1.2, .93, .4, .058], [x * 1.2, .7, .44, .056], [x * 1.2, .5, .44, .042]], 6, 2);
-      rura([[x * 1.2, .5, .4, .046, .05], [x * 1.2, .47, .56, .044, .035]], 6, 4);
-    } else {
-      rura([[x, .95, 0, .086], [x, .72, .005, .068], [x, .51, .01, .054]], 6, 2, 0, s);
-      rura([[x, .51, .01, .054], [x, .34, -.005, .056], [x, .08, -.01, .042]], 6, 2, 0, s);
-      rura([[x, .045, -.06, .045, .045], [x, .04, .05, .052, .042], [x, .03, .16, .04, .028]], 6, 4, 0, s);
-    }
-    // ręka: bark, łokieć, dłoń
-    const bark = [s * .185, 1.43, 0], lok = siedzi ? [s * .235, 1.15, .03] : [s * .235, 1.14, 0], dlon = siedzi ? [s * .14, 1.0, .25] : [s * .255, .87, .03];
-    rura([[...bark, .062], [s * .215, 1.34, .005, .048], [...lok, .038]], 6, 1, s);
-    rura([[...lok, .038], [...dlon, .027]], 6, 1, s);
-    rura([[...dlon, .028, .018], [dlon[0], dlon[1] - (siedzi ? .02 : .06), dlon[2] + (siedzi ? .06 : 0), .034, .02], [dlon[0], dlon[1] - (siedzi ? .03 : .11), dlon[2] + (siedzi ? .1 : 0), .012, .01]], 5, 0, s);
-  }
-  // tułów
-  rura([[0, .9, 0, .1, .075], [0, .96, 0, .155, .105], [0, 1.08, 0, .132, .09], [0, 1.22, .008, .15, .105], [0, 1.35, .01, .185, .112], [0, 1.44, 0, .17, .085], [0, 1.49, 0, .06, .055]], 9, 1);
-  rura([[0, 1.47, 0, .048], [0, 1.56, .008, .045]], 6, 0);
-  kula(0, 1.632, .012, .083, .115, .095, 8, 5, 0, -1, 1, true);
-  kula(0, 1.65, -.004, .097, .108, .108, 8, 2, 3, .12, 1); // czupryna
-  kula(0, 1.625, -.02, .096, .12, .095, 6, 2, 3, -.35, .45); // tył głowy
-  rura([[0, 1.66, -.075, .09, .03], [0, 1.53, -.085, .11, .035], [0, 1.4, -.1, .085, .02]], 7, 5); // długie włosy
-    const g = new THREE.BufferGeometry();
-  for (const [n, a, k] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['czesc', CZ, 1], ['ramie', RA, 1], ['noga', NO, 1]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
-  return g;
-}
-const SKORA = [0xd9a98a, 0xc89478, 0xe4bca2, 0xb07a5c, 0x8d5f46];
-const GORY = [0x6e3834, 0x34506e, 0x8a7750, 0x45604a, 0xa8a49a, 0x54445e, 0x825236, 0x2a303a, 0x42646a, 0x602e3a, 0x50565e, 0x1c222e, 0x66645a, 0x7a4a56, 0xc4c0b4];
-const DOLY = [0x222a3a, 0x34302a, 0x1a1c22, 0x44506a, 0x565048, 0x2c3c56];
-const WLOSY = [0x1a120c, 0x33230f, 0x5c3c1c, 0x8a6c3c, 0x6e6c68, 0x401c10, 0x100c0a];
-const RUCH = `
-uniform float czas; attribute float czesc, ramie, noga; attribute vec3 aSkora, aGora, aDol, aWlos; attribute vec4 aRuch; varying vec3 vKol;
-vec3 obrZ(vec3 p, float a){ return vec3(p.x*cos(a)-p.y*sin(a), p.x*sin(a)+p.y*cos(a), p.z); }
-vec3 obrX(vec3 p, float a){ return vec3(p.x, p.y*cos(a)-p.z*sin(a), p.y*sin(a)+p.z*cos(a)); }
-vec3 ruchCz(vec3 p, float punkt){ // punkt=1 dla pozycji, 0 dla normalnej
-  float poza = aRuch.x, faza = aRuch.z;
-  if(ramie != 0.){
-    vec3 o = vec3(ramie*.19, 1.43, 0.)*punkt; vec3 q = p - o;
-    if(poza == 1.){ float k = sin(czas*9.+faza); q = obrX(q, -1.05); q.x -= ramie*(.1+.07*k)*punkt*clamp(length(q)*2.5,0.,1.); }
-    if(poza == 2. && ramie > 0.) q = obrZ(q, 2.55 + sin(czas*6.+faza)*.35);
-    if(poza == 3.) q = obrZ(q, ramie*(2.65 + sin(czas*5.+faza+ramie)*.18));
-    if(poza == 4.) q = obrX(q, sin(czas*aRuch.w*4.4+faza)*ramie*.42);
-    p = q + o;
-  }
-  if(poza == 4. && noga != 0.){ vec3 o = vec3(0.,.93,0.)*punkt; float a = sin(czas*aRuch.w*4.4+faza)*noga*-.45; p = obrX(p-o, a) + o; }
-  return p;
-}
-`;
-const RUCH_V = `
-  transformed = ruchCz(transformed, 1.);
-  if(czesc == 5. && mod(aRuch.z*7., 1.) > .45) transformed = vec3(0., 1.55, 0.);
-  vKol = czesc == 0. ? aSkora : czesc == 1. ? aGora : czesc == 2. ? aDol : czesc == 4. ? vec3(.012) : aWlos;
-  transformed.y += sin(czas*1.6+aRuch.z)*.008*step(1.,transformed.y);
-  if(aRuch.x == 4.){ // spacer tam i z powrotem po odcinku długości aRuch.y
-    float f = fract(czas*aRuch.w/(2.*aRuch.y) + aRuch.z*.159);
-    float kier = f < .5 ? 1. : -1., u = f < .5 ? f*2. : 2.-f*2.;
-    transformed.xz *= kier; transformed.z += (u-.5)*aRuch.y;
-    transformed.y += abs(sin(czas*aRuch.w*4.4+aRuch.z))*.03;
-  }`;
+/* ---------- ludzie bliscy: wspólny model z cialo.js, z daleka płaskie karty ---------- */
 // lista: [{x,y,z,ry, siedzi?, poza?, dlugosc?, tempo?}]
 export function ludzie(S, lista, nazwa = 'ludzie', lod = 0) {
   if (!lista.length || (S.jakosc === 0 && !lod)) return;
-  const tex = S.cache.postac ||= Tx.postac();
-  const mat = S.cache.matLudzi ||= latka(new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, roughness: .82, envMapIntensity: .45, emissive: 0xffffff, emissiveIntensity: 0 }),
-    'ludzie' + S.noc, { czas: S.czas }, RUCH, RUCH_V,
-    [['#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= vKol;'],
-      ['#include <emissivemap_fragment>', `totalEmissiveRadiance = diffuseColor.rgb * ${S.noc ? '.2' : '.04'};`]],
-    'varying vec3 vKol;\n', 'objectNormal = ruchCz(objectNormal, 0.);');
-  const barwa = (tab) => kolor(tab[S.r() * tab.length | 0]);
-  for (const siedzi of [true, false]) {
-    const l = lista.filter(e => !!e.siedzi === siedzi);
-    if (!l.length) continue;
-    const g = sylwetka(siedzi), A = { aSkora: [], aGora: [], aDol: [], aWlos: [], aRuch: [] };
-    for (const e of l) {
-      A.aSkora.push(...barwa(SKORA)); A.aGora.push(...barwa(GORY)); A.aDol.push(...barwa(DOLY)); A.aWlos.push(...barwa(WLOSY));
-      A.aRuch.push(e.poza ?? [0, 0, 0, 1, 1, 2, 3][S.r() * 7 | 0], e.dlugosc || 1, S.r() * 6.28, e.tempo || 1);
-      e.s ??= .93 + S.r() * .12;
-    }
-    for (const n in A) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(A[n]), n === 'aRuch' ? 4 : 3));
-    const m = new THREE.InstancedMesh(g, mat, l.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sk = new THREE.Vector3(), os = new THREE.Vector3(0, 1, 0);
-    l.forEach((e, i) => m.setMatrixAt(i, M.compose(V.set(e.x, e.y, e.z), Q.setFromAxisAngle(os, e.ry || 0), Sk.setScalar(e.s))));
-    m.computeBoundingSphere(); if (l.some(e => e.dlugosc)) m.boundingSphere.radius += Math.max(...l.map(e => e.dlugosc || 0)) / 2;
-    m.name = nazwa; S.grupa.add(m);
-    if (lod) { // z daleka te same osoby jako płaskie karty
-      const karty = kibice(S, l.map(e => ({ x: e.x, y: e.y + .72 * e.s - .55, z: e.z, ry: e.ry })), true);
-      m.visible = false; S.lod.push({ blisko: m, daleko: karty, c: m.boundingSphere.center, r: m.boundingSphere.radius, d: lod });
-    }
+  const mat = S.cache.matLudzi ||= ozyw(new THREE.MeshStandardMaterial({ roughness: .82, envMapIntensity: .5 }), S.czas);
+  const m = tlum(lista, { r: S.r, gest: [.05, .04, .03][S.jakosc], czas: S.czas, mat, cien: S.jakosc === 2 && !S.noc });
+  m.name = nazwa; S.grupa.add(m);
+  if (lod) { // z daleka te same osoby jako płaskie karty
+    const karty = kibice(S, lista.map(e => ({ x: e.x, y: e.y + .72 * e.s - .55, z: e.z, ry: e.ry })), true);
+    m.visible = false; S.lod.push({ blisko: m, daleko: karty, c: m.boundingSphere.center, r: m.boundingSphere.radius, d: lod });
   }
 }
 

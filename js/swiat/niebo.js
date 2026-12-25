@@ -43,7 +43,7 @@ export function niebo({ noc, deszcz, jakosc, miasto = false, stadion = false, ci
   const K = noc
     ? { zenit: C(0x050a1c), horyzont: C(miasto ? 0x352a40 : 0x1c2644), ziemia: C(0x0c0c12), sl: C(0xaebfe8), chm: C(0x252b44) }
     : deszcz ? { zenit: C(0x66727f), horyzont: C(0xa9b2ba), ziemia: C(0x4c4c48), sl: C(0xdfe4ea), chm: C(0x8b959f) }
-      : { zenit: C(0x3a6aa8), horyzont: C(0xc4ccd4), ziemia: C(0x7a7060), sl: C(0xfff0e2), chm: C(0xf2f0ee) };
+      : { zenit: C(0x2f6cb8), horyzont: C(0xcfd6d8), ziemia: C(0x7a7060), sl: C(0xffe9d0), chm: C(0xf2f0ee) };
   const el = noc ? .75 : .68;
   const kier = new THREE.Vector3(Math.sin(slonceAz) * Math.cos(el), Math.sin(el), Math.cos(slonceAz) * Math.cos(el));
   const uni = {

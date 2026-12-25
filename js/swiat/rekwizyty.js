@@ -69,7 +69,7 @@ export function latarnie(S, lista) {
   const g = scal([czesc(slup, 0x50555e, 0, 3.2, 0), czesc(pudlo, 0x50555e, 0, 6.35, .55, 0, 0, 0, .09, .09, 1.2), czesc(pudlo, 0x3a3e46, 0, 6.33, 1.25, 0, 0, 0, .34, .16, .62)]);
   const h = scal([czesc(pudlo, 0xffdfa0, 0, 6.23, 1.27, 0, 0, 0, .26, .05, .5)]);
   slup.dispose(); pudlo.dispose();
-  const dane = lista.map(l => ({ ...l, obst: S.kol.kolo(l.x, l.z, .18, true) }));
+  const dane = lista.map(l => ({ ...l, obst: S.kol.kolo(l.x, l.z, .16, false, { nazwa: 'latarnia' }) }));
   instancje(S.grupa, g, S.M.kolor, dane, { sektor: S.sektor, rzuca: true, nazwa: 'latarnie' });
   instancje(S.grupa, h, S.M.swiatlo, dane, { sektor: S.sektor, nazwa: 'klosze' });
   if (S.noc) for (const l of lista) {

@@ -11,11 +11,26 @@ export const D = {
   'Zabezpieczenia': ['Wielki Jakośtobędzie', 'mocowania i zabezpieczenia', 'Dwie śruby na słowo honoru, wystarczy!'], 'Butla i ogień': ['Skwarek Piekielny z Przedmieść', 'butla i kuchnia', 'Kto zamawiał auto dobrze wysmażone?'], 'Gaśnica': ['Ścierkowładca', 'brak gaśnicy', 'Mam ścierkę. Mokrą. Prawie.'],
 };
 Object.assign(D, DEMONY2);
-export const KRZYK = ['Wyłaź na protokół, Ty niedokręcony obwarzanku!', 'Ja mam pieczątkę i mandat od kosmosu, a Ty masz luz na sworzniu!', 'Cisza w podwoziu! Tu się przeprowadza badanie okresowe!', 'Baczność, ślimaku olejowy! Imię, nazwisko, numer części!', 'Trzymajcie mi czapkę, bo zaraz wejdę tam razem z kanałem!', 'Nie sycz na urzędnika! Urzędnik też umie syczeć!', 'Widzę Cię, kapciu bezdętkowy! Trzecia śruba od lewej!', 'Do szeregu, wy pokrzywione uszczelki! Odliczyć od rdzy do rdzy!'];
-export const WSTEP = ['Czuję ich. Znowu. Czterdzieści lat w zawodzie i ani jednego spokojnego poniedziałku.', 'Kawa zaczęła się kręcić w drugą stronę. W tym aucie ktoś siedzi. I nie zapłacił za przegląd.', 'Wypisywałem mandaty kometom, więc i z Waszym gruchotem sobie poradzę. Odsunąć się od gaźnika!', 'To nie auto, to blok mieszkalny dla demonów. Bez windy.'];
 export const DZIWNE = { trojka: 'Trzy koła! Czwarte uciekło, bo miało rozum!', wegiel: 'Kto wpuścił parowóz między cywilów? Maska dymi, a ja jeszcze nie krzyczałem!', amfibia: 'Auto z wiosłami! Mam na to rubrykę, nazywa się „nie”!', poduszkowiec: 'Szukam kół od kwadransa. Koła szukają kierowcy!', kamper: 'Komin, balkon i pelargonie. Meldunek stały czy tymczasowy?', limuzyna: 'Ten maluch nie ma końca! Wysłałem stażystę na tył, wróci w czwartek!', karetka: 'Pacjent zdrowszy od podwozia! Zamienić ich miejscami!', foodtruck: 'Pachnie cebulką i katastrofą. Jedno poproszę na wynos!', skoki: 'Skrzydła?! Demon wysokości, siedemset metrów nad rozsądkiem!', akwarium: 'Akwarium na dachu! Demon się nie utopi, on pływa żabką!', pilka: 'Czerwona kartka dla zderzaka! I to z podwójną podeszwą!', graty: 'Taśma na taśmie, a pod taśmą demon owinięty taśmą!' };
+/* co mówi w trakcie badania: rolki, spód, światła */
+export const BADANIE = [
+  ['Wjeżdżać powoli. Rolki gryzą, ale tylko tych, co udają hamulce.', 'Hamować! Mocniej! Auto ma stanąć, a nie się zastanawiać!', 'Rolki ruszyły. Lewe koło hamuje, prawe czyta gazetę.', 'Baczność! Od tej chwili auto odpowiada na pytania stukaniem.'],
+  ['Zaglądam pod spód. Coś tam zajrzało do mnie.', 'Szarpię! Kto stuka, niech się przedstawi do protokołu!', 'Tu jest luz. Tam jest luz. Jedyne, co tu trzyma, to ja długopis.', 'Świecę latarką, a ciemność prosi, żebym zgasił.'],
+  ['Światła. Jedno patrzy w drogę, drugie na sąsiadkę.', 'Spaliny jak z wulkanu, tylko wulkan ma przegląd do lipca.', 'Proszę gazu! Nie tyle! Teraz mam w okularach kominiarza!', 'Lampa świeci w gwiazdy. Ładnie. Romantycznie. Nieprzepisowo.'],
+];
+export const badanie = () => BADANIE.map(los);
+/* werdykt diagnosty: im więcej usterek, tym ostrzej. Indeks = próg z OCENA_OD */
+export const OCENA_OD = [0, 1, 3, 5, 8];
+export const OCENA = [
+  ['Nic. Zero. Sprawdziłem dwa razy, bo nie wierzę ludziom. Demony wyprowadziły się bez wypowiedzenia.', 'Czyste. Podejrzanie czyste. Zapisuję to auto w zeszycie cudów, pod kometą.'],
+  ['Drobnica. Demon mały, kieszonkowy, ale pyskaty. Wpisuję i proszę mi nie szurać butami.', 'Jest usterka. Samotna. Patrzy na mnie z podwozia, a ja na nią. Ona pierwsza mrugnęła.'],
+  ['Zebranie tu mają! Demony! Z protokolantem! Wszystkich spisałem, po nazwisku i po numerze śruby!', 'Kilku lokatorów na dziko. Żaden nie płaci za ogrzewanie. Lista leży na masce, o ile maska wytrzyma.'],
+  ['To jest blok mieszkalny! W wydechu wesele, w hamulcach stypa, a w progach ktoś trzyma kury! Do naprawy!', 'Na orbicie widziałem wraki w lepszym stanie! I one tam SPADAŁY! Lista jest długa, proszę usiąść!'],
+  ['Alarm! Wszyscy do schronu! To auto trzyma się na rdzy, a rdza właśnie złożyła wypowiedzenie!', 'Czterdzieści lat walczę z ciemnością i dziś ciemność przyjechała na lawecie! Skończył mi się długopis! DRUGI!'],
+];
+export const PUENTA = ['Demonów nie wyganiam. Ja je tylko wpisuję. Od wyganiania jest warsztat.', 'Podpis, pieczątka, do widzenia. Następny opętany!', 'Naprawić, wrócić i nie patrzeć im w oczy.'];
+export const ocena = n => { let i = 0; while (i < OCENA_OD.length - 1 && n >= OCENA_OD[i + 1]) i++; return { i, t: los(OCENA[i]), p: n ? los(PUENTA) : null }; };
 export const demon = (co, n) => { const d = D[co] || ['Bezimienny Zgrzyt', (n || 'usterka').toLowerCase(), 'Nie znajdziesz mnie, ja sam nie wiem, gdzie jestem!']; return { imie: d[0], gdzie: d[1], pysk: d[2] }; };
-export const wstep = id => DZIWNE[id] || los(WSTEP);
-export const krzyki = n => { const K = [...KRZYK].sort(() => Math.random() - .5); return Array.from({ length: n }, (_, i) => K[i % K.length]); };
-/* usterki z diagnozy auta -> do sześciu demonów bez powtórek */
-export function zAuta(rob, tasma, n = r => r.co) { const L = rob.map(r => demon(r.co, n(r))); if (tasma) L.push(demon('tasma')); return L.filter((d, i) => L.findIndex(q => q.imie === d.imie) === i).slice(0, 6); }
+export const dziwne = id => DZIWNE[id] || null;
+/* usterki z diagnozy auta -> pełna lista bez powtórek */
+export function zAuta(rob, tasma, n = r => r.co) { const L = rob.map(r => demon(r.co, n(r))); if (tasma) L.push(demon('tasma')); return L.filter((d, i) => L.findIndex(q => q.imie === d.imie && q.gdzie === d.gdzie) === i); }

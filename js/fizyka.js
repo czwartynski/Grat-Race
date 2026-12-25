@@ -454,12 +454,12 @@ function kolizja(A, B) {
   return { nx, nz, gl, px, pz };
 }
 
-function zglos(p, px, pz, nx, nz, sila, kto) {
+function zglos(p, px, pz, nx, nz, sila, kto, ob) {
   if (sila < 0.4) return;
   const s = Math.sin(p.yaw), c = Math.cos(p.yaw), dx = px - p.cx, dz = pz - p.cz;
   const lx = clamp(dx * c - dz * s, -p.hx, p.hx), lz = dx * s + dz * c + p.czg;
   p._obtluczenie(lx, lz, sila);
-  p.na.uderzenie({ lx, ly: 0.55, lz, nx: nx * c - nz * s, nz: nx * s + nz * c, sila, kto });
+  p.na.uderzenie({ lx, ly: 0.55, lz, nx: nx * c - nz * s, nz: nx * s + nz * c, sila, kto, ob });
 }
 
 // impuls w punkcie; normalna od B (albo świata) do A
@@ -521,16 +521,17 @@ export function zderzenia(pojazdy, swiat) {
         }
       }
       if (!k) continue;
-      if (o.lamie) {
-        const v = Math.hypot(p.vx, p.vz), strata = Math.min(0.12, 45 / p.m);
-        swiat.zlam?.(o.id);
+      // znak czy sygnalizator przewraca się dopiero od pewnej prędkości; wolniej tylko zatrzymuje auto
+      if (o.lamie && Math.hypot(p.vx, p.vz) >= (o.prog || 0)) {
+        const v = Math.hypot(p.vx, p.vz), strata = o.strata ? Math.min(0.4, o.strata * 1200 / p.m) : Math.min(0.12, 45 / p.m);
+        swiat.zlam?.(o.id, p.vx, p.vz);
         p.vx *= 1 - strata; p.vz *= 1 - strata;
-        zglos(p, k.px, k.pz, k.nx, k.nz, v * strata, null);
+        zglos(p, k.px, k.pz, k.nx, k.nz, Math.max(v * strata, Math.min(9, v * (o.sila || 0))), null, o);
         continue;
       }
       const jn = impuls(p, null, k.px, k.pz, k.nx, k.nz);
       p.cx += k.nx * (k.gl + 0.002); p.cz += k.nz * (k.gl + 0.002);
-      zglos(p, k.px, k.pz, k.nx, k.nz, jn / p.m, null);
+      zglos(p, k.px, k.pz, k.nx, k.nz, jn / p.m, null, o);
       A = obrys(p);
     }
     p._publikuj();
