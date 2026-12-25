@@ -7,7 +7,7 @@ def _m(n, hex_, r=.6, m=0, cc=0, lak=0, sw=0):
     c = [int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5)]; c = [q / 12.92 if q <= .04045 else ((q + .055) / 1.055) ** 2.4 for q in c]; MAT[n] = [len(MAT)] + [round(q, 4) for q in c] + [r, m, cc, lak, sw]
 for q in [('lak', '#ffffff', .3, .42, 1, 1), ('plast', '#1b1d1f', .55), ('polysk', '#0a0b0c', .12, 0, 1), ('nadk', '#0c0c0d', .95), ('guma', '#0e0f10', .8), ('chrom', '#e8ecef', .09, 1), ('alu', '#a9afb3', .34, .9), ('stal', '#5b6063', .45, .85), ('czern', '#08090a', .85),
           ('wn', '#33363a', .85, 0, 0, 0, 8), ('wnj', '#a9aba8', .9, 0, 0, 0, 8), ('tkan', '#3d434c', .95, 0, 0, 0, 8), ('tkan2', '#59616d', .95, 0, 0, 0, 8), ('spod', '#33363a', .8, 0, 0, 0, 8), ('deska', '#23262a', .62, 0, 0, 0, 8), ('siatka', '#0d0e0f', .45, .3), ('biel', '#f1f1ea', .5), ('zolty', '#e8b321', .5), ('czerw', '#b9231c', .45), ('zielony', '#4c8f3a', .35, .2, 1), ('niebieski', '#1d63c9', .4), ('butelka', '#cfd6cc', .35),
-          ('odbl', '#d9e0e4', .12, 1), ('odblS', '#c9ced2', .12, 1, 0, 0, 1), ('odbl2', '#a3a9ad', .42, .75), ('kJL', '#c8743a', .12, .5, 1, 0, 4), ('kJP', '#c8743a', .12, .5, 1, 0, 5), ('swP', '#fff6e2', .06, .2, 1, 0, 1), ('swP2', '#8d9499', .12, .75, 1, 0, 1), ('swT', '#8a0404', .14, .05, 1, 0, 2), ('swT2', '#5e0504', .1, .1, 1), ('swW', '#d8dadb', .12, .4, 1, 0, 3), ('kierL', '#e8730c', .16, .1, 1, 0, 4), ('kierP', '#e8730c', .16, .1, 1, 0, 5),
+          ('odbl', '#d9e0e4', .12, 1), ('odblS', '#c9ced2', .12, 1, 0, 0, 1), ('odbl2', '#8b9196', .38, .55), ('odblC', '#24272a', .42, .3), ('kJL', '#c8743a', .12, .5, 1, 0, 4), ('kJP', '#c8743a', .12, .5, 1, 0, 5), ('swP', '#fff6e2', .06, .2, 1, 0, 1), ('swP2', '#8d9499', .12, .75, 1, 0, 1), ('swT', '#620505', .16, .05, 1, 0, 2), ('swT2', '#5e0504', .1, .1, 1), ('swW', '#b9bdc0', .16, .4, 1, 0, 3), ('kierL', '#b4540a', .16, .1, 1, 0, 4), ('kierP', '#b4540a', .16, .1, 1, 0, 5),
           ('szklo', '#10181a', .04, 0, 1), ('lustro', '#cfd8dc', .02, 1), ('rura', '#7d7468', .5, .8), ('zegary', '#dfe8ff', .5)]: _m(*q)
 M = {k: v[0] for k, v in MAT.items()}
 ZAM = {M['kierL']: M['kierP'], M['kJL']: M['kJP']}      # po odbiciu lustrzanym
@@ -57,7 +57,7 @@ def ciecie(D, h=.009):
             return a
         return g
     pl = lambda cz, sk, m, **o: P.append(dict(cz=cz, sk=sk, m=M[m], **o)) if len(sk) else None
-    szew, RR = D.get('szew', .0045), .0025; gr = []
+    szew, RR = D.get('szew', .003), .0014; gr = []
     def wyt(T, f, szer=None, rant=RR, pod=True):
         g = norma(f); c = (szer or szew) / 2 + rant; w, r = T.tnij(g, c, -c)
         if pod: gr.append(g)
@@ -77,7 +77,7 @@ def ciecie(D, h=.009):
     # lampy: klosz + jama
     F.lampy = {}
     for n, rz in (('lampaP', rozP), ('lampaT', rozT)):
-        f = rz(D[n]['p'], D[n].get('r', .02)); w, T = wyt(T, f, .003, .002, False); F.lampy[n] = (f, w)
+        f = rz(D[n]['p'], D[n].get('r', .02)); w, T = wyt(T, f, .002, .001, False); F.lampy[n] = (f, w)
         if n == 'lampaP':
             pl('klosz', w, 'szklo', off=.0005, r=.002, glab=.006, klosz=1)
             pl('kad', w, 'odbl', jama=D[n].get('jama', .05)); 
@@ -111,8 +111,8 @@ def ciecie(D, h=.009):
         return T
     # zderzaki
     xz = aF - ra * .35; tP, tT = Kr(rp.pkt(D['zderzakP']) if isinstance(D['zderzakP'][0][0], str) else D['zderzakP'], 3), Kr(rt.pkt(D['zderzakT']) if isinstance(D['zderzakT'][0][0], str) else D['zderzakT'], 3)
-    c, T = wyt(T, lambda p: np.where(p[:, 2] < aF, tP(rp(p)) - p[:, 1], -.12), D.get('szewZ', .004)); c = kratki(c, 'zderzakP'); c = listwy(c, 'zderzakP'); c = pola(c, 'zderzakP'); pl('zderzakP', c, 'lak', glab=.02, tyl=(.013, M['czern']))
-    c, T = wyt(T, lambda p: np.where(p[:, 2] > aR, tT(rt(p)) - p[:, 1], -.12), D.get('szewZ', .004)); c = kratki(c, 'zderzakT'); c = listwy(c, 'zderzakT'); c = pola(c, 'zderzakT'); pl('zderzakT', c, 'lak', glab=.02, tyl=(.013, M['czern']))
+    c, T = wyt(T, lambda p: np.where(p[:, 2] < aF, tP(rp(p)) - p[:, 1], -.12), D.get('szewZ', .003)); c = kratki(c, 'zderzakP'); c = listwy(c, 'zderzakP'); c = pola(c, 'zderzakP'); pl('zderzakP', c, 'lak', glab=.02, tyl=(.013, M['czern']))
+    c, T = wyt(T, lambda p: np.where(p[:, 2] > aR, tT(rt(p)) - p[:, 1], -.12), D.get('szewZ', .003)); c = kratki(c, 'zderzakT'); c = listwy(c, 'zderzakT'); c = pola(c, 'zderzakT'); pl('zderzakT', c, 'lak', glab=.02, tyl=(.013, M['czern']))
     # maska
     c, T = wyt(T, lambda p: np.where((p[:, 2] < D['maska']['X1']) & (p[:, 1] > D['maska'].get('y0', 0)), goraW(D['maska']['p'], .04)(p), -.12)); c = kratki(c, 'maska'); c = listwy(c, 'maska'); pl('maska', c, 'lak', glab=.018, tyl=(.022, M['spod']))
     T = kratki(T, 'kad')
@@ -140,5 +140,5 @@ def ciecie(D, h=.009):
     for ax in (aF, aR): q = q.tnij(kolo(ax), -.004, -.004)[1]
     ok = [bokW(o['p'], .02) for o in okna] + [lambda p: np.where(p[:, 2] < zsz['X'][1], przW(zsz['p'])(p), -.12)] + ([lambda p: np.where(p[:, 2] > D['szT']['X'][0], przW(D['szT']['p'])(p), -.12)] if 'szT' in D else []) + ([lambda p: np.where(p[:, 2] > kp['szT']['X'][0], przW(kp['szT']['p'])(p), -.12)] if 'szT' in kp else []) + [F.lampy['lampaP'][0], F.lampy['lampaT'][0]]
     for f in ok: q = q.tnij(f, .0)[1]
-    q = q.tnij(lambda p: np.max([.026 - np.abs(g(p)) for g in gr], 0), 0.)[0]; pl('kad', q, 'lak', off=-.013, r=.002, glab=.012, wreg=1)
+    q = q.tnij(lambda p: np.max([.026 - np.abs(g(p)) for g in gr], 0), 0.)[0]; pl('kad', q, 'lak', off=-.007, r=.002, glab=.012, wreg=1)
     return F, P

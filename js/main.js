@@ -8,11 +8,21 @@ import { Projekt } from './projekt.js';
 import { Ui } from './ui.js';
 import { D } from './dzwiek.js';
 import { mow, poziomGlosu, cisza } from './glosy.js';
+import { Siec, odbierzAuto } from './siec.js';
 import * as MA from './auto/auto3d.js';
 const rod = document.getElementById('ui'), st = document.getElementById('start'), dot = matchMedia('(pointer:coarse)').matches, wczytaj = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const ust = { jakosc: dot ? 0 : 1, efekty: .8, muzyka: .45, glosy: 1, ...wczytaj('gr_ust') }; let scena = null, gar = null, laduje = false, ost = performance.now(), kl = 0;
 const zapU = () => { try { localStorage.setItem('gr_ust', JSON.stringify(ust)); } catch { } };
 const ak = { ust, garaz: () => gar, pokaz: a => pokaz(a), wyscig, miasto, projekt, przebuduj: e => garaz(e), nowe(t) { const a = noweAuto(t); for (const k in a.stan) a.stan[k] = .95; g.G.auta.push(a); g.G.akt = g.G.auta.length - 1; g.zapisz(); pokaz(a); }, ustaw(k, v) { ust[k] = v; zapU(); if (k === 'jakosc') { ustawJakosc(v); garaz(); } else D.glosnosc(ust); }, reset() { localStorage.removeItem('gratrace1'); location.reload(); } };
+const siec = new Siec({ zmiana() { if (ui.ekran === 'online') ui.rys(); }, blad: t => ui.info(t), okrzyk: (k, t) => ui.info(`${k}: ${t}`), laduj: m => online(m) }); ak.siec = siec;
+async function online(m) {
+  if (!gar || laduje || ui.zajete) { siec.slij({ t: 'poddaj' }); return ui.info('Wyścig ruszył bez Ciebie, bo masz ręce w robocie.'); }
+  try {
+    await zaslona(); await sprzataj(); const ja = m.gracze.findIndex(q => q.id === siec.ja), moj = structuredClone(g.autoG()), ryw = m.gracze.filter(q => q.id !== siec.ja).map(q => ({ sid: q.id, imie: String(q.imie).slice(0, 16), stan: odbierzAuto(q.auto) }));
+    await MA.wczytajModele?.([...new Set([moj, ...ryw.map(q => q.stan)].map(a => a.typ))]); const s = new Wyscig({ ...m.ust, n: 'Online', gracz: moj, rywale: ryw, miejsce: Math.max(0, ja), siec, gadzety: {}, ui: rod }); siec.wyscig = s; await s.start(); s.rysuj(); scena = s; laduje = false; odslon();
+    if (!siec.P) s.siecZerwana(); else if (siec.wyn) s.zSieci(siec.wyn); else siec.slij({ t: 'wczytane' }); const x = await s.koniec; if (x.wyniki) { g.osiag('start'); await ui.wynikOnline(x.wyniki, siec.ja ?? m.gracze[ja]?.id); } await garaz('online');
+  } catch (x) { siec.rozlacz(); blad(x); }
+}
 const ui = new Ui(rod, ak); g.przyOsiagnieciu(o => { ui.puchar(o); gar?.g.gablota?.ustaw(g.gablota()); });
 rod.addEventListener('input', e => { const k = e.target.dataset?.u; if (k) { ust[k] = +e.target.value; zapU(); D.glosnosc(ust); } });
 function zaslona(t) { st.hidden = false; st.style.opacity = 1; st.innerHTML = `<h1>Garaż Tycon</h1><p>${ui && g.T ? g.los(g.T.SZRANKI.ladowanie) : ''}</p>`; return new Promise(r => setTimeout(r, 60)); }
@@ -26,10 +36,10 @@ async function miasto(noc) { try { await zaslona(); await sprzataj(); await MA.w
 async function projekt(dz) { try { await zaslona(); await sprzataj(); const s = new Projekt({ ui: rod, lokal: g.G.siec.find(l => l.dz === dz), info: t => ui.info(t), kto: (t, i) => ui['a_' + t](i) }); await s.start(); scena = s; laduje = false; odslon(); await s.koniec; g.zapisz(); await garaz('siec'); } catch (x) { blad(x); } }
 function petla(t) { requestAnimationFrame(petla); const dt = Math.min(.05, (t - ost) / 1000); ost = t; if (!scena || laduje) return; try { scena.krok(dt); if (!window.bezObrazu) scena.rysuj(); kl++; } catch (e) { scena = null; blad(e); } }
 async function menu() {
-  startObrazu(document.getElementById('gl')); ustawJakosc(ust.jakosc); const ma = g.jestZapis(); st.innerHTML = `<h1>Garaż Tycon</h1><p class="pod">Zbuduj swój autobiznes</p><div class="m-prz">${ma ? '<button class="gl" data-m="d">Wracam do warsztatu</button>' : ''}<button class="${ma ? '' : 'gl'}" data-m="n">${ma ? 'Nowa gra' : 'Odpalamy'}</button></div>`; if (/nowa/.test(location.hash)) return gra('n'); if (/dalej/.test(location.hash) && ma) return gra('d');
+  startObrazu(document.getElementById('gl')); ustawJakosc(ust.jakosc); const ma = g.jestZapis(); st.innerHTML = `<h1>Garaż Tycon</h1><p class="pod">Zbuduj swój autobiznes</p><div class="m-prz">${ma ? '<button class="gl" data-m="d">Wracam do warsztatu</button>' : ''}<button class="${ma ? '' : 'gl'}" data-m="n">${ma ? 'Nowa gra' : 'Odpalamy'}</button></div>`; if (/nowa/.test(location.hash)) return gra('n'); if (/dalej/.test(location.hash) && ma) return gra('d'); const zap = /pokoj=([A-Z0-9]{5})/i.exec(location.hash); if (zap) st.querySelector('.pod').textContent = 'Masz zaproszenie do wyścigu. Odpal grę, a wejdziesz do pokoju ' + zap[1].toUpperCase() + '.';
   let pyt = false; st.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'n' && ma && !pyt) { pyt = true; b.textContent = 'Na pewno? Stary zapis zniknie'; return; } gra(b.dataset.m); };
 }
-async function gra(m) { st.onclick = null; try { D.start(); D.glosnosc(ust); } catch { } if (m === 'd') g.wczytaj(); if (!g.G) g.nowaGra(); requestAnimationFrame(petla); await garaz('zlecenia'); ui.mietek(g.G.dzien === 1 ? g.T.MIETEK.samouczek.garaz : g.los(g.T.MIETEK.start)); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { cisza(); if (scena instanceof Wyscig && !scena.stop && scena.faza !== 'koniec') scena.pauza(); } });
+async function gra(m) { st.onclick = null; try { D.start(); D.glosnosc(ust); } catch { } if (m === 'd') g.wczytaj(); if (!g.G) g.nowaGra(); requestAnimationFrame(petla); await garaz('zlecenia'); const zap = /pokoj=([A-Z0-9]{5})/i.exec(location.hash); if (zap) { history.replaceState(null, '', location.pathname + location.search); ui.kodP = zap[1].toUpperCase(); ui.a_ekran('online'); return; } ui.mietek(g.G.dzien === 1 ? g.T.MIETEK.samouczek.garaz : g.los(g.T.MIETEK.start)); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cisza(); if (scena instanceof Wyscig && !scena.o.siec && !scena.stop && scena.faza !== 'koniec') scena.pauza(); } });
 window.gra = { g, ui, ak, get scena() { return scena; }, get klatki() { return kl; }, O }; menu().catch(blad);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => { });

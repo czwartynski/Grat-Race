@@ -121,8 +121,11 @@ class Skora:
     def rob(s, blad, maxk=.09):
         """upraszcza z zachowaniem kształtu (błąd w metrach), dzieli za długie krawędzie"""
         if not len(s.T): return s
-        V, T = s.V, s.T.astype(np.uint32); L = np.ptp(V, axis=0).max(); N = s.F.norm(V); wy = np.empty(T.size, np.uint32)
-        n = mo.simplify_with_attributes(wy, T.ravel(), V.astype(np.float32), N.astype(np.float32), A([8 * blad / L] * 3, np.float32), None, target_index_count=60, target_error=float(blad / max(L, 1e-6)))
+        _, a, b = np.unique(np.round(s.V / .0004).astype(np.int64), axis=0, return_index=True, return_inverse=True); V = s.V[a]; T = b.ravel()[s.T]; T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])].astype(np.uint32)   # spaw: bez tego krawędzie cięcia blokują upraszczanie
+        if not len(T): return s
+        L = np.ptp(V, axis=0).max(); N = s.F.norm(V); wy = np.empty(T.size, np.uint32)
+        n = mo.simplify_with_attributes(wy, T.ravel(), V.astype(np.float32), N.astype(np.float32), A([min(8, .02 / blad) * blad / L] * 3, np.float32), None, target_index_count=6, target_error=float(blad / max(L, 1e-6)))
+        if not (n if isinstance(n, int) else n[0]): return s
         q = Skora(V, wy[:n if isinstance(n, int) else n[0]].reshape(-1, 3).astype(int), s.F)
         for _ in range(5):
             if not dziel(q, maxk): break
@@ -133,6 +136,14 @@ class Skora:
 
 def uprosc(V, T, blad):                  # zwykłe uproszczenie siatki spoza pola F
     L = np.ptp(V, axis=0).max(); w = np.empty(T.size, np.uint32); n = mo.simplify_with_attributes(w, T.ravel().astype(np.uint32), V.astype(np.float32), V.astype(np.float32), np.zeros(3, np.float32), None, target_index_count=60, target_error=float(blad / L)); T = w[:n].reshape(-1, 3).astype(int); u, i = np.unique(T, return_inverse=True); return V[u], i.reshape(-1, 3)
+
+def odchudz(d, blad):
+    """uproszczenie gotowej bryły (V, N, m, T) z zachowaniem normalnych i granic materiałów"""
+    V, N, m, T = d; w = []
+    for k in np.unique(m):
+        t = T[m[T[:, 0]] == k]; u, i = np.unique(t, return_inverse=True); v = V[u].astype(np.float32); L = float(np.ptp(v, axis=0).max()); i = i.ravel().astype(np.uint32); o = np.empty(i.size, np.uint32)
+        n = mo.simplify_with_attributes(o, i, v, N[u].astype(np.float32), A([blad * .5 / L] * 3, np.float32), None, target_index_count=12, target_error=float(blad / L)); n = n if isinstance(n, int) else n[0]; w.append(u[o[:n].reshape(-1, 3).astype(int)])
+    T = np.concatenate(w); u, i = np.unique(T, return_inverse=True); return V[u], N[u], m[u], i.reshape(-1, 3)
 
 def dziel(q, maxk):
     V, T = q.V, q.T; e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); u, i = np.unique(np.sort(e, 1), axis=0, return_inverse=True); i = i.reshape(3, -1).T; d = np.linalg.norm(V[u[:, 0]] - V[u[:, 1]], axis=1) > maxk
@@ -191,10 +202,12 @@ def wstaw(B, V, T, m, poz=(0, 0, 0), R=None, kat=38):
     V = np.asarray(V, float); V = V if R is None else V @ R.T; V, N, T = normalne(V + A(poz), T, kat); B.dodaj(V, N, T, m)
 def krata(P, zu=False, zv=False):        # P[i][j] -> trójkąty siatki parametrycznej
     P = np.asarray(P, float); a, b = P.shape[:2]; i, j = np.meshgrid(np.arange(a - (not zu)), np.arange(b - (not zv)), indexing='ij'); i, j = i.ravel(), j.ravel(); q = lambda i, j: (i % a) * b + j % b; return P.reshape(-1, 3), np.concatenate([np.stack([q(i, j), q(i + 1, j), q(i + 1, j + 1)], 1), np.stack([q(i, j), q(i + 1, j + 1), q(i, j + 1)], 1)])
+UST = dict(seg=9)                        # ograniczenie zaokrągleń skrzynek przy niższych LOD
 def pudlo(B, m, sx, sy, sX, poz, R=None, r=.02, seg=2, wyp=0.):
     """skrzynka z zaokrąglonymi krawędziami; wyp = wypukłość ścian"""
-    r = min(r, sx * .49, sy * .49, sX * .49); s = A([sx, sy, sX]) / 2; V, T, n = [], [], 0
+    seg = min(seg, UST['seg']); r = min(r, sx * .49, sy * .49, sX * .49); s = A([sx, sy, sX]) / 2; V, T, n = [], [], 0
     li = [np.concatenate([-(h - r) - r * np.cos(np.linspace(0, np.pi / 2, seg + 1))[0:], (h - r) + r * np.sin(np.linspace(0, np.pi / 2, seg + 1))]) for h in s]
+    if not seg: li, r = [A([-h, h]) for h in s], 1e-7
     for ax in range(3):
         b, c = (ax + 1) % 3, (ax + 2) % 3
         for z in (-1, 1):

@@ -50,6 +50,8 @@ const TYPY = {
   diesel:  { z: rowno(4, [1, .78, .9, .74]), obr: [850, 2000, 3800], ton: 74, zan: .28, szum: .3, klekot: 1, rez: [[110, 2.5, 1], [330, 3, .55], [900, 2, .25]], lp: 2600, red: 4800, gl: .9 },
   wankel:  { z: rowno(4, [1, .93, .98, .9]), obr: [1100, 3800, 7800], ton: 150, zan: .55, szum: .6, brap: 1, rez: [[220, 2, .7], [760, 4, .8], [2100, 3, .5]], lp: 5600, red: 9200, gl: .85 },
   maluch:  { z: [[0, 1], [.5, .72]], obr: [950, 2400, 4400], ton: 78, zan: .22, szum: .45, klekot: .35, rez: [[95, 3, 1], [300, 4, .7], [1300, 3, .25]], lp: 3400, red: 5200, gl: .85 },
+  // dwusuw: zapłon co obrót na cylinder, suche terkotanie i dzwoniący wydech
+  dwusuw:  { z: rowno(6, [1, .62, .88, .7, .95, .58]), drz: .02, obr: [900, 2300, 4200], ton: 104, zan: .3, szum: .5, klekot: .3, brap: .5, rez: [[160, 4, 1], [520, 5, .8], [1500, 3, .35]], lp: 3800, red: 4900, gl: .85 },
   hybryda: { z: rowno(4, [.9, .86, .9, .84]), obr: [1100, 2400, 4200], ton: 80, zan: .4, szum: .2, rez: [[130, 2, .8], [380, 2, .3]], lp: 1500, red: 5200, gl: .5, wycie: 1 },
   v6:      { z: rowno(6, [1, .88, .95, .9, .97, .86]), obr: [800, 2700, 5200], ton: 98, zan: .42, szum: .3, rez: [[125, 2.5, .9], [480, 3.5, .65], [1350, 2.5, .3]], lp: 3800, red: 6500, gl: .9 },
   // płaski wał krzyżowy: nierówny rozkład między bankami daje bulgot

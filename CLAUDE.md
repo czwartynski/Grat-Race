@@ -49,7 +49,7 @@ Metry, Y w górę. Auto: przód = +Z lokalnie, LEWA strona = +X. Kurs `yaw` = gr
 
 ## Auta specjalne i gadżety (projekty WŁASNE, nie kopie aut z filmów i seriali)
 - `zenek` – ZENEK 3000 (Zautomatyzowany Elektroniczny Nadzorca Eksploatacji Kół): gadające klinowe supercoupe, grafitowo-turkusowe, z przodu bursztynowy korektor dźwięku skaczący w rytm mowy (nie czerwony skaner). Zrzędliwy, uprzejmy, zakochany w przeglądach. Gadżet: turbo-skok.
-- `karawan` – Krążownik „Baronowa '66": długi czterodrzwiowy krążownik, głęboka śliwka z kremowym dachem, V8. Bagażnik gadżetów na duchy usterek: sól pod koła rywali, detektor duchów (ukryte usterki), kaseciak na doping.
+- `karawan` – Krążownik „Baronowa 666": długi czterodrzwiowy krążownik, głęboka śliwka z kremowym dachem, V8. Bagażnik gadżetów na duchy usterek: sól pod koła rywali, detektor duchów (ukryte usterki), kaseciak na doping.
 - Gadżety w wyścigu (dowolne auto, kupowane): sol, skok, kaseta, olej, golebie, magnes. W garażu: detektor.
 Bez cytatów, imion i rekwizytów z istniejących seriali; żadnych tekstów istniejących piosenek.
 
@@ -79,6 +79,8 @@ Zanim zmiany trafią na GitHuba: `recenzent`; po zmianie kodu gry: `tester`.
 - gra.js nie zna DOM (testy w node): ROBOTY, USLUGI i marże, SEGMENTY klientów, PULAP poziomu, DZ (czynsze), MISJE, AGENCI, koperta, fuszerka, ruch() w ciągu dnia, OSIAG. Kolejka komunikatów dla ui: `zdarz`.
 - Pliki: obraz.js (renderer i efekty), czastki.js, sterowanie.js, hud.js, minigry.js, tasma.js, ikony.js, teksty3.js. `node narzedzia/sw.mjs` odświeża sw.js przed publikacją.
 - plan.js: projekt serwisu bez DOM (DZIALKA, POKOJE, SPRZETY, `ocena(plan, poziom)` -> stanowiska, parking, tempo, komfort, socjal, prestiż, uwagi; `gotowy(poziom)`). projekt.js: scena 3D projektanta (jak Garaz: start/krok/rysuj/usun, `koniec` = Promise). Każdy lokal w G.siec ma `plan` i `rec`.
-- gra.js, dalsze układy: rynek (ZRODLA, OGLEDZINY, WADY, negocjuj), SPRZET i PODNOSNIKI, kadry (oczekiwania, wtyka, kadryNoca), wiedza szefa (DZIEDZINY, intuicja, kurs), DZIUPLE (Gruz Drajwe itd., szkolenia elementu), karta klienta (cechyKl, pogawedka), chwilaCiszy, stowka.
+- gra.js, dalsze układy: rynek (ZRODLA, OGLEDZINY, WADY, negocjuj), SPRZET i PODNOSNIKI, kadry (oczekiwania, wtyka, kadryNoca), wiedza szefa (DZIEDZINY, intuicja, kurs), DZIUPLE (Gruz Drajwer itd., szkolenia elementu), karta klienta (cechyKl, pogawedka), chwilaCiszy, stowka.
 - Testy: `node narzedzia/test_gra.mjs`, `test_plan.mjs`, `test_fizyka.mjs`, a w przeglądarce `node narzedzia/test_przeplyw.cjs PORT a|b|c|d|e` (równolegle, każdy do ok. minuty).
 - Gra jest darmowa (decyzja właściciela): żadnych reklam, płatności za prawdziwe pieniądze ani kont.
+- odbudowa.js (bez DOM): ETAPY odbudowy (`a.odb = {etap, jak, kon, ocena}`), STYLE projektanta (`a.styl`), `wCzesciach(a)` blokuje wyjazd, SKP i sprzedaż. `klasaAuta(typ)` w dane.js: bieda / zwykle / biznes. Flagi AUTA: luks, duzy (autobus, laweta: tylko ruch miejski), dwoje; KSZT: paka (pickup, laweta), zapas, slupy, zdl, dachY.
+- Online: serwer/online.mjs (pokoje WebSocket + pliki, bez zależności, sam mierzy czas i ustala wyniki), js/siec.js (`Siec`, `odbierzAuto` filtruje cudze dane), w wyscig.js auta `zdalny` (`zdalne`, `zSieci`, `nadaj` 18 razy na s). Każdy liczy fizykę własnego auta; online jedzie kopia auta, bez pieniędzy, gadżetów i pauzy. Testy: `node narzedzia/test_online.mjs`, `node narzedzia/test_online_gra.cjs PORT tor|derby [zrzut.jpg]`.

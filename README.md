@@ -12,7 +12,7 @@ Gra jest darmowa: bez reklam, bez zakupów i bez zakładania konta.
 
 ## Uruchomienie u siebie
 
-Gra to zwykłe pliki statyczne, bez budowania i bez serwera aplikacji.
+Gra to zwykłe pliki statyczne, bez budowania. Serwer jest potrzebny tylko do gry online.
 
 ```bash
 node narzedzia/serwer.mjs 8080
@@ -31,6 +31,32 @@ node narzedzia/sw.mjs
 ```
 
 Zapis gry leży w przeglądarce gracza (localStorage).
+
+## Gra online ze znajomymi
+
+Solo wystarczą pliki. Do wyścigów na żywo potrzebny jest mały serwer (Node 18 lub nowszy, bez instalowania dodatków), który podaje też samą grę:
+
+```bash
+node serwer/online.mjs 8080
+```
+
+W grze: Wyścigi, Online ze znajomymi, Załóż nowy pokój, Kopiuj zaproszenie. Do sześciu osób w pokoju: tor, miasto, ćwierć mili (dwie osoby) i derby.
+
+Na publicznym adresie ustaw przed nim HTTPS, na przykład w nginx:
+
+```nginx
+location / {
+  proxy_pass http://127.0.0.1:8080;
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection "upgrade";
+}
+```
+
+Jeśli pliki gry leżą gdzie indziej niż serwer, wpisz jego adres w `index.html` (`<meta name="serwer-online" content="https://adres/online">`), a adres strony podaj serwerowi w zmiennej `ONLINE_ORIGIN`.
+
+Serwer niczego nie zapisuje: pokoje i ksywki znikają, gdy wyjdzie ostatni gracz.
 
 ## Sterowanie w wyścigu
 

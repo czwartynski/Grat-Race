@@ -8,36 +8,46 @@ from rdzen import *
 import nadwozie as nw
 from nadwozie import M, MAT, ZAM
 LICZ = []
-LOD = [dict(blad=.001, maxk=.12, pier=1), dict(blad=.005, maxk=.27, pier=1), dict(blad=.0095, maxk=.8, pier=0)]
+LOD = [dict(blad=.003, maxk=.24, pier=1), dict(blad=.009, maxk=.45, pier=0), dict(blad=.012, maxk=.9, pier=0)]
 
 def odbij(d): V, N, m, T, a = d; m = m.copy(); [m.__setitem__(d[2] == k, v) for k, v in ZAM.items()]; return V * [-1, 1, 1], N * [-1, 1, 1], m, T[:, ::-1], a
 def zlacz(L): L = [q for q in L if q is not None]; b = np.cumsum([0] + [len(q[0]) for q in L[:-1]]); return tuple(np.concatenate([q[i] + (b[j] if i == 3 else 0) for j, q in enumerate(L)]) for i in range(5)) if L else None
 
+def ramka(sk, D, XO, gl_):
+    """X(x, y) tła lampy: wielomian dopasowany do szyby, cofnięty o co najmniej gl_/3, z podejściem do pierścieni reflektorów"""
+    V = sk.V; xo, yo = V[:, 0].mean(), V[:, 1].mean(); b = lambda x, y: np.stack([1 + 0 * x, x - xo, y - yo, (x - xo) ** 2, (x - xo) * (y - yo), (y - yo) ** 2, (x - xo) ** 3], 1); k = np.linalg.lstsq(b(V[:, 0], V[:, 1]), V[:, 2], rcond=None)[0]; od = (V[:, 2] - b(V[:, 0], V[:, 1]) @ k).max() + gl_ / 3
+    def f(x, y):
+        X = b(x, y) @ k + od; q, w = 0, 1e-6
+        for a, c, r, _ in D['lampaP']['odb']: d = np.hypot(x - a, y - c); m = 1 - gl(d, r * 1.12, r * 1.6); q = q + m * XO[(a, c)]; w = w + m
+        t = np.minimum(w, 1); return X * (1 - t) + q / w * t
+    return f
+
 def zloz(D, F, P, l):
     """części -> {nazwa: (Bryly połówki, Bryly całości)}"""
     from osprzet import Sonda, rantOdb; S = Sonda(F, D); XO = {(x, y): rantOdb(S, x, y, r) for x, y, r, _ in D['lampaP']['odb']}
-    C = {}; cz = lambda n: C.setdefault(n, (Bryly(), Bryly())); q = LOD[l]
+    C = {}; cz = lambda n: C.setdefault(n, (Bryly(), Bryly())); q = dict(LOD[l]); q['blad'] *= D.get('luz', 1); q['maxk'] *= D.get('luz', 1)
     for p in P:
-        if l and p.get('wreg'): continue
         o = {k: p[k] for k in ('off', 'r', 'glab', 'tyl') if p.get(k) is not None}; s = p['sk'].rob(q['blad'] * (3 if p.get('wreg') or p['m'] in (M['czern'],) else 1), q['maxk']); B = cz(p['cz'])[0]
-        if 'jama' in p:                    # ścianki wnęki lampy
+        if 'jama' in p:                    # ścianki wnęki lampy: od szyby do ramki
             if l == 2: plyta(B, s, M['swP2'], glab=0); continue
-            e = s.brzeg(); u, i = np.unique(e, return_inverse=True); i = i.reshape(-1, 2); V = s.V[u]; n = len(u); wstaw(B, np.concatenate([V, V + [0, 0, p['jama']]]), np.concatenate([np.stack([i[:, 0], i[:, 1], i[:, 0] + n], 1), np.stack([i[:, 1], i[:, 1] + n, i[:, 0] + n], 1)]), p['m'], kat=60); continue
-        if 'oprawa' in p:                  # tło lampy: wychodzi do przodu wokół odbłyśników
+            fX = ramka(p['sk'], D, XO, p['jama']); e = s.brzeg(); u, i = np.unique(e, return_inverse=True); i = i.reshape(-1, 2); V = s.V[u]; n = len(u); W = V.copy(); W[:, 2] = np.maximum(fX(V[:, 0], V[:, 1]), V[:, 2] + .002); wstaw(B, np.concatenate([V, W]), np.concatenate([np.stack([i[:, 0], i[:, 1], i[:, 0] + n], 1), np.stack([i[:, 1], i[:, 1] + n, i[:, 0] + n], 1)]), M[D['lampaP'].get('tlo', 'odbl2')], kat=60); continue
+        if 'oprawa' in p:                  # tło lampy z dokładnymi normalnymi (bez pofalowań)
             if l == 2: continue
-            s = p['sk'] if l < 1 else p['sk'].rob(q['blad'], .04); V = s.V.copy(); X = V[:, 2] + p['oprawa']
-            for x, y, r, _ in D['lampaP']['odb']: Xc = XO[(x, y)]; w = 1 - gl(np.hypot(V[:, 0] - x, V[:, 1] - y), r * 1.12, r * 1.75); X = X * (1 - w) + Xc * w
-            V[:, 2] = np.maximum(X, V[:, 2] + .006); V, t = uprosc(V, s.T, .001 + .003 * l); wstaw(B, V, t, p['m'], kat=60); continue
+            fX = ramka(p['sk'], D, XO, p['oprawa']); s = p['sk'].rob([.0012, .004][l], .1); x, y = s.V[:, 0], s.V[:, 1]; X = fX(x, y); h = .0015; N = np.stack([(fX(x + h, y) - fX(x - h, y)) / (2 * h), (fX(x, y + h) - fX(x, y - h)) / (2 * h), 0 * x - 1], 1); N /= np.linalg.norm(N, axis=1)[:, None]; B.dodaj(np.stack([x, y, X], 1), N, s.T, p['m']); continue
         if l == 2 and p['cz'] == 'klosz': continue
-        t = (o.pop('tyl', None) if not (l and p.get('tyl') and p['tyl'][0] < .015) else o.pop('tyl') and None) or ((.027, M['wn']) if p.get('wreg') and l < 1 else None)
+        t = (o.pop('tyl', None) if not (l and p.get('tyl') and p['tyl'][0] < .015) else o.pop('tyl') and None) or None
         if t and l < 2:
-            w = p['sk'].rob(q['blad'] * (5 if t[0] > .015 else 2), q['maxk'] * 2.5 if t[0] > .015 else q['maxk']); N = F.norm(w.V); mt = np.where(w.V[:, 1] < F.pas(w.V[:, 2]) - .01, M['wn'], t[1]).astype(np.uint8) if t[1] == M['wnj'] else t[1]; B.dodaj(w.V - N * t[0], -N, w.T[:, ::-1], mt)
+            w = p['sk'].rob(q['blad'] * (4 if t[0] > .015 else 2), q['maxk'] * 2.5 if t[0] > .015 else q['maxk']); N = F.norm(w.V); mt = np.where(w.V[:, 1] < F.pas(w.V[:, 2]) - .01, M['wn'], t[1]).astype(np.uint8) if t[1] == M['wnj'] else t[1]; B.dodaj(w.V - N * t[0], -N, w.T[:, ::-1], mt)
             if t[0] > .02 and not p.get('wreg'):         # tapicerka zachodzi na rant blachy
                 e = w.brzeg(); u, i = np.unique(e, return_inverse=True); i = i.reshape(-1, 2); n = len(u); o['glab'] = .013; wstaw(B, np.concatenate([w.V[u] - N[u] * t[0], w.V[u] - N[u] * .012]), np.concatenate([np.stack([i[:, 0], i[:, 1], i[:, 0] + n], 1), np.stack([i[:, 1], i[:, 1] + n, i[:, 0] + n], 1)]), t[1], kat=60)
-        if l == 2 and o.get('glab'): o['glab'] = min(o['glab'], .012)
-        n0 = sum(map(len, B.T)); plyta(B, s, p['m'], pier=min(q['pier'], 1) if (p.get('wreg') or p['m'] not in (M['lak'], M['plast'], M['chrom'])) else q['pier'], **o); LICZ.append((sum(map(len, B.T)) - n0, len(s.T), p['cz'], p['m'], bool(p.get('wreg'))))
-    try: import osprzet; osprzet.dodaj(D, F, cz, l)
-    except ModuleNotFoundError: pass
+        if l and o.get('glab'): o['glab'] = min(o['glab'], .014) if l < 2 else 0
+        if l > 1 and p.get('wreg'): o['off'] = -.014
+        n0 = sum(map(len, B.T)); plyta(B, s, p['m'], pier=min(q['pier'], 1) if (p.get('wreg') or p['m'] not in (M['lak'], M['plast'], M['chrom'])) else q['pier'], **o); LICZ.append((l, sum(map(len, B.T)) - n0, len(s.T), p['cz'], p['m'], bool(p.get('wreg'))))
+    import osprzet; C2 = {}; osprzet.dodaj(D, F, lambda n: C2.setdefault(n, (Bryly(), Bryly())), l)
+    for k, pc in C2.items():
+        for i, B in enumerate(pc):
+            d = B.dane()
+            if d is not None: d = odchudz(d, [.004, .016, .03][l]); cz(k)[i].dodaj(d[0], d[1], d[3], d[2])
     return C
 
 SZYBY = ('szyby', 'klosz', 'drzwiP_s', 'drzwiT_s', 'klapa_s')
@@ -72,7 +82,7 @@ def ao(C, D, n=40, zas=.55):
                     if h is not None: s += 1 - (h / zas) ** 1.0 * .75
                     elif r[1] < 0 and o[1] / -r[1] < 1.2: s += .4 * (1 - o[1] / -r[1] / 1.2)
                 a[j] = 1 - s / n
-            jas = np.isin(d[2], [M[q] for q in ('odbl', 'odbl2', 'odblS', 'kJL', 'swP', 'chrom', 'swT', 'swW', 'kierL')]); w[k].append(np.where(jas, .7 + .3 * kl(a * 1.3, 0, 1), kl(a * 1.06, .06, 1)))
+            jas = np.isin(d[2], [M[q] for q in ('odbl', 'odbl2', 'odblS', 'kJL', 'swP', 'chrom', 'swT', 'swW', 'kierL')]); w[k].append(np.where(jas, .7 + .3 * kl(a * 1.3, 0, 1), np.where((d[2] == M['lak']), kl(.34 + .7 * a, 0, 1), kl(a * 1.06, .06, 1))))
     return w
 
 def zapisz(D, F, lody, plik):
@@ -114,7 +124,7 @@ def main():
                 elif k.endswith('_x'): W[baza] = zlacz([W.get(baza), p, odbij(p) if p else None, c])
                 else: W[k] = zlacz([p, odbij(p) if p else None, c])
             lody.append(W); print('  lod', l, round(time.time() - t0, 1), 's')
-        if '--licz' in a: [print('   ', q) for q in sorted(LICZ, reverse=True)[:24]]
+        if '--licz' in a: [print('   ', q) for q in sorted(LICZ, key=lambda q: (q[0], -q[1])) if q[1] > [500, 200, 80][q[0]]]
         zapisz(D, F, lody, os.path.join(KAT, '..', '..', 'modele', typ + '.bin'))
 
 def tablice(D, F):

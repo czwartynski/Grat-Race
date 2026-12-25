@@ -22,15 +22,16 @@ export class Zlep {
   mt(m) { this.c.push(...m.k); this.a.push(m.r, m.m, m.cc, m.lak); this.s.push(m.sw); }
   box(m, sx, sy, sz, pos, rot) { return this.add(new THREE.BoxGeometry(sx, sy, sz), m, pos, rot); }
   obl(m, sx, sy, sz, pos, rot, r = .04, seg = 4) { return this.add(new RoundedBoxGeometry(sx, sy, sz, seg, Math.min(r, sx * .49, sy * .49, sz * .49)), m, pos, rot); }
-  cyl(m, r1, r2, h, pos, rot, seg = 16) { return this.add(new THREE.CylinderGeometry(r1, r2, h, seg), m, pos, rot); }
-  kula(m, r, pos, skala, seg = 14) { return this.add(new THREE.SphereGeometry(r, seg, seg * .7 | 0), m, pos, null, skala); }
-  rura(m, pkt, r, seg = 24, rad = 7) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pkt.map(q => new THREE.Vector3(...q))), seg, r, rad), m); }
+  cyl(m, r1, r2, h, pos, rot, seg = 16) { seg = Math.max(5, seg * Zlep.q | 0); return this.add(new THREE.CylinderGeometry(r1, r2, h, seg), m, pos, rot); }
+  kula(m, r, pos, skala, seg = 14) { seg = Math.max(6, seg * Zlep.q | 0); return this.add(new THREE.SphereGeometry(r, seg, seg * .7 | 0), m, pos, null, skala); }
+  rura(m, pkt, r, seg = 24, rad = 7) { if (Zlep.q < 1) { seg = Math.max(3, seg * Zlep.q | 0); rad = Math.max(4, rad * Zlep.q | 0); } return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pkt.map(q => new THREE.Vector3(...q))), seg, r, rad), m); }
   geo() {
     if (!this.i.length) return null; const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aM', new THREE.Float32BufferAttribute(this.a, 4)); g.setAttribute('aS', new THREE.Float32BufferAttribute(this.s, 1)); g.setIndex(this.i); return g;
   }
 }
+Zlep.q = 1;   // gęstość walców i rur (silnik w niższych LOD)
 /* wspólny materiał: jeden shader na całe auto. u – uniformy konkretnego egzemplarza */
 export function noweU(o = {}) { return { uLak: { value: new THREE.Color('#888') }, uDach: { value: new THREE.Vector4(1, 1, 1, 0) }, uBrud: { value: 0 }, uPaski: { value: 0 }, uPas: { value: new THREE.Color('#f4f1e6') }, uSw: { value: new Float32Array(8) }, uPol: { value: 0 }, uMat: { value: 0 }, uKor: { value: new Float32Array(8) }, ...o }; }
 export function matAuta(u, o = {}) {

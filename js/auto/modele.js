@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { AUTA } from '../dane.js';
 import { KSZT } from './ksztalty.js';
-export const MODELE = ['c5', 'thalia', 'infiniti', 'maybach'];                       // typy, które mają plik w modele/
+export const MODELE = ['c5', 'thalia', 'infiniti', 'maybach', 'golf', 'passat', 'rx8', 'mazda6'];                       // typy, które mają plik w modele/
 const pam = new Map(), wToku = new Map();
 /* wczytuje modele podanych typów (bez argumentu: wszystkie). Brak pliku nigdy nie blokuje gry. */
 export async function wczytajModele(typy = MODELE) { await Promise.all([...new Set(typy)].filter(t => MODELE.includes(t)).map(t => { if (!wToku.has(t)) wToku.set(t, wczytaj(t)); return wToku.get(t); })); }

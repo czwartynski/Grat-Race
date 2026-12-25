@@ -18,17 +18,17 @@ class Sonda:
 def rantOdb(S, x, y, r): return max(S.Xp(x + r * np.cos(a), y + r * np.sin(a)) for a in np.linspace(0, 6.28, 9)) + .010
 
 def dodaj(D, F, cz, l):
-    S = Sonda(F, D); q = [.7, .27, .18][l]; sg = lambda n: max(6, int(n * q)); W, L, H, R, ra, aF, aR = D['W'], D['L'], D['H'], D['R'], D['ra'], D['fo'], D['fo'] + D['wb']; w2 = W / 2; wn = D['wnetrze']; o = D.get('osprzet', {}); T = D['track'] / 2
+    S = Sonda(F, D); q = [.55, .18, .16][l]; UST['seg'] = [2, 0, 0][l]; sg = lambda n: max(6, int(n * q)); W, L, H, R, ra, aF, aR = D['W'], D['L'], D['H'], D['R'], D['ra'], D['fo'], D['fo'] + D['wb']; w2 = W / 2; wn = D['wnetrze']; o = D.get('osprzet', {}); T = D['track'] / 2
     K, k2 = cz('kad'); rs, rc = cz('res'); wp, wc = cz('wn')
     # --- lampy przednie: reflektory paraboliczne z pierścieniem, żarnikiem i osłoną
     if l < 2:
         for x, y, r, ro in D['lampaP']['odb']:
             X = rantOdb(S, x, y, r); os_ = A([.0, 0, 1.]); po = A([x, y, X]); m = M['odblS'] if ro != 'kier' else M['kJL']
-            toczone(K, m, [(r * 1.0, -.002), (r * .97, .004), (r * .86, r * .28), (r * .66, r * .55), (r * .38, r * .74), (r * .14, r * .82), (0, r * .83)][::-1], po, os_, sg(32), 60)
-            toczone(K, M['chrom'], [(r * .985, -.001), (r * 1.0, -.005), (r * 1.06, -.006), (r * 1.11, -.002), (r * 1.13, .01), (r * 1.13, r * .9)], po, os_, sg(32), 50)
+            toczone(K, m, [(r * 1.0, -.002), (r * .97, .004), (r * .86, r * .28), (r * .66, r * .55), (r * .38, r * .74), (r * .14, r * .82), (0, r * .83)][::-1], po, os_, max(10, sg(32)), 60)
+            toczone(K, M['chrom'], [(r * .985, -.001), (r * 1.0, -.005), (r * 1.06, -.006), (r * 1.11, -.002), (r * 1.13, .01), (r * 1.13, r * .9)], po, os_, max(10, sg(32)), 50)
             if ro != 'kier': bryla4(K, M['swP'], (r * .3, r * .3, r * .22), po + os_ * r * .42, seg=(sg(16), sg(12)), e1=1, e2=1)
             else: bryla4(K, M['kJL'], (r * .34, r * .34, r * .4), po + os_ * r * .4, seg=(sg(12), sg(8)), e1=1, e2=1)
-            if ro == 'soczewka': toczone(K, M['polysk'], [(r * .62, .0), (r * .58, r * .06), (r * .42, r * .0), (0, -r * .16)][::-1], po + os_ * r * .3, os_, sg(28), 60)
+            if ro == 'soczewka': toczone(K, M['polysk'], [(r * .62, .0), (r * .58, r * .06), (r * .42, r * .0), (0, -r * .16)][::-1], po + os_ * r * .3, os_, max(8, sg(24)), 60)
     # światła przeciwmgielne
     for x, y, r in o.get('mgla', []):
         X = S.Xp(x, y) + .024; po = A([x, y, X]); Z = cz('zderzakP')[0]; toczone(Z, M['chrom'], [(r * 1.0, 0), (r * 1.08, -.006), (r * 1.14, 0), (r * 1.14, .02)], po, (0.12, 0, 1), sg(26)); toczone(Z, M['odbl'], [(0, -.006), (r * .5, -.005), (r, 0)], po, (.12, 0, 1), sg(26), 60)
@@ -65,7 +65,7 @@ def dodaj(D, F, cz, l):
         V = [(xi, R, ax)] + P[0]; t = [(0, i, i + 1) for i in range(1, len(a))]; wstaw(rs, V, t, M['nadk'])
         if l < 2:
             walec(rs, M['czern'], (T - .19, R - .02, ax), (T - .09, R - .02, ax), .045, sg(12)); rura(rs, M['stal'], [(T - .1, R - .07, ax), (.35, R - .09, ax - .02), (.2, R - .06, ax - .06)], .022, 6, 6); walec(rs, M['stal'], (T - .13, R - .03, ax + .01), (T - .17, R + .30, ax + .03), .022, sg(10))
-            t = np.linspace(0, 1, 46 if l < 1 else 20); rura(rs, M['czern'], np.stack([T - .15 - .02 * t + .055 * np.cos(t * 34), R + .08 + .2 * t, ax + .015 + .055 * np.sin(t * 34)], 1), .0065, len(t) * 2, 5)
+            t = np.linspace(0, 1, 26); l or rura(rs, M['czern'], np.stack([T - .15 - .02 * t + .055 * np.cos(t * 34), R + .08 + .2 * t, ax + .015 + .055 * np.sin(t * 34)], 1), .0065, len(t) - 1, 4)
     # --- spód, progi, belki zderzaków
     yd = D['dol'][2][1]; pudlo(rc, M['czern'], 1.34, .05, aR - aF - 2 * ra - .06, (0, yd + .045, (aF + aR) / 2), None, .01, 1); pudlo(rc, M['czern'], 2 * (T - .21), .05, L - .62, (0, yd + .06, L / 2 + .02), None, .01, 1)
     X0, X1 = aF + ra + .03, aR - ra - .03; pudlo(rs, M['lak'], .13, .12, X1 - X0, (S.xb(yd + .12, 2.) - .105, yd + .085, (X0 + X1) / 2), None, .02, 1); pudlo(wp, M['wn'], .05, .17, X1 - X0 + .1, (S.xb(yd + .12, 2.) - .195, yd + .10, (X0 + X1) / 2), None, .015, 1)
@@ -78,14 +78,14 @@ def dodaj(D, F, cz, l):
         ym = lambda x, X: S.yg(x, X) - .055; xi = min(.66, T - .1); n = sg(8); Xa = np.linspace(o.get('Xbl', .62), Xs + .02, n); V, t = krata([[(xi, .3, X), (xi, ym(xi, X) - .06, X), (xi + .03, ym(xi, X) - .015, X), (xi + .09, ym(xi + .09, X) - .01, X)] for X in Xa]); wstaw(rs, V, t, M['lak'], kat=45)
         V, t = krata([[(x, .28, Xs + .03), (x, S.yg(x, Xs - .04) - .05, Xs + .03)] for x in np.linspace(-.68, .68, 9)]); wstaw(rc, V, t, M['lak']); pudlo(rc, M['czern'], 1.1, .34, .02, (0, .66, Xs + .01), None, .008, 1)
         pudlo(rc, M['czern'], .64, .34, .035, (0, .44, .19), None, .01, 1); yp_ = S.yg(0, .30) - .085; pudlo(rc, M['czern'], 2 * D['lampaP']['p'][0][1] - .01, .05, .06, (0, yp_, .28), None, .012, 1)
-        for i in range(sg(10)): pudlo(rc, M['alu'], .60, .006, .012, (0, .29 + i * .31 / sg(10), .168), None, .001, 1)
+        for i in range(sg(10)): pudlo(rc, M['alu'], .60, .006, .012, (0, .29 + i * .31 / sg(10), .168), None, .001, 0)
         for s in (-1, 1): toczone(rc, M['czern'], [(0, .03), (.045, .028), (.075, .012), (.08, .0), (.10, -.004)][::-1], (s * (T - .2), min(ym(T - .2, aF) - .035, .84), aF + .03), (0, 1, 0), sg(24)); 
         # akumulator, zbiorniczki, filtr z dolotem, serwo, bezpieczniki, węże
         yb = ym(.42, .55); pudlo(rc, M['czern'], .18, .17, .25, (.47, yb - .13, .60), None, .008, 1); pudlo(rc, M['plast'], .184, .03, .254, (.47, yb - .04, .60), None, .008, 1); walec(rc, M['czerw'], (.42, yb - .03, .52), (.42, yb - .012, .52), .011, 10); walec(rc, M['stal'], (.52, yb - .03, .52), (.52, yb - .012, .52), .011, 10); rura(rc, M['czerw'], [(.42, yb - .015, .52), (.36, yb - .02, .5), (.25, yb - .1, .56)], .008, sg(12), 6)
         bryla4(rc, M['butelka'], (.075, .085, .085), (-.5, ym(.5, .85) - .12, .86), e1=.5, e2=.5, seg=(sg(24), sg(14))); walec(rc, M['niebieski'], (-.5, ym(.5, .85) - .045, .86), (-.5, ym(.5, .85) - .012, .86), .026, sg(16)); rura(rc, M['guma'], [(-.45, ym(.5, .85) - .1, .8), (-.3, ym(.3, .7) - .1, .62), (-.12, ym(.1, .4) - .1, .28)], .017, sg(18), sg(8))
         pudlo(rc, M['plast'], .2, .14, .26, (-.47, ym(.47, .5) - .12, .50), None, .025, 2); rura(rc, M['plast'], [(-.4, ym(.4, .5) - .1, .42), (-.3, ym(.3, .35) - .08, .33), (-.12, ym(.1, .33) - .07, .32)], .03, sg(16), sg(10)); walec(rc, M['czern'], (.36, ym(.36, Xs - .1) - .12, Xs + .02), (.36, ym(.36, Xs - .1) - .12, Xs - .09), .115, sg(24)); walec(rc, M['alu'], (.36, ym(.36, Xs - .1) - .12, Xs - .09), (.36, ym(.36, Xs - .1) - .12, Xs - .2), .025, sg(12)); pudlo(rc, M['butelka'], .1, .05, .07, (.36, ym(.36, Xs - .1) - .07, Xs - .16), None, .015, 2)
         if o.get('kule'):
-            for s in (-1, 1): bryla4(rc, M['zielony'], (.058, .058, .058), (s * (T - .2), ym(T - .2, aF) - .055, aF + .03), e1=1, e2=1, seg=(sg(24), sg(14)))
+            for s in (-1, 1): bryla4(rc, M['zielony'], (.058, .058, .058), (s * (T - .2), ym(T - .2, aF) - .055, aF + .03), e1=1, e2=1, seg=(sg(18), sg(11)))
             bryla4(rc, M['zielony'], (.05, .05, .05), (.2, ym(.2, .4) - .13, .36), e1=1, e2=1, seg=(sg(20), sg(12)))
     # --- wnętrze
     yp, xs, xt, xd, yk, sz = wn['yp'], wn['xs'], wn['xt'], wn['xd'], wn['yd'], wn['sz']; hx = sz * .56; Xk = wn.get('Xk', L - .35); f1, f2 = M['tkan'], M['tkan2']
@@ -101,7 +101,7 @@ def dodaj(D, F, cz, l):
         for g in glowy:
             bryla4(B, f1, (.125, .082, .046), d(.665, -.012) + A([g, 0, 0]), Rb, .55, .6, (sg(24), sg(14)))
             if l < 1: [walec(B, M['stal'], d(.55) + A([g + e_, 0, 0]), d(.62) + A([g + e_, 0, 0]), .006, 8) for e_ in (-.045, .045)]
-    fotel(wc, hx, xs, 1, sz * .43, [0]); fotel(cz('pasazer')[1], -hx, xs, 1, sz * .43, [0]); fotel(cz('tylna')[1], 0, xt, .92, w2 - .27, [-.37, .37])
+    if l < 2: fotel(wc, hx, xs, 1, sz * .43, [0]); fotel(cz('pasazer')[1], -hx, xs, 1, sz * .43, [0]); fotel(cz('tylna')[1], 0, xt, .92, w2 - .27, [-.37, .37])
     # deska rozdzielcza: przekrój ciągnięty w poprzek, daszek zegarów, konsola
     pr = A([(xd - .33, .035), (xd - .16, .045), (xd - .02, .03), (xd + .055, -.005), (xd + .07, -.05), (xd + .05, -.10), (xd + .065, -.17), (xd + .02, -.30), (xd - .15, -.36)]); x_ = np.linspace(-1, 1, sg(44)); G = []
     for u in x_: xx = u * (w2 - .155); b = float(garb(A(xx), hx, .23)); s_ = float(garb(A(xx), 0, .20)); G.append([(xx, yk + y + b * .05 * (1 - abs(X - xd) / .4 if y > -.03 else 0) - .02 * abs(u) ** 6, X + b * .035 * (y > -.12) + s_ * .03 - .05 * u ** 4) for X, y in pr])
@@ -111,7 +111,7 @@ def dodaj(D, F, cz, l):
         pudlo(wc, M['polysk'], .2, .055, .012, (0, yk - .075, xd + .092), obrot(-.2), .006, 1); pudlo(wc, M['deska'], .21, .2, .16, (0, yk - .24, xd + .0), obrot(.12), .02, 2); [toczone(wc, M['alu'], [(0, .016), (.017, .015), (.02, 0)][::-1], (x, yk - .165, xd + .083), (0, .1, 1), sg(16)) for x in (-.06, 0, .06)]
         for x in (-.09, .09, -w2 + .26, w2 - .26): pudlo(wc, M['czern'], .12 if abs(x) < .2 else .1, .05, .012, (x, yk - .02, xd + (.095 if abs(x) < .2 else .06)), obrot(-.2), .012, 1)
         # kierownica z czterema ramionami, dźwigienki, lewarek, hamulec ręczny, pedały, lusterko, osłony
-        Rk = obrot(-.42); c = A([hx, yk + .0, xd + .27]); t = np.linspace(0, 2 * np.pi, 41)[:-1]; P = np.stack([.183 * np.cos(t), .183 * np.sin(t), 0 * t], 1) @ Rk.T + c; rura(wc, M['guma'], np.vstack([P, P[:2]]), .0155, sg(60), sg(10)); bryla4(wc, M['deska'], (.078, .066, .03), c + A([0, -.005, -.01]), Rk, .6, .6, (sg(26), sg(14)))
+        Rk = obrot(-.42); c = A([hx, yk + .0, xd + .27]); t = np.linspace(0, 2 * np.pi, 41)[:-1]; P = np.stack([.183 * np.cos(t), .183 * np.sin(t), 0 * t], 1) @ Rk.T + c; rura(wc, M['guma'], np.vstack([P, P[:2]]), .0155, sg(44), sg(10)); bryla4(wc, M['deska'], (.078, .066, .03), c + A([0, -.005, -.01]), Rk, .6, .6, (sg(26), sg(14)))
         for a in (-.35, np.pi + .35, -1.05, np.pi + 1.05): e = A([.178 * np.cos(a), .178 * np.sin(a), 0]); rura(wc, M['deska'], [c + Rk @ (e * .3) + A([0, 0, -.004]), c + Rk @ (e * .65) + A([0, 0, -.006]), c + Rk @ e], .012, 5, 6)
         rura(wc, M['deska'], [c + A([0, -.01, -.02]), (hx, yk - .06, xd + .06)], .032, 3, sg(12)); [rura(wc, M['deska'], [c + A([s_ * .04, -.0, -.05]), c + A([s_ * .15, .025, -.045])], .007, 3, 6, True) for s_ in (-1, 1)]
         rura(wc, M['guma'], [(0, yp + .1, xd + .38), (0, yp + .26, xd + .40)], .012, 4, 7); bryla4(wc, M['deska'], (.025, .032, .025), (0, yp + .28, xd + .40), e1=.9, e2=.9, seg=(sg(14), sg(10))); toczone(wc, M['guma'], [(.022, .1), (.045, .05), (.065, 0)][::-1], (0, yp + .12, xd + .38), (0, 1, 0), 14); rura(wc, M['deska'], [(0, yp + .15, xs + .08), (0, yp + .22, xs - .14)], .014, 4, 8, True)

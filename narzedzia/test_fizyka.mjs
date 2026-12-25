@@ -22,7 +22,7 @@ const skonczone = p => [p.x, p.y, p.z, p.yaw, p.pitch, p.roll, p.vx, p.vz, p.obr
 const jedz = (p, t, f) => { for (let i = 0; i < t / DT; i++) { f?.(i * DT); p.krok(DT); } };
 
 // rzeczywiste: [vmax km/h, 0-100 s]
-const REAL = { c5: [190, 12.5], prius: [170, 10.9], rx8: [235, 6.4], passat: [208, 9.8], mazda6: [215, 9], p306: [196, 10], thalia: [162, 13], yaris: [155, 13.5],
+const REAL = { niva: [137, 19], jimny: [140, 14], wrangler: [170, 10], cherokee: [195, 8.6], caliber: [184, 11], charger: [250, 6], ram: [195, 7.8], mustang: [240, 5.8], swift: [175, 11], getz: [151, 15.6], i30: [187, 12.6], astra: [188, 11.5], seicento: [150, 14.5], panda: [155, 14], uno: [145, 17], truck: [143, 18], hilux: [150, 18], ducato: [148, 19], t4: [157, 17.5], zuk: [100, 45], autosan: [95, 0], laweta: [140, 20], tico: [143, 17], trabant: [108, 30], syrena: [120, 30], corsa: [170, 13], klasaa: [182, 10.8], bmw7: [250, 6.9], klasas: [250, 6.5], lexus: [250, 6.7], c5: [190, 12.5], prius: [170, 10.9], rx8: [235, 6.4], passat: [208, 9.8], mazda6: [215, 9], p306: [196, 10], thalia: [162, 13], yaris: [155, 13.5],
   golf: [188, 11.5], m323f: [190, 10.5], punto: [155, 14.5], maluch: [105, 45], polonez: [155, 16], karawan: [215, 6], zenek: [300, 4], maybach: [250, 5.4], infiniti: [245, 6.4] };
 
 console.log('auto     0-100 (ref)   vmax (ref)   100-0 m   g boczne');
@@ -55,7 +55,7 @@ for (const typ in AUTA) {
   const [rv, rt] = REAL[typ] || [0, 0];
   console.log(typ.padEnd(8), (t100 ? t100.toFixed(1) : '—').padStart(5), `(${rt})`.padEnd(7), vmax.toFixed(0).padStart(4), `(${rv})`.padEnd(7), droga.toFixed(1).padStart(6), g.toFixed(2).padStart(8));
   spr(Math.abs(vmax - rv) / rv < 0.09, `${typ} vmax ${vmax.toFixed(0)} zamiast ~${rv}`);
-  spr(typ === 'maluch' || (t100 && Math.abs(t100 - rt) / rt < 0.25), `${typ} 0-100 ${t100?.toFixed(1)} zamiast ~${rt}`);
+  spr(['maluch', 'zuk', 'autosan'].includes(typ) || (t100 && Math.abs(t100 - rt) / rt < 0.25), `${typ} 0-100 ${t100?.toFixed(1)} zamiast ~${rt}`);
   spr(droga > 36 && droga < 46, `${typ} hamowanie ${droga.toFixed(1)} m`);
   spr(g > 0.76 && g < (typ === 'zenek' ? 1.05 : 0.97), `${typ} g boczne ${g.toFixed(2)}`);
 }

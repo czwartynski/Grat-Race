@@ -25,7 +25,7 @@ D = przerob(T, [(0, 0), (.745, .95), (1.06, 1.67), (1.075, 1.69), (1.105, 1.73),
   lampaT=dict(p=[('f', .66, .735, .04), ('X', 5.42, .735, .06), ('X', 5.24, 1.05, .08), ('f', .75, 1.055, .05)], pola=[(_kl(.80), 'swT', 0), (_kl(.86), 'swW', 0), (_kl(.925), 'kierL', 0), (None, 'swT', 0)]),
   pola=[dict(cz=('drzwiP', 'drzwiT'), f=lambda F: lambda p: np.where(p[:, 1] > .5, np.minimum(p[:, 1] - 1.036, .05 - np.abs(p[:, 2] - 2.975)), -.1)), dict(cz=('drzwiT',), f=lambda F: lambda p: np.where(p[:, 1] > .5, np.minimum(p[:, 1] - 1.055, .030 - np.abs(p[:, 2] - 3.645)), -.1))],
   p=[[.09, .85, 0, 'h0'], [1.67, 1.05, 0, 'h1'], [2.55, 1.505, 0, 'w1'], [4.03, 1.505, 0, 'r1'], [4.89, 1.13, 0, 's1'], [5.63, .72, 0, 'k1']],
-  wnetrze=dict(yp=.33, sz=.70, xs=2.70, xt=3.62, xd=2.12, yd=1.03, Xk=5.4), sil=[.69, .95], wyc=dict(y=1.068, X=1.70, kat=.46, os=[.56, -.09], dl=[.70, .58], z=[.0, .02]), tabP=[.455], tabT=[.88, 'klapa'], sp=None,
+  wnetrze=dict(yp=.33, sz=.70, xs=2.70, xt=3.62, xd=2.12, yd=1.03, Xk=5.4), luz=1.22, sil=[.63, .95], wyc=dict(y=1.068, X=1.70, kat=.46, os=[.56, -.09], dl=[.70, .58], z=[.0, .02]), tabP=[.455], tabT=[.88, 'klapa'], sp=None,
   osprzet=dict(lusterko=(2.06, 1.062), lusterkoM='lak', lusterkoS=(.115, .078, .065), klamki=[('drzwiP', 2.84, .93), ('drzwiT', 3.96, .945)], klamkiM='chrom', plakietki=[('klapa', 0, 1.04, 1, .05, .018)], mgla=[(.68, .352, .036)], wydech=(-.52, .27), stop3=(.13, 1.42, 4.255), stop3cz='wn'),
   # koniec osprzetu
 )

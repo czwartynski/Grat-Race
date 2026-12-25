@@ -84,7 +84,7 @@ export function karoseria(typ, lod = 0) {
   [, T] = tnij(T, v => v.az > w2 * .42 || v.y < k.gc + .05 ? Math.max(ra - Math.hypot(v.X - aF, v.y - R), ra - Math.hypot(v.X - aR, v.y - R)) : -1);
   const szybki = (tr, Z) => { // tylna szyba i boczne w podanym kawałku
     let s; const rama = v => { const yb = pas(v.X), [xd, xg] = k.szT, xt = lerp(xd, xg, kl((v.y - yb) / .42)); return smin(smin(-v.e - .058, v.y - yb - .022), xt - v.X, .05); }, zas = v => v.X > zn.h1 * 0 + k.p.find(q => q[3] === 'h1')[0] + .12 && v.e < 0;
-    const slupki = [k.d[1], k.slup].filter(x => x < k.szT[0] - .1), f = v => { if (!zas(v)) return -.02; let d = rama(v); for (const x of slupki) d = Math.min(d, Math.abs(v.X - x + (v.y - pas(v.X)) * .06) - .032); return d; };
+    const slupki = [k.d[1], k.slup, ...(k.slupy || [])].filter(x => x < k.szT[0] - .1), f = v => { if (!zas(v)) return -.02; let d = rama(v); for (const x of slupki) d = Math.min(d, Math.abs(v.X - x + (v.y - pas(v.X)) * .06) - .032); return d; };
     let [sz, r] = tnij(tr, f), ramka; [ramka, r] = tnij(r, v => zas(v) ? rama(v) + .016 : -1); dod(Z.n1, ramka, M.polysk, .001); dod(Z.sz, sz, M.polysk, .004); return r; };
   const P = (nazwa, tr, o = {}) => { const q = { n1: new Zlep(), sz: new Zlep() }; if (o.szyby) tr = szybki(tr, q); if (o.reszta) tr = o.reszta(tr, q); dod(q.n1, tr, o.m || M.lak); if (o.dodaj) o.dodaj(q); panele[nazwa] = { geo: q.n1.geo(), szyba: q.sz.geo(), os: o.os }; };
   const listwa = tr => { if (!k.listwa) return [tr, []]; const [y, h] = k.listwa, m = k.chrom ? M.chrom : M.plast; const [w, r] = tnij(tr, v => v.az > w2 * .8 ? h / 2 - Math.abs(v.y - y) : -1); return [r, w, m]; };
@@ -107,7 +107,7 @@ export function karoseria(typ, lod = 0) {
   // przednia i tylna szyba
   { let s, r; [s, T] = tnij(T, v => smin(smin(v.u - zn.h1 - .035, zn.w1 - .035 - v.u), v.e - .075)); dod(szyby, s, M.polysk, .003); [r, T] = tnij(T, v => Math.min(v.u - zn.h1 - .015, zn.w1 - .018 - v.u, v.e - .055)); dod(kad, r, M.polysk, .001); }
   // zderzaki
-  const zcz = k.czarne === true, mz = k.chrom ? M.chrom : zcz ? M.plast : M.lak; let c;
+  const zcz = k.czarne === true, mz = k.chrom && !k.zdl ? M.chrom : zcz ? M.plast : M.lak; let c;
   const kratka = (tr, q) => { for (const [lista, mm] of [[k.grill, k.chrom ? M.chrom : M.siatka], [k.wlot, M.siatka]]) for (const g of lista) { const gr = g.map(p => p[0] === 0 ? [-.02, p[1]] : p); let w; [w, tr] = tnij(tr, v => v.X < .42 ? wiel(gr, v.az, v.y) : -1); const [zeb, dz] = tnij(w, v => Math.sin(v.y * 6.283 / .032) + .25); dod(q.n1, zeb, mm, .008); dod(q.n1, dz, M.czern, .035); } return tr; };
   const cienki = y => v => k.cienkie ? Math.min(.055 - Math.abs(v.y - y), .5 - (v.X < 1 ? v.X : L - v.X)) : y - v.y;
   [c, T] = wyt(T, v => v.X < aF ? Math.min(aF - ra - .012 - v.X, cienki(k.zd[0])(v)) : -1);
@@ -115,11 +115,22 @@ export function karoseria(typ, lod = 0) {
   [c, T] = wyt(T, v => v.X > aR ? Math.min(v.X - aR - ra - .012, cienki(k.zd[1])(v)) : -1);
   P('zderzakT', c, { m: mz, reszta: (tr, q) => { if (!k.chrom && !zcz && k.listwa) { let w;[w, tr] = tnij(tr, v => .028 - Math.abs(v.y - k.zd[1] + .1)); dod(q.n1, w, M.plast, -.008); } return tr; }, os: [0, k.zd[1] - .1, z0 - L + .1] });
   { const q = { n1: kad }; T = kratka(T, q); }
+  // skrzynia pickupa albo platforma lawety; tylna burta jest częścią klapy
+  const pk = k.paka, xK = L - .1, wp = w2 * .965, burta = pk && !pk.laweta ? M.lak : M.stal;
+  const tylPaki = Z => { if (pk.laweta) { for (const s of [-1, 1]) { Z.obl(M.alu, .42, 1.15, .05, [s * wp * .55, pk.y + .56, z0 - xK], [.12, 0, 0], .015, 2); for (let i = 0; i < 7; i++) Z.box(M.stal, .4, .025, .03, [s * wp * .55, pk.y + .12 + i * .15, z0 - xK - .05 + i * .018 + .02], [.12, 0, 0]); } } else { Z.obl(burta, wp * 2 - .1, pk.h, .05, [0, pk.y + pk.h / 2 + .02, z0 - xK], null, .016, 3); Z.obl(M.plast, .2, .05, .02, [0, pk.y + pk.h * .78, z0 - xK - .03], null, .008, 2); } };
+  if (pk) {
+    const dl = xK - pk.x, zs = z0 - (pk.x + xK) / 2, y = pk.y + pk.h / 2 + .02;
+    for (const s of [-1, 1]) { kad.obl(burta, pk.laweta ? .06 : .055, pk.h, dl, [s * (wp - .03), y, zs], null, .018, 3); if (!pk.laweta) kad.obl(M.plast, .075, .025, dl, [s * (wp - .03), pk.y + pk.h + .03, zs], null, .01, 2); }
+    if (pk.laweta) { for (const s of [-1, 1]) { kad.box(M.alu, .52, .03, dl, [s * wp * .55, pk.y + .035, zs - .0]); for (let i = 0; i < 24; i++) kad.box(M.stal, .48, .02, .025, [s * wp * .55, pk.y + .055, z0 - pk.x - .1 - i * (dl - .2) / 23]); }
+      kad.box(M.czern, .5, .3, .3, [0, pk.y + .2, z0 - pk.x - .2]); kad.cyl(M.stal, .1, .1, .36, [0, pk.y + .3, z0 - pk.x - .22], [0, 0, 1.571], 20); for (const s of [-1, 1]) kad.obl(M.stal, .07, 1.2, .07, [s * (wp - .12), pk.y + .6, z0 - pk.x - .02], null, .02, 2); kad.obl(M.stal, wp * 2 - .2, .07, .07, [0, pk.y + 1.2, z0 - pk.x - .02], null, .02, 2);
+      const yd = S.find(q => q[0] >= 2.05)[1]; kad.obl(M.czern, 1.3, .05, .2, [0, yd + .03, z0 - 2.05], null, .02, 2); for (const s of [-1, 1]) kad.obl(M.kierL, .34, .11, .19, [s * .44, yd + .1, z0 - 2.05], null, .035, 4); }
+    else { kad.obl(burta, wp * 2 - .1, pk.h, .05, [0, y, z0 - pk.x], null, .016, 3); for (let i = -4; i <= 4; i++) kad.box(M.plast, .06, .012, dl, [i * wp * .2, pk.y + .03, zs]); }
+  }
   // maska, klapa
   [c, T] = wyt(T, v => smin(smin(v.u - zn.h0 - .004, zn.h1 - .012 - v.u), v.e - .035)); P('maska', c, { os: [0, k.p.find(q => q[3] === 'h1')[1] - .01, z0 - xh1] });
-  const hatch = k.klapa !== 'deck', uK = hatch ? zn.r1 : zn.s1 + .03, pK = k.p.find(q => q[3] === (hatch ? 'r1' : 's1')), tylSz = (tr, q) => { const [s, r] = tnij(tr, v => smin(smin(v.u - zn.r1 - .05, zn.s1 - .02 - v.u), v.e - .085)); const [ra2, r2] = tnij(r, v => Math.min(v.u - zn.r1 - .03, zn.s1 - .002 - v.u, v.e - .065)); dod(q.sz || szyby, s, M.polysk, .003); dod(q.n1, ra2, M.polysk, .001); return r2; };
+  const hatch = k.klapa !== 'deck', uK = hatch ? zn.r1 : zn.k0 !== undefined ? zn.k0 - .05 : zn.s1 + .03, pK = k.p.find(q => q[3] === (hatch ? 'r1' : zn.k0 !== undefined ? 'k0' : 's1')), tylSz = (tr, q) => { const [s, r] = tnij(tr, v => smin(smin(v.u - zn.r1 - .05, zn.s1 - .02 - v.u), v.e - .085)); const [ra2, r2] = tnij(r, v => Math.min(v.u - zn.r1 - .03, zn.s1 - .002 - v.u, v.e - .065)); dod(q.sz || szyby, s, M.polysk, .003); dod(q.n1, ra2, M.polysk, .001); return r2; };
   if (!hatch) T = tylSz(T, { n1: kad, sz: szyby });
-  [c, T] = wyt(T, v => v.X > L * .6 ? smin(smin(v.u - uK - .006, zn.k1 + .02 - v.u), Math.min(v.e - .045, w2 * .86 - v.az + (v.u < zn.s1 ? 1 : 0))) : -1); P('klapa', c, { reszta: hatch ? tylSz : null, os: [0, pK[1], z0 - pK[0]] });
+  [c, T] = wyt(T, v => v.X > L * .6 ? smin(smin(v.u - uK - .006, zn.k1 + .02 - v.u), Math.min(v.e - .045, w2 * .86 - v.az + (v.u < zn.s1 ? 1 : 0))) : -1); P('klapa', c, { reszta: hatch ? tylSz : null, dodaj: k.paka ? q => tylPaki(q.n1) : k.zapas ? q => { const R1 = R * .94, X = L + .03; q.n1.cyl(M.guma, R1, R1, .2, [.04, .98, z0 - X - .08], [1.571, 0, 0], 32); q.n1.cyl(M.stal, R1 * .56, R1 * .5, .03, [.04, .98, z0 - X - .19], [1.571, 0, 0], 24); q.n1.cyl(M.czern, R1 * .2, R1 * .2, .03, [.04, .98, z0 - X - .205], [1.571, 0, 0], 18); } : null, os: [0, pK[1], z0 - pK[0]] });
   // drzwi i błotniki
   const [dA, dB, dC] = k.d, dwoje = dB === dC, prog = k.gc + .085;
   for (const [s, zn1] of [[1, 'L'], [-1, 'P']]) {
