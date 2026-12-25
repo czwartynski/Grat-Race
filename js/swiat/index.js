@@ -1,0 +1,54 @@
+// zbudujSwiat(rodzaj, {jakosc, noc, deszcz, trasaNr}) – umowa opisana w CLAUDE.md.
+// Dodatkowo: drag → choinka(stan), trasa.start/meta; derby → promien.
+// Przeszkody 'box': lokalna oś X = (cos rot, -sin rot), Z = (sin rot, cos rot), hx/hz to półwymiary.
+import * as THREE from 'three';
+import { Zbior, Kolizje, materialy } from './wspolne.js';
+import { niebo } from './niebo.js';
+import { los } from './tekstury.js';
+import { miasto } from './miasto.js';
+import { tor } from './tor.js';
+import { drag, derby } from './areny.js';
+
+const SWIATY = { miasto, tor, drag, derby };
+const DZIELONE = new Set(['blok', 'kamienica', 'parter', 'kolor', 'lakier']);
+
+export async function zbudujSwiat(rodzaj = 'miasto', { jakosc = 2, noc = false, deszcz = false, trasaNr = 0 } = {}) {
+  const buduj = SWIATY[rodzaj];
+  if (!buduj) throw new Error('Nieznany świat: ' + rodzaj);
+  // szyldy rysowane na canvas – poczekaj na czcionkę, jeśli strona ją ma
+  try { await Promise.race([document.fonts.load('800 60px "Barlow Condensed"'), new Promise(r => setTimeout(r, 800))]); } catch { /* zapasowa czcionka */ }
+
+  const grupa = new THREE.Group(); grupa.name = 'swiat_' + rodzaj;
+  // miasto dzielone na ćwiartki, żeby odcinać to, czego nie widać
+  const sektor = rodzaj === 'miasto' ? (x, z) => (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0) : () => 0;
+  const S = {
+    rodzaj, jakosc, noc, deszcz, trasaNr, grupa, sektor, r: los(2024),
+    Z: new Zbior(rodzaj === 'miasto' ? (x, z, k) => DZIELONE.has(k) ? sektor(x, z) : 0 : undefined),
+    M: materialy({ noc, deszcz, jakosc }), kol: new Kolizje(10), wys: () => 0,
+  };
+  const nb = niebo({ noc, deszcz, jakosc, miasto: rodzaj === 'miasto', stadion: rodzaj !== 'miasto', cienPol: rodzaj === 'derby' ? 70 : 75, slonceAz: rodzaj === 'drag' ? -.9 : -.7 });
+  grupa.add(nb.grupa);
+  const w = buduj(S);
+  grupa.updateMatrixWorld(true);
+
+  return {
+    grupa, slonce: nb.slonce, tlo: nb.tlo, ...w,
+    przeszkody: (x, z, r) => S.kol.szukaj(x, z, r),
+    zlam: id => S.kol.zlam(id),
+    krok(dt, kamera) { nb.krok(dt, kamera); S.kol.krok(dt); },
+    usun() {
+      const geo = new Set(), mat = new Set(), tex = new Set();
+      grupa.traverse(o => {
+        if (o.geometry) geo.add(o.geometry);
+        if (o.material) mat.add(o.material);
+        if (o.isInstancedMesh) o.dispose();
+      });
+      for (const m of mat) {
+        for (const v of Object.values(m)) if (v?.isTexture) tex.add(v);
+        m.dispose();
+      }
+      geo.forEach(g => g.dispose()); tex.forEach(t => t.dispose());
+      nb.usun(); grupa.removeFromParent(); grupa.clear();
+    },
+  };
+}

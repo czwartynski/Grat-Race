@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Podgląd świata</title>
+<style>body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+</head><body><script type="module">
+// ?rodzaj=miasto|tor|drag|derby&noc=1&deszcz=1&jakosc=2&trasa=0&widok=kierowca|gora|wolny&s=50&cam=x,y,z,tx,ty,tz
+import * as THREE from 'three';
+import { zbudujSwiat } from '../js/swiat/index.js';
+const q = new URLSearchParams(location.search), rodzaj = q.get('rodzaj') || 'miasto';
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .3, 2500);
+const sw = await zbudujSwiat(rodzaj, { jakosc: +(q.get('jakosc') ?? 2), noc: q.get('noc') === '1', deszcz: q.get('deszcz') === '1', trasaNr: +(q.get('trasa') || 0) });
+scene.add(sw.grupa); sw.tlo(scene, renderer);
+window.sw = sw; window.renderer = renderer; window.scene = scene;
+let s = +(q.get('s') ?? NaN);
+window.ustaw = (widok, sNowe, cam) => {
+  if (cam) { kamera.position.set(cam[0], cam[1], cam[2]); kamera.lookAt(cam[3], cam[4], cam[5]); }
+  else if (widok === 'gora') {
+    const w = sw.wymiary, cx = rodzaj === 'tor' ? 0 : 0, cz = rodzaj === 'tor' ? 90 : rodzaj === 'drag' ? 90 : 0;
+    const [h, o] = { miasto: [170, 170], tor: [260, 280], drag: [75, 120], derby: [70, 85] }[rodzaj];
+    kamera.position.set(cx, h, cz - o); kamera.lookAt(cx, 0, cz + 10);
+  } else {
+    const t = sw.trasa, ss = Number.isFinite(sNowe) ? sNowe : rodzaj === 'drag' ? 18 : -24;
+    const p = t.pkt(ss), a = t.pkt(ss + 14);
+    kamera.position.set(p.x, sw.wys(p.x, p.z) + 1.45, p.z);
+    if (rodzaj === 'derby') { const st = sw.start[0]; kamera.position.set(st.x * 1.15, 2.2, st.z * 1.15); kamera.lookAt(0, .8, 0); }
+    else kamera.lookAt(a.x, sw.wys(a.x, a.z) + 1.3, a.z);
+  }
+  kamera.updateMatrixWorld();
+};
+window.rysuj = (dt = .016) => { sw.krok(dt, kamera); renderer.render(scene, kamera); return { wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, geometrie: renderer.info.memory.geometries, tekstury: renderer.info.memory.textures }; };
+ustaw(q.get('widok') || 'kierowca', s, q.get('cam')?.split(',').map(Number));
+sw.choinka?.(2);
+rysuj(); window.gotowe = true;
+if (!q.has('stop')) { let t0 = performance.now(); renderer.setAnimationLoop(t => { rysuj(Math.min(.05, (t - t0) / 1000)); t0 = t; }); }
+</script></body></html>
