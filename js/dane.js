@@ -1,10 +1,11 @@
 // Dane aut, silników i części. Wymiary i osiągi zbliżone do prawdziwych egzemplarzy z epoki.
 import { przerobSpec } from './spec_wyz.js';
+import { AUTA2, SILNIKI2 } from './auta2.js';
 // krzywa: [obroty, Nm]; dz = typ dźwięku (dzwiek.js); masa silnika w kg; ceny w zł.
 export const SILNIKI = {
-  m652:   { n: '0.65 „kaszlak"', km: 24, nm: 43, masa: 75, idle: 900, red: 5200, dz: 'maluch', cena: 400, uklad: 'pasek', krzywa: [[800, 30], [1800, 39], [3000, 43], [4500, 38], [5400, 28]] },
+  m652:   { moc: .92, n: '0.65 „kaszlak"', km: 24, nm: 43, masa: 75, idle: 900, red: 5200, dz: 'maluch', cena: 400, uklad: 'pasek', krzywa: [[800, 30], [1800, 39], [3000, 43], [4500, 38], [5400, 28]] },
   dwa600: { n: '0.6 dwusuw', km: 26, nm: 54, masa: 58, idle: 850, red: 4700, dz: 'dwusuw', cena: 350, uklad: 'lancuch', krzywa: [[800, 38], [1800, 49], [3000, 54], [4200, 43], [4900, 28]] },
-  s31:    { n: '0.84 trzy cylindry w mieszance', km: 40, nm: 78, masa: 92, idle: 800, red: 4900, dz: 'dwusuw', cena: 600, uklad: 'lancuch', krzywa: [[800, 52], [1800, 72], [2750, 78], [4300, 65], [5100, 42]] },
+  s31:    { moc: .87, n: '0.84 trzy cylindry w mieszance', km: 40, nm: 78, masa: 92, idle: 800, red: 4900, dz: 'dwusuw', cena: 600, uklad: 'lancuch', krzywa: [[800, 52], [1800, 72], [2750, 78], [4300, 65], [5100, 42]] },
   f8c:    { n: '0.8 trzycylindrowy', km: 41, nm: 59, masa: 62, idle: 850, red: 6200, dz: 'r4', cena: 450, uklad: 'pasek', krzywa: [[800, 42], [2500, 59], [4000, 57], [5500, 52], [6400, 38]] },
   z12:    { n: '1.2 16V Ecotec', km: 75, nm: 110, masa: 90, idle: 800, red: 6300, dz: 'r4', cena: 950, uklad: 'lancuch', krzywa: [[800, 74], [2500, 100], [4000, 110], [5600, 94], [6500, 70]] },
   m166:   { n: '1.6 z klasy A', km: 102, nm: 150, masa: 98, idle: 780, red: 6000, dz: 'r4', cena: 1800, uklad: 'lancuch', krzywa: [[800, 105], [2500, 145], [4000, 150], [5250, 136], [6200, 100]] },
@@ -19,7 +20,7 @@ export const SILNIKI = {
   d4d: { n: '2.5 D-4D', km: 102, nm: 260, masa: 185, idle: 800, red: 4300, dz: 'diesel', cena: 4200, uklad: 'pasek', turbo: .5, krzywa: [[800, 140], [1500, 240], [2000, 260], [2600, 250], [3600, 199], [4500, 95]] },
   jtd23: { n: '2.3 JTD z dostawczaka', km: 110, nm: 270, masa: 190, idle: 800, red: 4200, dz: 'diesel', cena: 4400, uklad: 'pasek', turbo: .5, krzywa: [[800, 140], [1500, 245], [1900, 270], [2600, 262], [3600, 214], [4400, 100]] },
   jtd28: { n: '2.8 JTD z lawety', km: 128, nm: 310, masa: 215, idle: 780, red: 4200, dz: 'diesel', cena: 5200, uklad: 'pasek', turbo: .5, krzywa: [[800, 170], [1500, 285], [1900, 310], [2600, 300], [3600, 249], [4400, 110]] },
-  s21: { n: '2.1 dolnozaworowy duchem', km: 70, nm: 151, masa: 165, idle: 700, red: 4500, dz: 'r4', cena: 700, uklad: 'lancuch', krzywa: [[700, 110], [1500, 142], [2600, 151], [4000, 123], [4700, 78]] },
+  s21: { moc: .88, n: '2.1 dolnozaworowy duchem', km: 70, nm: 151, masa: 165, idle: 700, red: 4500, dz: 'r4', cena: 700, uklad: 'lancuch', krzywa: [[700, 110], [1500, 142], [2600, 151], [4000, 123], [4700, 78]] },
   sw400: { n: '6.5 diesel autobusowy', km: 150, nm: 432, masa: 560, idle: 550, red: 2900, dz: 'diesel', cena: 9000, uklad: 'lancuch', krzywa: [[500, 300], [1100, 410], [1600, 432], [2800, 376], [3050, 180]] },
   l17: { n: '1.7 z czterech łap', km: 80, nm: 129, masa: 120, idle: 800, red: 5700, dz: 'r4', cena: 600, uklad: 'lancuch', krzywa: [[800, 92], [2200, 121], [4000, 129], [5400, 104], [5900, 74]] },
   r40: { n: '4.0 sześć w rzędzie', km: 177, nm: 296, masa: 235, idle: 650, red: 5200, dz: 'v6', cena: 5200, uklad: 'lancuch', krzywa: [[700, 210], [1800, 275], [3200, 296], [4600, 270], [5400, 190]] },
@@ -36,7 +37,7 @@ export const SILNIKI = {
   tdi100: { n: '1.9 TDI 100', km: 100, nm: 240, masa: 150, idle: 850, red: 4700, dz: 'diesel', cena: 2600, uklad: 'pasek', turbo: .5, krzywa: [[800, 110], [1400, 190], [1800, 240], [2400, 240], [4000, 175], [4900, 90]] },
   tdi130: { n: '1.9 TDI 130', km: 130, nm: 310, masa: 152, idle: 850, red: 4700, dz: 'diesel', cena: 3600, uklad: 'pasek', turbo: .55, krzywa: [[800, 120], [1400, 220], [1900, 310], [2500, 305], [4000, 228], [4900, 110]] },
   hdi20:  { n: '2.0 HDi 110', km: 110, nm: 250, masa: 155, idle: 820, red: 4800, dz: 'diesel', cena: 2500, uklad: 'pasek', turbo: .5, krzywa: [[800, 115], [1300, 190], [1750, 250], [2400, 245], [4000, 193], [4900, 100]] },
-  hyb15:  { n: '1.5 hybryda', km: 113, nm: 230, masa: 165, idle: 1000, red: 5000, dz: 'hybryda', cena: 3200, uklad: 'lancuch', krzywa: [[0, 235], [1200, 225], [2500, 195], [4000, 172], [5000, 158], [5400, 120]] },
+  hyb15:  { n: '1.5 hybryda', km: 113, nm: 230, masa: 165, idle: 1000, red: 5000, dz: 'hybryda', hyb: true, cena: 3200, uklad: 'lancuch', krzywa: [[0, 235], [1200, 225], [2500, 195], [4000, 172], [5000, 158], [5400, 120]] },
   l23:    { n: '2.3 16V', km: 166, nm: 207, masa: 130, idle: 750, red: 6700, dz: 'r4sport', cena: 3400, uklad: 'lancuch', krzywa: [[800, 135], [2500, 185], [4000, 207], [6500, 179], [7000, 140]] },
   t18:    { n: '1.8 turbo 20V', km: 180, nm: 235, masa: 145, idle: 850, red: 6700, dz: 'r4sport', cena: 5200, uklad: 'pasek', turbo: .7, krzywa: [[800, 110], [1950, 235], [5000, 235], [5500, 228], [6800, 160]] },
   wankel: { n: '1.3 Wankel', km: 231, nm: 211, masa: 112, idle: 900, red: 9200, dz: 'wankel', cena: 6500, uklad: 'lancuch', krzywa: [[900, 118], [3000, 172], [5500, 211], [8200, 198], [9400, 150]] },
@@ -63,7 +64,7 @@ export const AUTA = {
   punto:   { n: 'Fiat Punto II', rok: 2001, L: 3.8, W: 1.66, H: 1.48, wb: 2.46, fo: .73, track: 1.4, masa: 880, prz: .63, naped: 'FWD', silnik: 'fire12', biegi: [3.91, 2.16, 1.48, 1.12, .9], final: 3.56, R: .281, sr: 14, CdA: .63, hCG: .54, k: 20, cena: 2400, kol: '#d98a1e', opis: 'Tryb City kręci kierownicą jednym palcem. Drugim trzymasz lusterko.' },
   maluch:  { n: 'Fiat 126p', rok: 1987, L: 3.054, W: 1.377, H: 1.335, wb: 1.84, fo: .59, track: 1.17, masa: 600, prz: .41, naped: 'RWD', tylny: true, dwoje: true, silnik: 'm652', biegi: [3.25, 2.07, 1.3, .87], final: 4.33, R: .262, sr: 12, CdA: .68, hCG: .47, k: 14, cena: 3900, kol: '#e6dcc0', opis: 'Kaszlak. Cztery osoby, przyczepa i wakacje w Bułgarii.' },
   polonez: { n: 'Polonez Caro', rok: 1993, L: 4.318, W: 1.65, H: 1.42, wb: 2.509, fo: .85, track: 1.38, masa: 1140, prz: .53, naped: 'RWD', silnik: 'gli16', biegi: [3.75, 2.13, 1.39, 1, .82], final: 4.1, R: .298, sr: 13, CdA: .7, hCG: .55, k: 20, cena: 3200, kol: '#5d1f2b', opis: 'Polska myśl techniczna. Myśl była, z techniką różnie.' },
-  maybach: { n: 'Maybach 57', rok: 2004, L: 5.728, W: 1.98, H: 1.572, wb: 3.39, fo: .95, track: 1.68, masa: 2735, prz: .52, naped: 'RWD', silnik: 'v12', biegi: [3.59, 2.19, 1.41, 1, .83], final: 3.95, R: .37, sr: 19, CdA: .78, hCG: .58, k: 34, cena: 98000, kol: '#1a1d28', luks: true, opis: 'Kanapa większa niż salon. Szofer w komplecie, cierpliwość osobno.' },
+  maybach: { n: 'Maybach 57', rok: 2004, L: 5.728, W: 1.98, H: 1.572, wb: 3.39, fo: .95, track: 1.68, masa: 2735, prz: .52, naped: 'RWD', silnik: 'v12', biegi: [3.59, 2.19, 1.41, 1, .83], final: 3.95, R: .37, sr: 19, CdA: .78, hCG: .58, k: 34, cena: 98000, drogi: 3, kol: '#1a1d28', luks: true, opis: 'Kanapa większa niż salon. Szofer w komplecie, cierpliwość osobno.' },
   infiniti: { n: 'Infiniti G35', rok: 2005, L: 4.737, W: 1.752, H: 1.466, wb: 2.85, fo: .84, track: 1.52, masa: 1590, prz: .53, naped: 'RWD', silnik: 'v6', biegi: [3.79, 2.32, 1.62, 1.27, 1, .79], final: 3.5, R: .327, sr: 18, CdA: .6, hCG: .5, k: 32, cena: 24000, kol: '#5b6770', luks: true, opis: 'Szybka, cicha i obrażona na każdą rysę.' },
   tico:    { n: 'Daewoo Tico', rok: 1997, L: 3.34, W: 1.4, H: 1.395, wb: 2.335, fo: .57, track: 1.21, masa: 640, prz: .61, naped: 'FWD', silnik: 'f8c', biegi: [3.82, 2.21, 1.42, 1.03, .84], final: 4.35, R: .26, sr: 12, CdA: .58, hCG: .52, k: 17, cena: 1500, kol: '#a8242a', opis: 'Waży tyle co jego właściciel z zakupami. Na autostradzie wyprzedza go własny strach.' },
   trabant: { n: 'Trabant 601', rok: 1985, L: 3.555, W: 1.505, H: 1.44, wb: 2.02, fo: .69, track: 1.23, masa: 620, prz: .55, naped: 'FWD', dwoje: true, silnik: 'dwa600', biegi: [4.08, 2.32, 1.52, 1.1], final: 3.95, R: .28, sr: 13, CdA: .8, hCG: .5, k: 15, cena: 3600, kol: '#9fc0c4', opis: 'Nie rdzewieje, bo nie ma czym. Za to dymi jak komin i jest z tego dumny.' },
@@ -119,8 +120,14 @@ export const ODCHUDZ = { // kg, które można wyrzucić z auta
 export const PANELE = { maska: { n: 'Maska', kg: 17, cena: 260 }, klapa: { n: 'Klapa bagażnika', kg: 16, cena: 260 }, zderzakP: { n: 'Zderzak przedni', kg: 8, cena: 180 }, zderzakT: { n: 'Zderzak tylny', kg: 8, cena: 170 },
   drzwiLP: { n: 'Drzwi lewe przednie', kg: 26, cena: 240 }, drzwiPP: { n: 'Drzwi prawe przednie', kg: 26, cena: 240 }, drzwiLT: { n: 'Drzwi lewe tylne', kg: 23, cena: 210 }, drzwiPT: { n: 'Drzwi prawe tylne', kg: 23, cena: 210 },
   blotnikL: { n: 'Błotnik lewy', kg: 5, cena: 130 }, blotnikP: { n: 'Błotnik prawy', kg: 5, cena: 130 } };
+/* mieszanki opon: s sucho, m mokro, l luźne (trawa, piasek, błoto) */
+export const GUMY = { zwykle: { n: 'Drogowe', cena: 0, s: 1, m: 1, l: 1, opis: 'Do wszystkiego po trochu.' }, slick: { n: 'Slicki', cena: 1400, s: 1.13, m: .66, l: .75, opis: 'Suchy tor klei się do nich. W deszczu to łyżwy.' }, deszcz: { n: 'Deszczowe', cena: 900, s: .95, m: 1.2, l: 1.05, opis: 'Głębokie rowki, woda ucieka na boki.' }, teren: { n: 'Terenowe', cena: 1000, s: .9, m: .98, l: 1.5, opis: 'Piasek i błoto to ich naturalne środowisko.' } };
 export const FELGI = ['Stalowe z kołpakiem', 'Pięć ramion', 'Wieloszprychowe', 'Siatka', 'Szpilki turbo', 'Ośmioramienne retro'];
 
+Object.assign(SILNIKI, SILNIKI2); Object.assign(AUTA, AUTA2);
+export const elektryk = a => !!SILNIKI[a.silnik]?.ev, hybryda = a => !!SILNIKI[a.silnik]?.hyb;
+/* co ma sens w elektryku: bez wydechu, wałków i turbiny */
+export const czescOk = (a, k) => !elektryk(a) || !['rozrzad', 'dolot', 'wydech', 'turbo'].includes(k);
 /* klasa rynkowa: bieda / zwykle / biznes */
 export const klasaAuta = t => { const A = AUTA[t]; return A.luks || A.premium || A.cena >= 26000 ? 'biznes' : A.cena < 4500 ? 'bieda' : 'zwykle'; };
 /* stan auta (zapisywany) – nowy egzemplarz */
@@ -136,20 +143,20 @@ export function policz(a) {
   const A = AUTA[a.typ], S = SILNIKI[a.silnik], c = k => a.czesci[k] || 0, seria = SILNIKI[A.silnik], st = a.stan;
   const zdr = (.55 + .45 * st.silnik) * (.75 + .25 * Math.min(1, st.rozrzad * 2)) * (.9 + .1 * st.olej);
   const m = zdr * (1 + [0, .02, .08, .14][c('rozrzad')] + [0, .02, .05, .09][c('dolot')] + [0, .02, .06, .1][c('wydech')] + [0, .05, .11, .17][c('ecu')] * (S.turbo ? 1.4 : 1)) * (1 + [0, .28, .55, .9][c('turbo')] * (S.turbo ? .6 : 1));
-  const gora = [0, 0, .06, .12][c('rozrzad')], krzywa = S.krzywa.map(([o, n]) => [o, n * m * (1 + gora * (o / S.red - .5))]);
+  const gora = [0, 0, .06, .12][c('rozrzad')], krzywa = S.krzywa.map(([o, n]) => [o, n * m * (S.moc || 1) * (1 + gora * (o / S.red - .5))]);
   let masa = A.masa - seria.masa + S.masa + c('turbo') * 6 + (c('nitro') ? 12 : 0) + (a.spoiler ? 6 : 0);
   for (const k in a.wywalone) if (a.wywalone[k]) masa -= ODCHUDZ[k].kg;
   for (const k in a.panele) if (!a.panele[k].jest) masa -= PANELE[k].kg; else if (a.panele[k].wegiel) masa -= PANELE[k].kg * .55;
-  if (a.szyby) masa -= 19;
+  if (a.szyby) masa -= 19; if (a.ciezar) masa += a.ciezar;
   if (a.rama) masa *= a.ramaM;
   const km = Math.max(...krzywa.map(([o, n]) => o * n / 7024)), nm = Math.max(...krzywa.map(q => q[1]));
-  const biez = a.kola.reduce((s, k) => s + k.bieznik, 0) / 4, mu = (.86 + .12 * Math.min(1, biez * 1.6)) * [1, 1.06, 1.2, 1.36][c('opony')];
+  const biez = a.kola.reduce((s, k) => s + k.bieznik, 0) / 4, mu = (.86 + .12 * Math.min(1, biez * 1.6)) * [1, 1.06, 1.2, 1.36][c('opony')] * (A.duzy ? .8 : a.typ === 'zenek' || A.luks && A.dwoje ? 1.1 : A.rok < 1990 ? .91 : A.hCG > .66 ? .96 : 1);
   const k = A.k * 1000 * [1, 1.15, 1.4, 1.75][c('zawieszenie')] * (.75 + .25 * st.zawieszenie) * (a.rama ? a.ramaS : 1), nar = masa / 4;
   const krot = c('skrzynia') >= 2 ? 1.08 : 1;
   const spec = { masa, wb: A.wb, track: A.track, L: A.L, W: A.W, H: A.H, fo: A.fo, hCG: A.hCG - [0, .02, .035, .05][c('zawieszenie')], przod: A.prz, R: A.R, naped: A.naped, krzywa, idle: S.idle, redline: S.red * (1 + gora * .5),
-    biegi: A.biegi, wsteczny: 3.4, final: A.final * krot * dopasuj(S, seria), cvt: !!A.cvt, tBiegu: [.42, .34, .24, .09][c('skrzynia')], hamulec: masa * 9.81 * A.R * [.98, 1.08, 1.25, 1.42][c('hamulce')] * (.55 + .45 * st.hamulce), abs: A.rok > 1999 || c('hamulce') > 1, mu,
+    biegi: A.biegi, wsteczny: 3.4, final: A.final * krot * dopasuj(S, seria), cvt: !!A.cvt, ev: !!S.ev, tBiegu: [A.rok < 1990 ? .55 : .42, .34, .24, .09][c('skrzynia')], hamulec: masa * 9.81 * A.R * [.98, 1.08, 1.25, 1.42][c('hamulce')] * (.55 + .45 * st.hamulce), abs: A.rok > 1994 || c('hamulce') > 1, mu,
     zaw: { k, c: 2 * .34 * Math.sqrt(k * nar) * (.35 + .65 * st.zawieszenie) * (1 + .25 * c('zawieszenie')), arb: k * [.35, .5, .75, 1][c('zawieszenie')], skok: .19 - .03 * c('zawieszenie') }, CdA: A.CdA, docisk: [0, .35, .7, 1.2][a.spoiler] || 0, szpera: Math.max(A.szpera || 0, [0, .4, .7, .9][c('szpera')]), turbo: Math.max(S.turbo || 0, [0, .6, .75, .9][c('turbo')]),
-    cisnienie: a.kola.map(q => q.cis), dokrecenie: a.kola.map(q => q.dokr), automat: true, zapasNitro: [0, 2, 4, 6][c('nitro')], hydro: !!A.hydro, chlodnica: st.chlodnica };
+    cisnienie: a.kola.map(q => q.cis), dokrecenie: a.kola.map(q => q.dokr), automat: true, zapasNitro: [0, 2, 4, 6][c('nitro')], hydro: !!A.hydro, chlodnica: st.chlodnica, vmax: a.silnik === A.silnik ? A.vmax : 0, guma: GUMY[a.guma] || GUMY.zwykle };
   if (a.psik?.beton) spec.masa += 270; if (a.wyz) przerobSpec(spec, a.wyz);
   const mocKg = km / masa * 1000, klasa = Math.round(Math.min(999, 40 + mocKg * 2.1 + (mu - .86) * 330 + c('hamulce') * 9 + c('zawieszenie') * 12 + c('skrzynia') * 8));
   return { spec, km: Math.round(km), nm: Math.round(nm), masa: Math.round(masa), klasa, dz: S.dz };

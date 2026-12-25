@@ -53,6 +53,7 @@ const TYPY = {
   // dwusuw: zapłon co obrót na cylinder, suche terkotanie i dzwoniący wydech
   dwusuw:  { z: rowno(6, [1, .62, .88, .7, .95, .58]), drz: .02, obr: [900, 2300, 4200], ton: 104, zan: .3, szum: .5, klekot: .3, brap: .5, rez: [[160, 4, 1], [520, 5, .8], [1500, 3, .35]], lp: 3800, red: 4900, gl: .85 },
   hybryda: { z: rowno(4, [.9, .86, .9, .84]), obr: [1100, 2400, 4200], ton: 80, zan: .4, szum: .2, rez: [[130, 2, .8], [380, 2, .3]], lp: 1500, red: 5200, gl: .5, wycie: 1 },
+  elektryk: { z: rowno(8, [.5, .5, .5, .5]), obr: [900, 3200, 8000], ton: 190, zan: .7, szum: .12, rez: [[300, 2, .5], [900, 3, .3]], lp: 2400, red: 12000, gl: .32, wycie: 1 },
   v6:      { z: rowno(6, [1, .88, .95, .9, .97, .86]), obr: [800, 2700, 5200], ton: 98, zan: .42, szum: .3, rez: [[125, 2.5, .9], [480, 3.5, .65], [1350, 2.5, .3]], lp: 3800, red: 6500, gl: .9 },
   // płaski wał krzyżowy: nierówny rozkład między bankami daje bulgot
   v8:      { z: [[0, 1], [.125, .5], [.25, .55], [.375, .95], [.5, .6], [.625, 1], [.75, .9], [.875, .45]], drz: .012, obr: [700, 2200, 4600], ton: 62, zan: .5, szum: .35, rez: [[75, 3, 1.1], [190, 3, .8], [650, 2.5, .3]], lp: 2800, red: 6000, gl: 1 },

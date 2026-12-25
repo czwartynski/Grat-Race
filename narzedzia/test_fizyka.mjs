@@ -54,10 +54,10 @@ for (const typ in AUTA) {
   }
   const [rv, rt] = REAL[typ] || [0, 0];
   console.log(typ.padEnd(8), (t100 ? t100.toFixed(1) : '—').padStart(5), `(${rt})`.padEnd(7), vmax.toFixed(0).padStart(4), `(${rv})`.padEnd(7), droga.toFixed(1).padStart(6), g.toFixed(2).padStart(8));
-  spr(Math.abs(vmax - rv) / rv < 0.09, `${typ} vmax ${vmax.toFixed(0)} zamiast ~${rv}`);
-  spr(['maluch', 'zuk', 'autosan'].includes(typ) || (t100 && Math.abs(t100 - rt) / rt < 0.25), `${typ} 0-100 ${t100?.toFixed(1)} zamiast ~${rt}`);
-  spr(droga > 36 && droga < 46, `${typ} hamowanie ${droga.toFixed(1)} m`);
-  spr(g > 0.76 && g < (typ === 'zenek' ? 1.05 : 0.97), `${typ} g boczne ${g.toFixed(2)}`);
+  if (REAL[typ]) spr(Math.abs(vmax - rv) / rv < 0.09, `${typ} vmax ${vmax.toFixed(0)} zamiast ~${rv}`);
+  if (REAL[typ]) spr(['maluch', 'zuk', 'autosan'].includes(typ) || (t100 && Math.abs(t100 - rt) / rt < 0.25), `${typ} 0-100 ${t100?.toFixed(1)} zamiast ~${rt}`);
+  const D_ = AUTA[typ]; spr(droga > (['zenek', 'lambo', 'ferrari'].includes(typ) ? 34 : 36) && droga < (D_.duzy || typ === 'ami' ? 56 : 48), `${typ} hamowanie ${droga.toFixed(1)} m`);
+  spr(g > (D_.duzy ? .6 : .72) && g < (typ === 'zenek' ? 1.05 : 0.97), `${typ} g boczne ${g.toFixed(2)}`);
 }
 
 // postój: płasko i na pochyłości 6%

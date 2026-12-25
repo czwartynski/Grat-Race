@@ -49,7 +49,7 @@ export class Pojazd {
         jest: true, y: s.R, obrot: 0, skret: 0, omega: 0, slip: 0, flak: false, dokr: s.dokrecenie?.[i] ?? 1, fz: 0, kontakt: true,
         lx: (i % 2 ? -1 : 1) * s.track / 2, lz: (przod ? 1 : -1) * s.wb / 2, przod,
         x0: s.masa * G * (przod ? s.przod : 1 - s.przod) / 2 / s.zaw.k,
-        h: 0, gx: 0, gz: 0, tar: 1, cis: s.cisnienie?.[i] ?? 2.2, nowe: true, napedzane: s.naped === 'AWD' || (s.naped === 'FWD') === przod,
+        h: 0, gx: 0, gz: 0, tar: 1, tar0: 1, cis: s.cisnienie?.[i] ?? 2.2, nowe: true, napedzane: s.naped === 'AWD' || (s.naped === 'FWD') === przod,
       };
     });
     for (const k of this.kola) k.flak = k.cis < 0.8;
@@ -99,7 +99,7 @@ export class Pojazd {
       k.h = w?.wys ? w.wys(x, z) : 0;
       k.gx = w?.wys ? clamp((w.wys(x + 0.3, z) - w.wys(x - 0.3, z)) / 0.6, -0.6, 0.6) : 0;
       k.gz = w?.wys ? clamp((w.wys(x, z + 0.3) - w.wys(x, z - 0.3)) / 0.6, -0.6, 0.6) : 0;
-      k.tar = w?.tarcie ? w.tarcie(x, z) : 1;
+      k.tar0 = w?.tarcie ? w.tarcie(x, z) : 1; const g = this.spec.guma; k.tar = g ? k.tar0 * (k.tar0 < 0.7 ? g.l : w?.mokro ? g.m : g.s) : k.tar0;
     }
   }
 
@@ -185,10 +185,10 @@ export class Pojazd {
     if (this.temp > 0.8) T *= 1 - 0.55 * clamp((this.temp - 0.8) / 0.4, 0, 1);
     if (this.wej.nitro > 0.5 && this.nitro > 0 && gaz > 0.3 && this.bieg > 0) { T *= 1.35; this.nitro = Math.max(0, this.nitro - dt); }
     if (obrKol > czerw) T = 0;                                              // odcięcie
-    const ogr = sp.cvt ? 46 : 82;                                           // ogranicznik (hybryda i superauta)
+    const ogr = sp.vmax || (sp.cvt && !sp.ev ? 46 : 82);                                           // ogranicznik (hybryda i superauta)
     if (vf > ogr) T *= clamp((ogr + 2.5 - vf) / 2.5, 0, 1);
     let na = T * Math.abs(G_) * SPRAWNOSC * Math.sign(G_) * ciag;
-    if (this.kola.some(k => !k.jest)) na *= 0.4;
+    if (this.kola.some(k => !k.jest)) na *= 0.7 * clamp((13 - vf) / 3, 0, 1);   // na piaście nikt nie jedzie szybko
     // hamowanie silnikiem
     let ham = 0;
     if (ciag && G_ && obrKol > sp.idle) {
@@ -286,7 +286,7 @@ export class Pojazd {
       let Fx = 0, Fy = 0;
       if (!k.jest) {
         // piasta szoruje po asfalcie
-        const sp_ = Math.hypot(wx, wl), f = N * 0.6 * Math.min(1, sp_ / 0.6) / Math.max(sp_, 1e-6);
+        const sp_ = Math.hypot(wx, wl), f = N * 0.35 * Math.min(1, sp_ / 0.6) / Math.max(sp_, 1e-6);
         Fx = -wx * f; Fy = -wl * f; k.slip = sp_ > 1 ? 1 : 0; k.omega = 0;
       } else {
         const cis = k.cis;
@@ -339,7 +339,7 @@ export class Pojazd {
         k.omega = om;
         k.slip = clamp((f1[2] - 0.9) / 2, 0, 1) * Math.min(1, V / 3 + Math.abs(om * R - wx) / 3) * (N > 0 ? 1 : 0);
         // opór toczenia
-        const crr = (k.flak ? 0.07 : 0.0115 + Math.max(0, 2.2 - cis) * 0.006) + (k.tar < 0.7 && k.tar > 0.4 ? 0.04 : 0);
+        const crr = (k.flak ? 0.07 : 0.0115 + Math.max(0, 2.2 - cis) * 0.006) + (k.tar0 < 0.7 && k.tar0 > 0.4 ? 0.04 : 0);
         Fx -= crr * N * clamp(wx / 0.5, -1, 1);
         k.obrot = (k.obrot + om * dt) % (Math.PI * 2000);
         // luźne koło

@@ -194,5 +194,6 @@ export const GADZETY = {
   olej: G('Konewka oleju', 'Rozlewa za tobą śliską niespodziankę dla pościgu.', 'Ślisko za plecami!', 350),
   golebie: G('Klatka gołębi', 'Otwierasz klapkę i rywal ma na szybie pierzastą zasłonę.', 'Ptaki w powietrzu!', 450),
   magnes: G('Magnes ze złomowiska', 'Przyciąga cię do auta przed tobą i oszczędza paliwo.', 'Magnes chwycił!', 900),
+  kolce: G('Kolczatka', 'Rzucasz za siebie listwę z kolcami. Kto najedzie, ten łapie gumę. Ty też.', 'Kolce leżą. Nie zawracaj!', 650),
   detektor: G('Detektor usterek', 'Piszczy przy ukrytych wadach, zwłaszcza przy tych zamalowanych.', 'Coś tu piszczy!', 700),
 };

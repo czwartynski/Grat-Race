@@ -1,8 +1,10 @@
 // Kształty aut. p: profil w osi auta od przodu do tyłu [x, y, zaokrąglenie, znacznik]; b: linia okien (barki); wymiary w metrach.
 // znaczniki: h0 krawędź maski, h1 podszybie, w1 góra szyby, r1 góra tylnej szyby, s1 dół tylnej szyby, k1 dół klapy
 // d: [początek drzwi, słupek B, koniec drzwi tylnych]; szT: tylna granica szyb bocznych [x na dole, x na górze]; lampy w widoku z przodu [|z|, y]
+import DRUGIE from './ksztalty2.js';
 const K = (o) => ({ wf: .74, lf: .5, wr: .84, lr: .4, bowF: .1, bowR: .06, lean: .42, rc: .075, gc: .2, sh: .035, fl: [.012, .012], zd: [.56, .58], klapa: 'hatch', ...o });
 export const KSZT = {
+  ...DRUGIE(K),
   c5: K({ p: [[0, .5], [.03, .62, .05], [.17, .77, .09, 'h0'], [.7, .91, .3], [1.22, .99, .1, 'h1'], [2.08, 1.42, .3, 'w1'], [2.75, 1.505, .5], [3.6, 1.485, .5], [4.36, 1.42, .09, 'r1'], [4.63, 1.02, .08, 's1'], [4.71, .62, .06, 'k1'], [4.756, .54]], b: [[0, .66], [.9, .86], [1.35, .93], [4.7, 1.0]], d: [1.3, 2.33, 3.3], szT: [4.42, 4.18], slup: 3.34, bowF: .14,
     lampa: { p: [[.42, .62], [.72, .6], [.95, .68], [.95, .84], [.7, .77], [.42, .72]], X: .62, k: [[.58, .67, .05], [.74, .69, .05]] }, tyl: { p: [[.68, .62], [.95, .62], [.95, 1.33], [.74, 1.33]], X: .35 }, grill: [[[0, .63], [.36, .63], [.36, .69], [0, .7]]], wlot: [[[0, .3], [.5, .3], [.46, .42], [0, .43]]], listwa: [.52, .05], relingi: true }),
   prius: K({ p: [[0, .47], [.05, .62, .05], [.22, .75, .12, 'h0'], [1.0, 1.0, .3, 'h1'], [2.1, 1.455, .5, 'w1'], [2.5, 1.49, .5], [3.25, 1.41, .6, 'r1'], [4.16, 1.11, .1, 's1'], [4.3, 1.0, .06], [4.39, .62, .06, 'k1'], [4.45, .53]], b: [[0, .64], [.9, .88], [2, .93], [4.3, 1.03]], d: [1.24, 2.28, 3.3], szT: [3.95, 3.35], slup: 3.32, bowF: .18, wf: .66, lf: .7, lean: .46,
