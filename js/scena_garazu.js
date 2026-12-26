@@ -879,7 +879,9 @@ float fr=.06+.94*pow(1.-rd.y,4.);totalEmissiveRadiance+=uKolL*s*fr*g*g*1.1;}}
   plamkaRuch(mpos[0], mpos[1], .7, .6); plamkaRuch(apos[0], apos[1], .5, .85);
 
   let tM = 0, aM = null, czasM = 0, auto = 7;
-  const CZAS = { pije: 3, macha: 2.6, mlotek: 3.2, klaszcze: 2.4, taniec: 3.6, lapie: 2.8 };
+  const CZAS = { pije: 3, macha: 2.6, mlotek: 3.2, klaszcze: 2.4, taniec: 3.6, lapie: 2.8, zalamka: 5.5 };
+  /* wiadro dnem do góry: siada na nim, gdy straci wiarę w ludzi */
+  const wiad = siatka(new THREE.CylinderGeometry(.13, .175, .36, 28).translate(0, .18, 0), new THREE.MeshStandardMaterial({ color: '#8d979d', roughness: .38, metalness: .85 }), true, true); wiad.position.set(mpos[0] - .06, 0, mpos[1] - .07); wiad.visible = false; grupa.add(wiad);
   const mietekO = { obiekt: mt.s, akcja(n) { if (!CZAS[n]) return; aM = n; czasM = 0; } };
   const hau = new THREE.Sprite(new THREE.SpriteMaterial({ map: plotno(256, 128, g => { g.fillStyle = '#fffbe8'; g.strokeStyle = '#2a1c10'; g.lineWidth = 7; g.beginPath(); g.roundRect(8, 8, 240, 96, 40); g.fill(); g.stroke(); g.fillStyle = '#2a1c10'; g.font = 'bold 66px "Barlow Condensed",sans-serif'; g.textAlign = 'center'; g.fillText('HAU!', 128, 80); }), depthWrite: false }));
   hau.scale.set(.42, .21, 1); hau.position.set(apos[0] + .25, 1.0, apos[1] + .3); hau.visible = false; grupa.add(hau);
@@ -898,7 +900,7 @@ float fr=.06+.94*pow(1.-rd.y,4.);totalEmissiveRadiance+=uKolL*s*fr*g*g*1.1;}}
     B.tors.scale.set(1 + .012 * o, 1 + .006 * o, 1 + .022 * o); B.tors.rotation.set(0, Math.sin(t * .37) * .05, Math.sin(t * .51) * .012);
     B.glowa.rotation.set(Math.sin(t * .8) * .03, Math.sin(t * .43) * .22, 0); 
     B.ramP.rotation.set(-.12 + .015 * o, 0, -.05); B.lokP.rotation.set(-1.15, 0, .08); B.ramL.rotation.set(.03 * o, 0, .045); B.lokL.rotation.set(-.14, 0, -.03);
-    B.nogaL.rotation.z = .012; B.nogaP.rotation.z = -.012;
+    B.nogaL.rotation.set(0, 0, .012); B.nogaP.rotation.set(0, 0, -.012); B.kolL.rotation.x = B.kolP.rotation.x = 0; mt.s.position.y = 0; wiad.visible = aM === 'zalamka' && w > .3;
     let trzyma = 1, mlot = 0;
     const mix = (k, x, y, z) => { const r_ = B[k].rotation; r_.x += (x - r_.x) * w; r_.y += (y - r_.y) * w; r_.z += (z - r_.z) * w; };
     if (aM === 'pije') { mix('ramP', -.55, 0, .12); mix('lokP', -2.4, 0, .52); mix('glowa', -.2, -.05, 0); }
@@ -907,6 +909,7 @@ float fr=.06+.94*pow(1.-rd.y,4.);totalEmissiveRadiance+=uKolL*s*fr*g*g*1.1;}}
     else if (aM === 'klaszcze') { const k_ = Math.abs(Math.sin(czasM * 10)); mix('ramL', -.85, 0, -.12 - .05 * k_); mix('ramP', -.85, 0, .12 + .05 * k_); mix('lokL', -.75, 0, -.55 - .45 * k_ * 0 - .32 * (1 - k_)); mix('lokP', -.75, 0, .55 + .32 * (1 - k_)); trzyma = w < .4 ? 1 : 0; }
     else if (aM === 'taniec') { const q = czasM * 9, s_ = Math.sin(q), c_ = Math.cos(q); mix('ramP', -2.6 + .3 * s_, 0, -.35); mix('lokP', -.5, 0, .3 * s_); mix('ramL', -1.2 + .5 * c_, 0, .7); mix('lokL', -1.3, 0, -.3); mix('tors', .06 * c_, .45 * Math.sin(q * .5), .16 * s_); mix('glowa', .14 * c_, 0, -.2 * s_); mix('nogaL', -.35 * Math.max(0, s_), 0, .1); mix('nogaP', -.35 * Math.max(0, -s_), 0, -.1); trzyma = 0; mlot = 1; }
     else if (aM === 'lapie') { const q = Math.sin(czasM * 7); mix('ramL', -2.35, 0, .55); mix('ramP', -2.35, 0, -.55); mix('lokL', -1.75, 0, -.75); mix('lokP', -1.75, 0, .75); mix('glowa', .28, .3 * q, 0); mix('tors', .14, .1 * q, 0); trzyma = 0; }
+    else if (aM === 'zalamka') { const q = Math.sin(czasM * 2.2); mix('nogaL', -1.5, 0, .16); mix('nogaP', -1.5, 0, -.16); mix('kolL', 1.5, 0, 0); mix('kolP', 1.5, 0, 0); mt.s.position.y = -.43 * w; mix('tors', .42 + .03 * q, 0, 0); mix('glowa', .42, .16 * Math.sin(czasM * 3.4), 0); mix('ramL', -1.25, 0, .1); mix('ramP', -1.25, 0, -.1); mix('lokL', -1.75, 0, -.85); mix('lokP', -1.75, 0, .85); trzyma = 0; if (aA === 'szczeka') { aA = 'merda'; czasA = 0; } }
     B.kubek.scale.setScalar(trzyma || .001); B.mlot.scale.setScalar(mlot || .001);
     // kubek trzymany pionowo
     B.kubek.rotation.x = -(B.ramP.rotation.x + B.lokP.rotation.x) - (aM === 'pije' ? .7 * w : 0);
