@@ -121,6 +121,7 @@ export const WPADKI = {
 };
 export const NIESP = {
   azor: ['Azor! Oddaj śrubkę! Ona nie jest z kiełbasy!', 'Łap go, szefie! On to zakopie i zapomni!'], kura: ['Znowu ta kura! Ona lubi ciepłe silniki i nie lubi mnie.', 'Szefie, kura! Delikatnie, bo pani Halina liczy je co wieczór!'],
+  lawina: ['Moje śrubki! Sortowałem je od Wielkanocy! Łap, szefie!', 'Pudełko się obraziło i wyszło. Łap, co skacze!'],
   sruba: ['Ucieka! Łap, zanim wpadnie w kanał. Tam jest już ich cały naród!', 'Śrubka na gigancie! Prawy narożnik, szefie!'], plama: ['Oj, psiknęło! Wytrzyj, szefie, bo wyglądasz jak dalmatyńczyk.', 'Olej w oczy to chrzest mechanika. Witamy w zawodzie!'], dziesiatka: ['Dziesiątka! Szukałem jej od osiemdziesiątego dziewiątego! Łap!', 'To ona! Klucz dziesięć! Nie mrugaj, szefie, bo znowu zniknie!'],
 };
 export const NIESP_ZLE = ['No i po ptakach. Wpiszemy w koszty.', 'Trudno, szefie. Świat jest pełen takich, co uciekli.', 'Była, nie ma. Jak moja młodość.'];

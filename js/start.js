@@ -10,7 +10,7 @@ export const GRUZY = {
   polonez: { n: 'Polonez z krzaków', cena: 1500, opis: 'Krzaki rosną w nim, na nim i pod nim. Bagażnik zajęty przez jeża.', kolor: '#7a3030', brak: ['akumulator', 'olej', 'podloga'], bez: ['zderzakT', 'drzwiLT'], s: .36 },
 };
 export const LOKALE = [{ n: 'Szopa z charakterem', cena: 400, opis: 'Dach przecieka tylko, gdy pada.', p: 1 }, { n: 'Szopa po remoncie', cena: 1500, opis: 'Dwa plakaty, kwiatek i szyld. Klienci chętniej wchodzą.', p: 1, rep: .25, dek: 1 }, { n: 'Mały warsztat z kanałem', cena: 4600, opis: 'Poziom drugi od pierwszego dnia. Na resztę zostaną drobne.', p: 2 }];
-export const NARZEDZIA = [{ n: 'Skrzynka po dziadku', cena: 0, opis: 'Klucz 13, młotek i śrubokręt do wszystkiego.' }, { n: 'Porządny zestaw i miernik', cena: 1300, opis: 'Miernik lakieru w komplecie. Wiesz, co kupujesz.', s: ['miernik'] }, { n: 'Klucz udarowy na wypasie', cena: 3200, opis: 'Wszystko trwa o jedną czwartą krócej.', s: ['udar'] }];
+export const NARZEDZIA = [{ n: 'Skrzynka po dziadku', cena: 0, opis: 'Klucz 13, młotek i śrubokręt do wszystkiego.' }, { n: 'Porządny zestaw i miernik', cena: 1300, opis: 'Klucz dynamometryczny, multimetr i miernik lakieru w komplecie.', s: ['miernik', 'dynamo', 'multimetr'] }, { n: 'Klucz udarowy na wypasie', cena: 3200, opis: 'Wszystko trwa o jedną czwartą krócej.', s: ['udar', 'dynamo'] }];
 export const koszt = w => GRUZY[w.auto].cena + LOKALE[w.lokal].cena + NARZEDZIA[w.narz].cena;
 /* ile kosztują części, żeby auto w ogóle odpaliło */
 export const rozruch = t => GRUZY[t].brak.reduce((s, co) => s + (co === 'podloga' ? 0 : g.koszt(co, 'sztuka')), 0);
@@ -19,7 +19,7 @@ export function wrak(t) {
   for (const n in a.panele) a.panele[n].stan = los(.3, .6); for (const n of Q.bez) if (a.panele[n]) a.panele[n].jest = false; a.kola.forEach(k => { k.bieznik = Q.brak.includes('opony') ? .1 : .4; k.dokr = .75; k.cis = 2; }); a.podl = .15; if (t !== 'syrena') a.prog = .2; if (Q.brak.includes('kolo')) a.kola[2].jest = false; if (Q.brak.includes('akumulator')) a.stan.akumulator = .04; if (Q.brak.includes('olej')) a.stan.olej = .05; if (Q.brak.includes('bak')) { a.bak = 'woda'; a.bakWie = true; } a.milczy = Q.brak.filter(c => c !== 'opony' && c !== 'podloga'); a.gruz = 1; return a;
 }
 export function zacznij(w) {
-  const G = g.G, L = LOKALE[w.lokal]; G.kasa = BUDZET - koszt(w); G.auta = [wrak(w.auto)]; G.akt = 0; G.siec[0].poziom = L.p; if (L.rep) G.rep += L.rep; for (const s of NARZEDZIA[w.narz].s || []) (G.sprzet ||= {})[s] = true; G.flagi.gruz = w.auto; g.zapisz();
+  const G = g.G, L = LOKALE[w.lokal]; G.kasa = BUDZET - koszt(w); G.auta = [wrak(w.auto)]; G.akt = 0; G.siec[0].poziom = L.p; if (L.rep) G.rep += L.rep; for (const s of NARZEDZIA[w.narz].s || []) (G.sprzet ||= {})[s] = true; G.nsp = 1; G.flagi.gruz = w.auto; g.zapisz();
 }
 /* czego jeszcze brakuje do pierwszego odpalenia */
 export const brakuje = a => (a.milczy || []).filter(co => g.diagnoza(a).some(r => r.co === co));

@@ -6,6 +6,9 @@ Gra jest darmowa: bez reklam, bez zakupów i bez zakładania konta.
 
 - Naprawy na trzy sposoby: zgodnie ze sztuką, na taśmę i trytytkę albo patentem z niczego.
 - Zakładka Warsztat: załoga, rozbudowa, lista Twoich lokali i reklama w radiu oraz telewizji.
+- Naprawy własnymi rękami w 3D: checklista, skrzynka narzędzi, lewarek, spawanie, montaż drzwi, dywan w podłodze. Szara taśma i trytytki bez limitu, a trio komentuje każdy ruch.
+- Brakuje narzędzia? Kup je, pożycz na dziś albo zrób po januszowemu. Mietek podpowie, co się przyda.
+- Zatrudnieni mechanicy sami biorą zlecenia z kolejki, a Ty masz czas na wyścigi, rozwój firmy i własne projekty.
 - Zadanie dnia od trio, seria napraw podbijająca napiwki, pojedynki z rywalami o auto albo klienta i złote zlecenia.
 - Badanie na SKP jako scena 3D z Diagnostą, który komentuje i wypisuje listę do naprawy.
 - Jazda próbna autem klienta: co rozbijesz, naprawiasz na swój koszt.

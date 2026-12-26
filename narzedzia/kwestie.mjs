@@ -8,7 +8,7 @@ KON.TRIO.forEach((p, i) => d(K3[i], p.t)); KON.TEKSTY.pary().forEach(([i, t]) =>
 GA.wszystkie(G_.T.OBJAWY).forEach(q => d(q.g, q.t)); Z2.ZDARZENIA2.forEach(z => d(z.kw.g, z.kw.t)); Z2.REAKCJE.forEach((L, i) => d(K3[i], L)); d('mietek', SA.KROKI_S.map(k => k.t)); for (const g of ['klient', 'klientka', 'starszy', 'babcia']) d(g, [DG.SERWIS, Object.values(NC.PILNE).map(p => p.t)]);
 (await J('reklama.js')).wszystkie().forEach(q => d(q.g, q.t));
 (await J('kanapa.js')).wszystkie().forEach(q => d(q.g, q.t));
-for (const f of ['zabawa.js', 'historie.js', 'final.js', 'utrudnienia.js']) (await J(f)).wszystkie().forEach(q => d(q.g, q.t));
+for (const f of ['zabawa.js', 'historie.js', 'final.js', 'utrudnienia.js', 'docinki.js']) (await J(f)).wszystkie().forEach(q => d(q.g, q.t));
 { const s = src('foto.js'), L = [...s.slice(s.indexOf('export const OCENY'), s.indexOf('];\nexport const wszystkie')).matchAll(/'([^']+)'/g)].map(m => m[1]); L.forEach((t, i) => d(K3[i / 3 | 0], t)); }
 d('diagnosta', [DE.BADANIE, DE.OCENA, DE.PUENTA, Object.values(DE.DZIWNE)]); for (const q of [...Object.values(DE.D), DE.demon('brak')]) d('demon', Array.isArray(q) ? q[2] : q.pysk);
 const P = MG.PODP; d('mietek', [Object.values(P.T), Object.values(P.K), P.FOCH, P.KLAM, P.PEWN]); for (const f of ['minigry.js', 'minigry2.js', 'minigry3.js', 'minigry4.js']) for (const l of src(f).split('\n')) for (const m of l.matchAll(/pod: \(\) =>(.{0,900})/g)) for (const q of m[1].split(/\bdol\(|\brys\(/)[0].matchAll(/\bt: '([^']+)'/g)) d('mietek', q[1]);
