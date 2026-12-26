@@ -1,6 +1,7 @@
 // Start i przełączanie scen: garaż <-> wyścig <-> miasto. Zawsze istnieje tylko jedna scena 3D.
 import { startObrazu, ustawJakosc, O } from './obraz.js';
 import * as g from './gra.js';
+import { WERSJA } from './wersja.js';
 import { noweAuto, AUTA } from './dane.js';
 import { Garaz } from './garaz.js';
 import { Wyscig } from './wyscig.js';
@@ -69,7 +70,7 @@ async function menu() {
   startObrazu(document.getElementById('gl')); ustawJakosc(ust.jakosc); if (/nowa/.test(location.hash)) return gra('k', true); if (/dalej/.test(location.hash) && g.jestZapis()) return gra('k');
   const zap = /pokoj=([A-Z0-9]{5})/i.exec(location.hash)?.[1].toUpperCase(), zk = g.jestZapis('kampania'), zw = g.jestZapis('wolna'), ile = z => `Dzień ${+z.dzien}, w kasie ${g.zl(+z.kasa)}`;
   const kar = (m, i, n, o, z) => `<div class="tryb"><button data-m="${m}">${ikona(i)}<b>${n}</b><span>${o}</span></button>${z ? `<button class="odn" data-m="${m}" data-n="1">Zacznij od nowa</button>` : ''}</div>`;
-  st.innerHTML = `<h1>Top Garage</h1><p class="pod">${zap ? `Masz zaproszenie do pokoju ${zap}` : 'Zbuduj swój autobiznes'}</p><div class="tryby">${zap ? kar('o', 'flaga', 'Wejdź do wyścigu', 'Wybierz auto i jedź ze znajomymi') : ''}${kar('k', 'gwiazda', 'Kampania', zk ? ile(zk) : 'Od szopy do własnego sezonu w „Top Garage”', zk)}${kar('w', 'garaz', 'Wolna gra', zw ? ile(zw) : 'Własne tempo, bez rozdziałów, trio zagląda', zw)}${zap ? '' : kar('o', 'flaga', 'Multiplayer', 'Wyścigi ze znajomymi w jednym pokoju')}</div>`;
+  st.innerHTML = `<h1>Top Garage</h1><p class="pod">${zap ? `Masz zaproszenie do pokoju ${zap}` : 'Zbuduj swój autobiznes'}</p><div class="tryby">${zap ? kar('o', 'flaga', 'Wejdź do wyścigu', 'Wybierz auto i jedź ze znajomymi') : ''}${kar('k', 'gwiazda', 'Kampania', zk ? ile(zk) : 'Od szopy do własnego sezonu w „Top Garage”', zk)}${kar('w', 'garaz', 'Wolna gra', zw ? ile(zw) : 'Własne tempo, bez rozdziałów, trio zagląda', zw)}${zap ? '' : kar('o', 'flaga', 'Multiplayer', 'Wyścigi ze znajomymi w jednym pokoju')}</div><small class="wer">wersja ${WERSJA}</small>`;
   let pyt = null; st.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.n && pyt !== b) { pyt = b; b.textContent = 'Na pewno? Ten zapis zniknie'; return; } gra(b.dataset.m, !!b.dataset.n); };
 }
 /* m: k kampania, w wolna gra, o online (na ostatnim zapisie, a bez zapisu na nowej wolnej grze) */

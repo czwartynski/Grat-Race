@@ -1,6 +1,9 @@
 // Tworzy sw.js z listą plików i wersją policzoną z ich treści. Uruchom przed publikacją: node narzedzia/sw.mjs
-import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { join } from 'node:path';
-const K = new URL('..', import.meta.url).pathname, L = []; const idz = d => { for (const e of readdirSync(join(K, d), { withFileTypes: true })) { const p = d ? d + '/' + e.name : e.name; if (e.isDirectory()) idz(p); else L.push(p); } }; for (const d of ['js', 'css', 'lib', 'glosy', 'modele']) if (existsSync(join(K, d))) idz(d); L.push('index.html', 'manifest.webmanifest', 'ikona-192.png', 'ikona-512.png');
+import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { join } from 'node:path'; import { execSync } from 'node:child_process';
+const K = new URL('..', import.meta.url).pathname, L = [];
+/* numer gry = 1.liczba wydań w gicie (z tym, które właśnie powstaje); bez gita zostaje poprzedni */
+try { const n = +execSync('git rev-list --count HEAD', { cwd: K, stdio: ['ignore', 'pipe', 'ignore'] }) + 1, d = new Date(); writeFileSync(join(K, 'js/wersja.js'), `// Wygenerowane przez narzedzia/sw.mjs – nie edytuj ręcznie.\nexport const WERSJA = '1.${n}', DATA = '${[d.getDate(), d.getMonth() + 1].map(x => String(x).padStart(2, '0')).join('.')}.${d.getFullYear()}';\n`); } catch { }
+ const idz = d => { for (const e of readdirSync(join(K, d), { withFileTypes: true })) { const p = d ? d + '/' + e.name : e.name; if (e.isDirectory()) idz(p); else L.push(p); } }; for (const d of ['js', 'css', 'lib', 'glosy', 'modele']) if (existsSync(join(K, d))) idz(d); L.push('index.html', 'manifest.webmanifest', 'ikona-192.png', 'ikona-512.png');
 const h = createHash('sha1'); L.sort().forEach(p => h.update(p).update(readFileSync(join(K, p)))); const w = h.digest('hex').slice(0, 10), rdz = L.filter(p => !/^glosy\/.*mp3$/.test(p)), gl = L.filter(p => /^glosy\/.*mp3$/.test(p));
 writeFileSync(join(K, 'sw.js'), `// Wygenerowane przez narzedzia/sw.mjs – nie edytuj ręcznie.
 const W = 'grat-${w}', R = ${JSON.stringify(['./', ...rdz])}, G = ${JSON.stringify(gl)};
