@@ -14,3 +14,8 @@ export const DROBNE = [
   'Kto zgubił filiżankę kawy przy autorze gry, ten już jej nie znajdzie.',
 ];
 export const drobne = t => `${t} ${link('Postaw mu kawę')}`;
+/* TREŚĆ OKNA „O AUTORZE”: autor poda ją sam. Każda pozycja listy to jeden akapit. */
+export const O_AUTORZE = [
+  'Autor właśnie szuka właściwych słów. Leżały obok klucza dziesiątki, więc może to chwilę potrwać.',
+];
+export const oAutorze = () => `<h1>O autorze</h1>${O_AUTORZE.map(t => `<p>${t}</p>`).join('')}${kawa()}<p class="aut-s">Grafika 3D: biblioteka three.js. Głosy: syntezator Piper.</p><button class="gl" data-o="1">Wracam do garażu</button>`;
