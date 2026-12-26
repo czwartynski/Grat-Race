@@ -2,7 +2,7 @@
 
 **Zbuduj swój autobiznes.** Gra 3D w przeglądarce i jako aplikacja (PWA): warsztat, tuning, handel autami, wyścigi i rywale z Blachowic.
 
-Gra jest darmowa: bez reklam, bez zakupów i bez zakładania konta.
+Gra jest darmowa: bez reklam, bez zakupów i bez zakładania konta. Kto chce, może [postawić autorowi kawę](https://buycoffee.to/marek_czwartynski).
 
 - Naprawy na trzy sposoby: zgodnie ze sztuką, na taśmę i trytytkę albo patentem z niczego.
 - Zakładka Warsztat: załoga, rozbudowa, lista Twoich lokali i reklama w radiu oraz telewizji.

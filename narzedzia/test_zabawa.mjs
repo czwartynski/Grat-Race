@@ -11,5 +11,7 @@ for (let gra = 0; gra < 25; gra++) {
     const q = ZA.sprawdz(); if (q) { L.zad++; ok(!ZA.sprawdz(), 'nagroda tylko raz'); } g.noc(); ok(G.kasa === Math.round(G.kasa) && Number.isFinite(G.kasa), 'kasa'); JSON.parse(JSON.stringify(G));
   }
 }
+/* kawa dla autora: rzadko w gazecie i w telewizji */
+{ const REK = await import('../js/reklama.js'); g.nowaGra('Test', 'wolna'); const G = g.G, D = [], TV = []; for (let d = 0; d < 120; d++) { G.kasa = 50000; g.noc(); if (G.gazeta.k !== undefined) D.push(G.dzien); if (REK.kawaTv('tv')) TV.push(G.dzien); ok(!REK.kawaTv('radio'), 'kawa w radiu'); } const min = L => Math.min(99, ...L.slice(1).map((x, i) => x - L[i])); console.log('kawa w gazecie:', D.join(), 'w TV:', TV.join()); ok(D[0] >= 8 && D.length >= 5 && D.length <= 9 && min(D) >= 14, 'kawa w gazecie'); ok(TV.length <= 5 && min(TV) >= 25 && !(TV[0] < 6), 'kawa w TV'); }
 ok(L.zlote > 25 && L.zlote < 25 * 6, 'częstość złotych: ' + L.zlote); ok(L.poj > 80 && L.poj < 260, 'częstość pojedynków: ' + L.poj); ok(typy.size === Object.keys(ZA.ZADANIA).length, 'wszystkie rodzaje zadań');
 console.log(`${L.dni} dni: zadań zrobionych ${L.zad}, pojedynków ${L.poj} (o auto ${L.auta}), złotych ${L.zlote}, średnia premia za serię ${Math.round(L.nap / L.klienci)} zł`); console.log(zle ? 'BŁĘDÓW: ' + zle : 'WSZYSTKO OK'); process.exit(zle ? 1 : 0);

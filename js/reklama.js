@@ -31,7 +31,14 @@ export const WYNIKI = {
   ok: { m: 1, n: 'Dobry spot', t: 'Ludzie zapamiętali nazwę, a połowa nawet adres.' },
   klapa: { m: .45, n: 'Klapa.', t: 'Spot puszczono po północy, między horoskopem a szumem. Ktoś jednak nie spał.' },
 };
-export const wszystkie = () => Object.values(SPOTY).flatMap(o => Object.entries(o).map(([k, t]) => ({ g: k, t })));
+/* czasem po spocie w telewizji: żart o kawie dla autora, najwyżej raz na 25 dni */
+export const KAWA_TV = [
+  ['klakson', 'Autor tej gry pije kawę szybciej, niż ja palę opony! Szanuję!'],
+  ['chomik', 'Wypiłem autorowi kawę. Myślałem, że to olej. Smakowała jak olej!'],
+  ['majowy', 'Ten program powstał dzięki kawie. Autora. Letniej. Sprawdziłem termometrem.'],
+];
+export const kawaTv = m => { if (m !== 'tv' || g.G.dzien < 6 || g.G.dzien < (g.G.kawaTv || 0) || Math.random() > .3) return null; g.G.kawaTv = g.G.dzien + 25; const [k, t] = KAWA_TV[Math.random() * 3 | 0]; return { g: k, t, i: GLOSY[k].i }; };
+export const wszystkie = () => [...Object.values(SPOTY).flatMap(o => Object.entries(o).map(([k, t]) => ({ g: k, t }))), ...KAWA_TV.map(([k, t]) => ({ g: k, t }))];
 const S = () => (g.G.spoty ||= {});
 export const trwa = m => { const q = g.G.spoty?.[m]; return q && g.G.dzien < q.do ? { ...q, zost: q.do - g.G.dzien } : null; };
 /* o ile więcej klientów, 0.25 = o ćwierć */
