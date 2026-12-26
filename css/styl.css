@@ -15,7 +15,7 @@ h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1
 button{font:600 17px/1.15 Barlow,sans-serif;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--nieb);outline-offset:2px}button:disabled{opacity:.42;cursor:default}
 kbd{font:700 14px "Barlow Condensed";background:var(--krem);color:var(--tusz);border-radius:4px;padding:2px 7px;margin-right:6px}
-svg{display:block}
+svg{display:block}button.gl:has(>svg):not(:has(small)){white-space:nowrap}button.gl:has(>svg):not(:has(small))>svg{display:inline-block;vertical-align:middle;margin-right:.4em}
 #start{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(120% 90% at 50% 110%,#3a1d08 0,#14171b 45%,#0b0d10);z-index:20;transition:opacity .5s}#start h1{font-size:clamp(64px,15vw,170px);color:var(--pom);letter-spacing:-.01em}
 /* --- HUD --- */
 .hud{position:absolute;inset:0;font-family:"Barlow Condensed",sans-serif;text-shadow:0 2px 6px #000a}
