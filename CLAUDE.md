@@ -104,7 +104,7 @@ Zanim zmiany trafią na GitHuba: `recenzent`; po zmianie kodu gry: `tester`.
 - Czynności: czynnosci3d.js (lataj, zip, proba, lewar, sciez, rozwin, trzask). Fizyka zbliżenia: fizyka_napraw.js (`bryla`, `drgaj`, `wahadlo`; przesunięcia drgań istnieją tylko w obrazie, cofa je `drCof`). Test: `node narzedzia/test_fizyka_napraw.cjs PORT [KATALOG] [390x780]`.
 - Docinki trio w trakcie naprawy: docinki.js (`DOC` według czynności). Powierzchnie (rdza, rysy, brud): powierzchnie.js.
 - Załoga sama bierze zlecenia (`autoMech`, `sprosta`, `G.sama`), omija złote i odłożone „dla mnie” (`z.moje`). Test: `node narzedzia/test_zaloga.mjs`.
-- Numer wersji: js/wersja.js tworzy sw.mjs (1.liczba commitów), widać go na ekranie startowym, w garażu i w ustawieniach.
+- Numer wersji: js/wersja.js tworzy sw.mjs (1.liczba commitów), widać go tylko na ekranie startowym.
 - Załamka Mietka: `nerwy()` w naprawa3d.js liczy wpadki i fuszerkę (stopnie 1–4), `zalamanie(s)` w docinki.js układa scenkę Mietek + trio, akcja `zalamka` w scena_garazu.js sadza go na wiadrze.
 - Agenci (`.claude/agents`, wspólne zasady i zgłoszenia: WSPOLPRACA.md): najtańszy, który da radę. `koder` i `tester` (haiku) do drobiazgów, `koder-starszy`, `naprawy`, `pisarz`, `recenzent` (sonnet) do średnich zadań, `ratownik` (opus) tylko przy zastoju. Zlecenie podaje pliki, cel i test. Zmiany agenta przegląda zlecający i to on commituje.
 - Odbudowa auta: etap to lista prac (`prace_` w ui.js), każda porządnie, na taśmę albo szybko.

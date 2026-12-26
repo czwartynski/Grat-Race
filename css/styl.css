@@ -230,5 +230,4 @@ svg{display:block}button.gl:has(>svg):not(:has(small)){white-space:nowrap}button
 @media (max-width:480px){.okno .karta.ry>.por canvas{width:84px!important;height:auto!important}}
 .foto:has(.ft-o:not([hidden])) .ft-p{visibility:hidden}.ft-o{z-index:2}
 @media (max-width:700px) and (orientation:portrait){.ft-p .ft-a{flex-wrap:nowrap}.ft-p .ft-a .gl{flex:2}}
-.wer{pointer-events:none;font-size:13px;letter-spacing:.02em;color:var(--krem);opacity:.5;text-shadow:0 1px 3px #000}.warsztat>.wer{grid-column:1;grid-row:2;align-self:end;justify-self:start;margin:0 0 10px var(--pad)}.praca>.wer{visibility:hidden}#start .wer{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom))}
-@media(orientation:portrait){.warsztat>.wer{display:none}}
+.wer{pointer-events:none;font-size:13px;letter-spacing:.02em;color:var(--krem);opacity:.5;text-shadow:0 1px 3px #000}#start .wer{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom))}
